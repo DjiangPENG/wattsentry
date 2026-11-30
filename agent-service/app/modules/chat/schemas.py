@@ -1,0 +1,20 @@
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class ChatRequest(BaseModel):
+    """基础对话请求"""
+
+    # 一次请求要么带 message（新消息），要么带 decision（回应某个 interrupt）
+    thread_id: UUID
+    message: str | None = Field(default=None, min_length=1)
+    decision: dict[str, Any] | None = None  # 用户对「确认保存」等中断的选择
+
+    @model_validator(mode="after")
+    def validate_message_or_decision(self):
+        if not self.message and not self.decision:
+            raise ValueError("message 和 decision 至少提供一个")
+        return self
+

@@ -1,0 +1,152 @@
+import fcntl
+import os
+import socket
+import sys
+from pathlib import Path
+
+# 支持直接运行脚本（python app/main.py）：把项目根目录加入 sys.path，保证 app 包可导入
+# 必须放在所有 app.* 导入之前，否则脚本模式下会因 app 包不在 sys.path 而报 ModuleNotFoundError
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from contextlib import asynccontextmanager
+from app.infra.checkpointer import (
+    close_checkpointer,
+    init_checkpointer,
+)
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
+
+# HF 镜像不可达时用本地缓存离线加载，避免启动阶段反复重试 SSL
+if settings.rag.hf_offline:
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    os.environ.setdefault("HF_HUB_VERBOSITY", "error")
+    os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+
+from app.core.logging import configure_logging, get_logger
+from app.modules.auth.router import router as auth_router
+from app.modules.document.router import router as document_router
+from app.modules.chat_thread.router import router as chat_thread_router
+from app.modules.chat.router import router as chat_router
+from app.modules.profile.router import router as profile_router
+import uvicorn
+from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
+from app.core.exceptions import ApplicationError
+from fastapi.responses import JSONResponse
+from fastapi import  Request
+from app.agents.advisor import init_advisor
+
+# 初始化日志系统：按 .env 里的 LOGGING_LEVEL 决定日志级别
+configure_logging(settings.logging.level)
+logger = get_logger(__name__)
+
+# 生命周期管理：应用启动时先检查数据库连通性，关闭时释放连接池
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info(f"【{settings.app.name}】应用启动中...")
+    from app.infra.database import check_database, close_database
+    from app.rag.runtime import close_rag  # 导入模块就会初始化
+    try:
+        # 1.检查业务数据库连接
+        await check_database()
+        # 2.初始化checkpointer
+        checkpointer = await init_checkpointer()
+        # 3.初始化网管助手Agent
+        app.state.agent = await init_advisor(checkpointer)
+        yield
+    finally:
+        logger.info("应用关闭中... ")
+        # 3.关闭checkpointer连接池
+        await close_checkpointer()
+        # 4.关闭SQLAlchemy连接池
+        await close_database()
+        # 5.关闭RAG资源
+        close_rag()
+
+
+# 创建 FastAPI 应用：title 显示在 /docs 页面，debug 控制是否输出详细错误
+app = FastAPI(
+    title=settings.app.name,
+    debug=settings.app.debug,
+    lifespan=lifespan,  # 把上面的生命周期函数挂到应用上
+)
+
+# 注册各业务模块路由
+app.include_router(auth_router)
+app.include_router(document_router)
+app.include_router(chat_thread_router)
+app.include_router(chat_router)
+app.include_router(profile_router)
+
+@app.get("/health", summary="健康检测接口")
+async def health_check() -> dict[str, str]:
+    # 最小可用接口：部署后用浏览器/探针访问 /health 就能确认服务活着
+    logger.info("执行健康检查")
+    return {"status": "ok"}
+
+# 统一处理异常信息，发现是ChatThreadNotFoundError，返回对应的错误状态码和错误信息
+@app.exception_handler(ChatThreadNotFoundError)
+def handle_exception(request: Request, exc: Exception):
+    # 先记一条错误日志，方便排查是哪个请求触发的
+    logger.error(f"处理异常, 请求路径: {request.url}, 异常信息: {exc}")
+    return JSONResponse(
+        status_code=404,
+        content={
+            "code": "CHAT_THREAD_NOT_FOUND",
+            "message": "会话不存在或者不属于当前用户",
+        },
+    )
+
+@app.exception_handler(ApplicationError)
+async def handle_application_error(
+    request: Request,
+    exc: ApplicationError, # 捕获到的异常（这里用自定义异常基类捕获，所有业务异常都会匹配到）
+) -> JSONResponse:
+    # 所有 ApplicationError 子类共用这一个处理器，按异常自带的属性返回
+    return JSONResponse(
+        status_code=exc.status_code, # 异常中自带status
+        content={
+            "code": exc.code,        # 异常中自带code
+            "message": exc.message,  # 异常中自带message
+        },
+    )
+
+def _port_in_use(host: str, port: int) -> bool:
+    probe_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.5)
+        return sock.connect_ex((probe_host, port)) == 0
+
+
+def _acquire_instance_lock():
+    """进程级锁，避免两个实例在端口绑定前同时通过预检。"""
+    lock_path = Path(__file__).resolve().parents[1] / "logs" / "backend.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = lock_path.open("w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        logger.error("已有另一个后端实例在运行（backend.lock 被占用），请先停止它再启动。")
+        raise SystemExit(1)
+    return handle
+
+
+if __name__ == "__main__":
+    # 直接 python -m app.main 启动时走这里；uvicorn 负责真正跑 HTTP 服务
+    _lock = _acquire_instance_lock()
+    if _port_in_use(settings.app.host, settings.app.port):
+        logger.error(
+            f"端口 {settings.app.port} 已被占用，可能已有后端在运行；请先停止另一个实例再启动。"
+        )
+        raise SystemExit(1)
+    uvicorn.run(
+        "app.main:app",
+        host=settings.app.host,
+        port=settings.app.port,
+        reload=False
+    )

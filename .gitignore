@@ -1,0 +1,29 @@
+# 环境变量与本地密钥
+.env
+deploy/milvus/user.yaml
+
+# 知识库原始文件
+**/data/raw/kb/
+
+# Python 依赖与缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node 依赖与前端构建产物
+node_modules/
+node_modules.*/
+frontend/dist/
+*.tsbuildinfo
+
+# IDE / 本地支持库 / 备份文件
+.idea/
+*.iml
+*pycharm-support-libs/
+*.bak.*
+
+# 日志
+logs/
+*.log

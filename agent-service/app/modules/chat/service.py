@@ -1,0 +1,401 @@
+import json
+import time
+from collections.abc import AsyncIterator
+from typing import Any
+from uuid import UUID
+
+from aiostream import stream as astream
+from fastapi.encoders import jsonable_encoder
+from fastapi.sse import ServerSentEvent
+from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, ToolMessage
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.stream import CustomTransformer
+from langgraph.types import Command
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.logging import get_logger
+from app.modules.chat.schemas import ChatRequest
+from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
+from app.modules.chat_thread.repository import ChatThreadRepository
+from app.agents.schemas import AgentContext, TraceStep
+
+logger = get_logger(__name__)
+
+# 流里发生异常时给前端的兜底文案
+STREAM_ERROR_MESSAGE = "抱歉，助手暂时无法回复，请稍后重试。"
+
+_ERROR_HINTS = ("失败", "超时", "不可用", "错误")
+_MAX_TRACE_OUTPUT = 12000
+
+# 工具函数名只在后端内部使用，前端展示统一的用户可读名称
+TOOL_LABELS = {
+    "retrieve_document_chunks": "检索知识库",
+    "query_candidate_documents": "查询候选文档",
+    "save_ops_plan": "保存处置方案",
+}
+
+
+def _normalize_tool_output(output: Any) -> Any:
+    """把工具回调里的输出还原成可解析的 Python 对象。"""
+    if isinstance(output, ToolMessage):
+        return output.content
+    if (
+        isinstance(output, dict)
+        and output.get("type") == "constructor"
+        and isinstance(output.get("id"), list)
+        and output["id"]
+        and output["id"][-1] == "ToolMessage"
+    ):
+        kwargs = output.get("kwargs")
+        if isinstance(kwargs, dict):
+            return kwargs.get("content")
+    return output
+
+
+def _truncate(value: str, limit: int = 120) -> str:
+    text = " ".join(value.split())
+    return text if len(text) <= limit else f"{text[:limit]}…"
+
+
+def _render_tool_data(data: Any) -> str:
+    """把结构化工具返回渲染成便于阅读的文本。"""
+    if isinstance(data, dict):
+        items = list(data.items())
+        if items and all(
+            isinstance(value, dict) and "doc_id" in value for _, value in items
+        ):
+            blocks = []
+            for ref_id, item in items:
+                path = " / ".join(item.get("section_path") or [])
+                header = f"[{ref_id}] 文档 {item.get('doc_id')} · {item.get('doc_name') or ''}"
+                if path:
+                    header += f" · {path}"
+                blocks.append(f"{header}\n{item.get('content') or ''}")
+            return "\n\n".join(blocks)
+
+    if isinstance(data, list) and all(
+        isinstance(item, dict) and "id" in item for item in data
+    ):
+        return "\n".join(
+            f"[{item.get('id')}] {item.get('name') or ''}（{item.get('doc_type') or ''}）"
+            for item in data
+        )
+
+    try:
+        return json.dumps(jsonable_encoder(data), ensure_ascii=False, indent=2)
+    except (TypeError, ValueError):
+        return str(data)
+
+
+def _format_tool_output(output: Any) -> tuple[str, bool]:
+    """把工具返回整理成可展示文本，并限制单步体积。"""
+    data = _normalize_tool_output(output)
+    if isinstance(data, str):
+        try:
+            parsed = json.loads(data)
+        except (TypeError, ValueError):
+            text = data
+        else:
+            text = _render_tool_data(parsed)
+    else:
+        text = _render_tool_data(data)
+    if len(text) > _MAX_TRACE_OUTPUT:
+        return text[:_MAX_TRACE_OUTPUT], True
+    return text, False
+
+
+def _merge_new_sources(
+    merged_sources: dict[str, dict[str, Any]],
+    incoming: dict[str, Any],
+) -> dict[str, dict[str, Any]]:
+    """把一次检索的新来源并入总集合，并按到达顺序分配展示编号。"""
+    new_sources: dict[str, dict[str, Any]] = {}
+    for ref_id, item in incoming.items():
+        if ref_id in merged_sources or not isinstance(item, dict):
+            continue
+        merged = {
+            **item,
+            "refId": ref_id,
+            "number": len(merged_sources) + 1,
+        }
+        merged_sources[ref_id] = merged
+        new_sources[ref_id] = merged
+    return new_sources
+
+
+def _sorted_ids(values: Any) -> list[str]:
+    """把文档 id 去重后按数值排序，无法转数字时退回字符串排序。"""
+    unique = set(values)
+    try:
+        return [str(value) for value in sorted(unique, key=int)]
+    except (TypeError, ValueError):
+        return sorted(str(value) for value in unique)
+
+
+def _format_doc_ids(doc_ids: list[str], limit: int = 6) -> str:
+    """文档 id 太多时只展示前几个，避免摘要把整屏占满。"""
+    if len(doc_ids) <= limit:
+        return ", ".join(doc_ids)
+    return f"{', '.join(doc_ids[:limit])} 等"
+
+
+def _summarize_tool_output(output: Any) -> tuple[str, bool]:
+    """根据工具输出生成一行可读摘要，并判断是否属于错误结果。"""
+    data = _normalize_tool_output(output)
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except (TypeError, ValueError):
+            return _truncate(data), any(hint in data for hint in _ERROR_HINTS)
+
+    if isinstance(data, dict):
+        if data.get("error"):
+            return _truncate(str(data["error"])), True
+        if isinstance(data.get("message"), str):
+            summary = _truncate(data["message"])
+            return summary, any(hint in summary for hint in _ERROR_HINTS)
+        items = list(data.values())
+        if items and all(isinstance(item, dict) and "doc_id" in item for item in items):
+            doc_ids = _sorted_ids(item["doc_id"] for item in items)
+            return f"检索到 {len(items)} 段原文（文档 {_format_doc_ids(doc_ids)}）", False
+        return f"返回 {len(data)} 项", False
+
+    if isinstance(data, list):
+        if all(isinstance(item, dict) and "id" in item for item in data):
+            return f"找到 {len(data)} 份候选文档", False
+        return f"返回 {len(data)} 项", False
+
+    if data is None:
+        return "已完成", False
+    return _truncate(str(data)), False
+
+
+class ChatService:
+    def __init__(self, session: AsyncSession, agent: CompiledStateGraph):
+        self.repository = ChatThreadRepository(session)
+        self.agent = agent
+
+    async def ensure_thread_owned(self, user_id: int, thread_id: UUID) -> None:
+        # 在开始流式返回之前校验，这样「会话不存在」还能返回正常的 400
+        thread = await self.repository.find_owned(thread_id, user_id)
+        if thread is None:
+            raise ChatThreadNotFoundError
+
+    async def _drop_orphan_tool_calls(self, config: dict) -> None:
+        """清理历史里没有对应 ToolMessage 的 AI 工具调用。
+
+        客户端在工具执行期间断开连接时，checkpoint 里会留下「AI 声明了 tool_calls，
+        但没有工具结果」的残缺历史，后续请求会被模型以 400 拒绝。这里把这类消息删掉，
+        让会话可以继续使用。
+        """
+        snapshot = await self.agent.aget_state(config)
+        messages = (snapshot.values or {}).get("messages", []) if snapshot else []
+        if not messages:
+            return
+
+        answered = {
+            message.tool_call_id
+            for message in messages
+            if isinstance(message, ToolMessage)
+        }
+        orphans = [
+            message
+            for message in messages
+            if isinstance(message, AIMessage)
+            and message.tool_calls
+            and any(call["id"] not in answered for call in message.tool_calls)
+        ]
+        if not orphans:
+            return
+
+        logger.warning(
+            f"发现未完成的工具调用, 已清理: thread_id={config['configurable']['thread_id']}, count={len(orphans)}"
+        )
+        await self.agent.aupdate_state(
+            config,
+            {"messages": [RemoveMessage(id=message.id) for message in orphans]},
+        )
+
+    @staticmethod
+    def _trace_from_tool_event(
+        data: dict[str, Any],
+        trace_steps: list[TraceStep],
+        started_at: dict[str, tuple[float, str]],
+    ) -> TraceStep | None:
+        """把工具生命周期事件转换为用户可读的思考步骤。
+
+        只暴露统一的步骤名称、状态、耗时和结果摘要，不把内部工具函数名
+        或原始调用参数传给前端。
+        """
+        event_type = data.get("event")
+        call_id = data.get("tool_call_id")
+        if not call_id:
+            return None
+
+        step = next(
+            (item for item in reversed(trace_steps) if item.get("id") == call_id),
+            None,
+        )
+
+        if event_type == "tool-started":
+            tool_name = data.get("tool_name") or ""
+            params = data.get("input")
+            if isinstance(params, str):
+                try:
+                    params = json.loads(params)
+                except (TypeError, ValueError):
+                    pass
+            started_at[call_id] = (time.monotonic(), tool_name)
+            step = {
+                "id": call_id,
+                "kind": "tool",
+                "title": TOOL_LABELS.get(tool_name, "执行工具"),
+                "status": "running",
+                "toolName": tool_name,
+                "params": jsonable_encoder(params) if params is not None else {},
+            }
+            trace_steps.append(step)
+            return step
+
+        started = started_at.pop(call_id, None)
+        duration_ms = (
+            max(0, int((time.monotonic() - started[0]) * 1000)) if started else None
+        )
+        tool_name = started[1] if started else ""
+
+        if event_type == "tool-finished":
+            summary, is_error = _summarize_tool_output(data.get("output"))
+            output_text, output_truncated = _format_tool_output(data.get("output"))
+            status = "error" if is_error else "done"
+        elif event_type == "tool-error":
+            summary = _truncate(str(data.get("message") or "工具执行失败"))
+            output_text, output_truncated = _format_tool_output(
+                data.get("message") or summary
+            )
+            status = "error"
+        else:
+            return None
+
+        if step is None:
+            step = {
+                "id": call_id,
+                "kind": "tool",
+                "title": TOOL_LABELS.get(tool_name, "执行工具"),
+                "status": status,
+                "toolName": tool_name,
+            }
+            trace_steps.append(step)
+        step.update(
+            {
+                "status": status,
+                "summary": summary,
+                "output": output_text,
+                "outputTruncated": output_truncated,
+            }
+        )
+        if duration_ms is not None:
+            step["durationMs"] = duration_ms
+        return step
+
+    async def stream_chat(
+        self,
+        user_id: int,
+        request: ChatRequest,
+    ) -> AsyncIterator[ServerSentEvent]:
+        # 1.校验会话是否属于当前用户
+        thread = await self.repository.find_owned(
+            request.thread_id,
+            user_id,
+        )
+        if thread is None:
+            raise ChatThreadNotFoundError
+
+        # 2.校验通过后，调用Agent
+
+        # 2.1.准备Agent输入
+        if request.decision:
+            # 用户在确认框里做了选择：用 Command(resume=...) 从上次中断处继续
+            _input = Command(resume=request.decision)
+        else:
+            # 普通新消息
+            _input = {"messages": [HumanMessage(content=request.message or "")]}
+
+        config = {"configurable": {"thread_id": str(request.thread_id)}}  # 会话记忆的钥匙
+        context = AgentContext(user_id=user_id)
+
+        # 2.2.使用v3协议获取异步事件流
+        stream = await self.agent.astream_events(
+            _input,
+            config,
+            version="v3",
+            # ToolCallTransformer 已由 create_agent 在编译时注册，重复传入会触发投影键冲突
+            transformers=[CustomTransformer],
+            context=context,
+        )
+
+        # 2.2.1.记录AIMessage的ID、合并后的来源和思考步骤
+        final_message_id: str | None = None
+        merged_sources: dict[str, dict[str, Any]] = {}
+        trace_steps: list[TraceStep] = []
+        tool_started: dict[str, tuple[float, str]] = {}
+
+        async for event in stream:
+            method = event['method']
+            # 判断事件类型，可以是messages、custom、tools等等
+            if method == 'messages':
+                data = event['params']['data'][0]
+                if isinstance(data, AIMessage):
+                    # 完整的 AI 消息
+                    if data.id:
+                        final_message_id = data.id
+                    yield ServerSentEvent(data=data.content, event="message")
+                elif isinstance(data, dict):
+                    delta = data.get("delta") or {}
+                    if delta.get("text"):
+                        # 流式增量片段：边生成边推给前端
+                        yield ServerSentEvent(data=delta["text"], event="message")
+                    if data.get("event") == "message-start":
+                        # v3 协议用 message_id 标识一条新的模型消息
+                        message_id = data.get("message_id") or data.get("id")
+                        if message_id:
+                            final_message_id = message_id
+
+            if method == 'custom':
+                data = event["params"]["data"]
+                if isinstance(data, dict) and data.get("type") == "additional_info":
+                    # 合并多次检索的来源：ref id 已在工具内全局唯一，这里按到达顺序编号
+                    incoming = data.get("data", {}) or {}
+                    new_sources = _merge_new_sources(merged_sources, incoming)
+                    if new_sources:
+                        yield ServerSentEvent(data=new_sources, event="additional_info")
+                elif isinstance(data, dict) and data.get("type") == "trace":
+                    step = data.get("data") or {}
+                    if step:
+                        trace_steps.append(step)
+                        yield ServerSentEvent(data=step, event="trace")
+
+            if method == 'tools':
+                step = self._trace_from_tool_event(
+                    event["params"]["data"],
+                    trace_steps,
+                    tool_started,
+                )
+                if step:
+                    yield ServerSentEvent(data=step, event="trace")
+
+        # 3.如果 Graph 在中途被 interrupt 暂停，把待确认内容推给前端
+        interrupts = await stream.interrupts()
+        for item in interrupts:
+            yield ServerSentEvent(data=item.value, event="interrupt")
+
+        # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示
+        state_update: dict[str, Any] = {}
+        if final_message_id and merged_sources:
+            state_update["additional_info"] = {final_message_id: merged_sources}
+        if final_message_id and trace_steps:
+            state_update["trace_info"] = {final_message_id: trace_steps}
+        if state_update:
+            await self.agent.aupdate_state(config, state_update)
+        # 2.6.返回结束标识
+        yield ServerSentEvent(data="[DONE]", event="done")
+

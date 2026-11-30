@@ -1,0 +1,170 @@
+import asyncio
+import json
+from uuid import uuid4
+
+from langchain.tools import ToolRuntime,tool
+from langgraph.config import get_stream_writer
+from fastapi.encoders import jsonable_encoder
+
+from app.core.config import settings
+from app.core.logging import get_logger
+from app.infra.database import AsyncSessionFactory
+from app.modules.document.models import KnowledgeDoc
+from app.modules.document.service import DocumentService
+from app.agents.schemas import AgentContext
+from app.modules.ops_plan.schemas import OpsPlanCreate
+from app.modules.ops_plan.service import OpsPlanService
+# from app.rag.runtime import retriever
+from langgraph.types import interrupt
+
+logger = get_logger(__name__)
+
+# 工具出错时返回给模型的文案：工具必须始终返回结果，
+# 否则图会在「AI 声明了 tool_calls」之后中断，留下非法的会话历史
+DB_ERROR_MESSAGE = "工具执行失败，请告知用户稍后重试。"
+RAG_TIMEOUT_MESSAGE = "文档检索超时，请告知用户稍后重试。"
+RAG_ERROR_MESSAGE = "文档检索服务暂时不可用，请告知用户稍后重试。"
+
+@tool
+async def query_candidate_documents(
+    doc_types: list[str],
+    version_min: str | None = None,
+    limit_per_type: int = 5,
+):
+    """按文档类型查询候选储能运维资料。用户需要资料推荐、处置组合或方案生成时使用。
+
+    Args:
+        doc_types: 文档类型列表。manual=设备手册，fault_guide=故障处理，
+            inspection=运维规程与标准，faq=常见问题与典型案例。
+        version_min: 只返回版本不低于该值的文档。
+        limit_per_type: 每类最多返回的文档数量，默认 5。
+    """
+
+    try:
+        # 工具自己开一个数据库会话：工具调用与 Web 请求不在同一个请求上下文里
+        async with AsyncSessionFactory() as session:
+            service = DocumentService(session)
+            documents: list[KnowledgeDoc] = await service.list_candidates(
+                doc_types,
+                version_min,
+                limit_per_type,
+            )
+            # jsonable_encoder 把 ORM 对象转成纯 dict/list，方便交给模型
+            return jsonable_encoder(documents)
+    except Exception:
+        logger.exception("查询候选文档失败")
+        return {"error": DB_ERROR_MESSAGE}
+
+@tool
+async def save_ops_plan(
+    plan: OpsPlanCreate,
+    runtime: ToolRuntime[AgentContext],
+) -> dict[str, str]:
+    """请用户确认后，保存当前储能运维方案。
+
+    当查询完候选文档后，根据故障场景、设备画像与候选文档生成处置组合并保存。
+    每个方案项必须引用候选查询返回的真实 doc_id，至少选择一份文档。
+
+    字段语义：
+        scenario: 故障现象或工况，例如“PCS 报 E-021 过温降额”。
+        user_profile: 设备画像，例如电站规模、电池与 PCS 型号、投运年限、环境温度。
+        items[].action: 建议动作。
+        items[].expected_effect: 预期效果或验收标准。
+    """
+
+    decision = interrupt(  # 中断执行，把方案发给用户看看
+        {
+            "plan": plan.model_dump(mode="json"),  # 要展示给用户的方案内容
+            "confirm_info": "是否确认保存这份运维推荐方案？",
+            "action": ["approve", "reject"],  # 前端可回传的两种选择
+        }
+    )
+    # interrupt 会暂停 Graph；用户在前端确认后，Graph 带着 decision 从这里继续执行
+    # 如果用户拒绝，则拒绝向下执行
+    if not isinstance(decision, dict) or decision.get("action") != "approve":
+        reason = decision.get("reject_reason") if isinstance(decision, dict) else None
+        return {"message": f"用户取消保存运维方案, 原因:{reason or '未填写'}"}
+
+    async with AsyncSessionFactory() as session:
+        service = OpsPlanService(session)
+        plan_id = await service.create_plan(
+            user_id=runtime.context.user_id,
+            data=plan,
+        )
+
+    return {
+        "plan_id": str(plan_id),
+        "message": "运维方案保存成功",
+    }
+
+@tool
+async def retrieve_document_chunks(
+    query: str,
+    doc_id: int = 0,
+    k: int = 5,
+) -> str:
+    """查询指定储能运维文档的条目内容。
+
+    Args:
+        query: 需要从文档中查询的问题，尽量带上设备型号、告警码或工况。
+        doc_id: 运维文档 ID；为 0 时在全部文档中检索。
+        k: 返回的父块数量，默认 5。
+    """
+    from app.rag.runtime import retriever  # 延迟导入，避免循环依赖
+
+    try:
+        # 检索依赖 Ollama/Milvus，外部服务不可用时会一直挂着，必须设超时
+        chunks = await asyncio.wait_for(
+            retriever.retrieve(query, k, doc_id),
+            timeout=settings.rag.retrieve_timeout,
+        )
+    except TimeoutError:
+        logger.warning(
+            f"文档检索超时: doc_id={doc_id}, timeout={settings.rag.retrieve_timeout}s"
+        )
+        return RAG_TIMEOUT_MESSAGE
+    except Exception:
+        logger.exception(f"文档检索失败: doc_id={doc_id}")
+        return RAG_ERROR_MESSAGE
+
+    if not chunks:
+        return "没有查询到相关运维文档。"  # 明确告知模型：没有检索到
+
+    # 每次检索生成独立前缀，避免同一轮多次检索的局部编号互相覆盖
+    token = uuid4().hex[:6]
+    sources = {
+        f"ref-{token}-{i:03d}": {
+            "doc_id": chunk.doc_id,
+            "doc_name": chunk.doc_name,
+            "section_path": chunk.section_path,
+            "content": chunk.content,
+        }
+        for i, chunk in enumerate((c for c in chunks if c is not None), start=1)
+    }
+
+    # 来源不经过模型，直接作为自定义事件推给前端（未开启流式时 writer 是空实现）
+    writer = get_stream_writer()
+    writer({"type": "additional_info", "data": sources})
+
+    # 以JSON格式返回，模型按 ref-xxx 标注引用
+    return json.dumps(sources, ensure_ascii=False)
+
+# @tool
+# async def retrieve_document_chunks(query: str, k: int, doc_id: int):
+#     """查询指定网优文档的章节内容，用于回答文档细节问题。
+#
+#     Args:
+#         query: 需要从文档中检索的问题。
+#         k: 返回的父块数量。
+#         doc_id: 文档 ID。
+#     """
+#
+#     # 延迟导入：检索器初始化较重，放到真正调用时再加载
+#
+#     chunks = await retriever.retrieve(query, k, doc_id)
+#     # 把检索结果整理成「章节路径 + 正文」的字符串，模型读起来更清楚
+#     return [
+#         f"section_path: {chunk.section_path}\n content:{chunk.content}"
+#         for chunk in chunks
+#         if chunk is not None
+#     ]

@@ -1,0 +1,61 @@
+[project]
+name = "agent-service"
+version = "0.1.0"
+description = "Rano AI agent service"
+requires-python = ">=3.14"
+dependencies = [
+    "aiostream>=0.7.1",
+    "asyncpg>=0.31.0",
+    "beautifulsoup4>=4.15.0",
+    "dashscope==2.0.4",
+    "fastapi>=0.139.2",
+    "huggingface>=0.0.1",
+    "ipykernel>=7.3.0",
+    "jupyterlab>=4.6.6",
+    "langchain==1.4.10",
+    "langchain-community>=0.4.2",
+    "langchain-deepseek>=1.1.0",
+    "langchain-huggingface>=1.2.3",
+    "langchain-mcp-adapters>=0.3.0",
+    "langchain-milvus>=0.4.0",
+    "langchain-ollama>=1.1.0",
+    "langchain-text-splitters>=1.1.2",
+    "langgraph>=1.2.20",
+    "langgraph-checkpoint-postgres>=3.1.0",
+    "mineru-open-sdk>=0.2.5",
+    "openai>=2.48.0",
+    "psycopg-pool>=3.3.3",
+    "psycopg[binary,pool]>=3.3.4",
+    "pwdlib[argon2]>=0.3.0",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.14.2",
+    "pyjwt>=2.13.0",
+    "pymilvus==3.0.3",
+    "pypdf==7.0.1",
+    "sentence-transformers>=6.3.0",
+    "sqlalchemy[asyncio]>=2.0.51",
+    "structlog>=26.1.0",
+    "torch>=2.11; sys_platform == 'linux'",
+    "uvicorn>=0.51.0",
+]
+
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+# PyPI 上的 torch 默认编到 CUDA 13.x，本机驱动只到 12.7，固定用 cu128 构建
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
+]
+
+[dependency-groups]
+dev = [
+    "notebook>=7.6.5",
+]

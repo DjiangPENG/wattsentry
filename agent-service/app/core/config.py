@@ -107,6 +107,8 @@ class RAGSettings(EnvSettings):
     rrf_rerank_enabled: bool = Field(alias="RAG_RRF_RERANK_ENABLED", default=True)
     rrf_rerank_model: str = Field(alias="RAG_RRF_RERANK_MODEL", default="gte-rerank-v2")
     dashscope_api_key: str | None = Field(alias="DASHSCOPE_API_KEY", default=None)
+    max_tokens: int = Field(alias="RAG_MAX_TOKENS", default=32768)
+    reserve_tokens: int = Field(alias="RAG_RESERVE_TOKENS", default=2048)
 
     @property
     def recall_k(self) -> dict[str, int]:

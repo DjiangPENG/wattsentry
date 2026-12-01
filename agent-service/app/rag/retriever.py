@@ -6,6 +6,7 @@ from pymilvus import Function, FunctionType
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.infra.database import AsyncSessionFactory
+from app.rag.assembly import AssemblyResult, assemble_chunks
 from app.rag.fusion import (
     DENSE,
     SPARSE,
@@ -84,6 +85,26 @@ class ParentChunkRetriever:
             sparse_weight=sparse_weight,
             rrf_k=rrf_k,
         )
+
+    async def retrieve_assembled(
+        self,
+        query: str,
+        k: int,
+        doc_id: int = 0,
+        *,
+        ref_prefix: str = "ref",
+        fusion: str = "function",
+        **kwargs,
+    ) -> AssemblyResult:
+        """检索后装配成受 token 预算约束的模型上下文。"""
+        chunks = await self.retrieve(
+            query,
+            k,
+            doc_id,
+            fusion=fusion,
+            **kwargs,
+        )
+        return assemble_chunks(chunks, ref_prefix=ref_prefix)
 
     async def _retrieve_function(
         self,
@@ -191,6 +212,7 @@ class ParentChunkRetriever:
             if parent is None:
                 continue
             parent.rrf_channels = candidate.channels
+            parent.rrf_score = candidate.score
             fused.append(parent)
         return fused
 

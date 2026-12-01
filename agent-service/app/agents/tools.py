@@ -25,6 +25,21 @@ DB_ERROR_MESSAGE = "工具执行失败，请告知用户稍后重试。"
 RAG_TIMEOUT_MESSAGE = "文档检索超时，请告知用户稍后重试。"
 RAG_ERROR_MESSAGE = "文档检索服务暂时不可用，请告知用户稍后重试。"
 
+# 证据量低于任一阈值时给模型 low_evidence 标记，由提示词决定谨慎回答或拒答
+MIN_EVIDENCE_SOURCES = 2
+MIN_EVIDENCE_CHARS = 200
+
+
+def _has_low_evidence(sources: dict) -> bool:
+    if len(sources) < MIN_EVIDENCE_SOURCES:
+        return True
+    total_chars = sum(
+        len(entry.get("content") or "")
+        for entry in sources.values()
+        if isinstance(entry, dict)
+    )
+    return total_chars < MIN_EVIDENCE_CHARS
+
 @tool
 async def query_candidate_documents(
     doc_types: list[str],
@@ -116,10 +131,17 @@ async def retrieve_document_chunks(
     """
     from app.rag.runtime import retriever  # 延迟导入，避免循环依赖
 
+    # 每次检索生成独立前缀，避免同一轮多次检索的局部编号互相覆盖
+    ref_prefix = f"ref-{uuid4().hex[:6]}"
     try:
         # 检索依赖 Ollama/Milvus，外部服务不可用时会一直挂着，必须设超时
-        chunks = await asyncio.wait_for(
-            retriever.retrieve(query, k, doc_id),
+        result = await asyncio.wait_for(
+            retriever.retrieve_assembled(
+                query,
+                k,
+                doc_id,
+                ref_prefix=ref_prefix,
+            ),
             timeout=settings.rag.retrieve_timeout,
         )
     except TimeoutError:
@@ -131,27 +153,20 @@ async def retrieve_document_chunks(
         logger.exception(f"文档检索失败: doc_id={doc_id}")
         return RAG_ERROR_MESSAGE
 
-    if not chunks:
-        return "没有查询到相关运维文档。"  # 明确告知模型：没有检索到
-
-    # 每次检索生成独立前缀，避免同一轮多次检索的局部编号互相覆盖
-    token = uuid4().hex[:6]
-    sources = {
-        f"ref-{token}-{i:03d}": {
-            "doc_id": chunk.doc_id,
-            "doc_name": chunk.doc_name,
-            "section_path": chunk.section_path,
-            "content": chunk.content,
-        }
-        for i, chunk in enumerate((c for c in chunks if c is not None), start=1)
-    }
+    if not result.sources:
+        return json.dumps({"empty": True}, ensure_ascii=False)
 
     # 来源不经过模型，直接作为自定义事件推给前端（未开启流式时 writer 是空实现）
     writer = get_stream_writer()
-    writer({"type": "additional_info", "data": sources})
+    writer({"type": "additional_info", "data": result.sources})
 
     # 以JSON格式返回，模型按 ref-xxx 标注引用
-    return json.dumps(sources, ensure_ascii=False)
+    if not _has_low_evidence(result.sources):
+        return result.text
+
+    payload = json.loads(result.text)
+    payload["low_evidence"] = True
+    return json.dumps(payload, ensure_ascii=False)
 
 # @tool
 # async def retrieve_document_chunks(query: str, k: int, doc_id: int):

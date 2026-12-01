@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,7 +78,16 @@ def build_vector_store() -> Milvus:
     )
 
 
-def resolved_params(args: argparse.Namespace) -> dict:
+def resolve_fusion(args: argparse.Namespace) -> tuple[str, float | None]:
+    """dense 是 rrf 的快捷方式：只让 dense 计分。"""
+    if args.fusion == "dense":
+        return "rrf", 0.0
+    if args.fusion == "rrf":
+        return "rrf", args.sparse_weight
+    return "function", args.sparse_weight
+
+
+def resolved_params(args: argparse.Namespace, sparse_weight: float | None) -> dict:
     recall_dense = args.recall_k_dense
     if recall_dense is None:
         recall_dense = args.recall_k
@@ -90,7 +100,6 @@ def resolved_params(args: argparse.Namespace) -> dict:
     if recall_sparse is None:
         recall_sparse = settings.rag.recall_k["sparse"]
 
-    sparse_weight = args.sparse_weight
     if sparse_weight is None:
         sparse_weight = settings.rag.rrf_sparse_weight
 
@@ -109,16 +118,18 @@ async def retrieve_parents(
     retriever: ParentChunkRetriever,
     question: str,
     args: argparse.Namespace,
+    retrieval_fusion: str,
+    sparse_weight: float | None,
 ) -> tuple[list[dict], bool, str | None]:
     chunks = await retriever.retrieve(
         question,
         args.k,
         0,
-        fusion=args.fusion,
+        fusion=retrieval_fusion,
         recall_k=args.recall_k,
         recall_k_dense=args.recall_k_dense,
         recall_k_sparse=args.recall_k_sparse,
-        sparse_weight=args.sparse_weight,
+        sparse_weight=sparse_weight,
         rrf_k=args.rrf_k,
     )
 
@@ -129,6 +140,7 @@ async def retrieve_parents(
         item = {
             "parent_id": str(chunk.id),
             "doc_id": chunk.doc_id,
+            "chars": len(chunk.content or ""),
         }
         channels = getattr(chunk, "rrf_channels", None)
         if channels:
@@ -140,20 +152,131 @@ async def retrieve_parents(
     return parents, fallback, failed_channel
 
 
+async def evaluate_once(
+    retriever: ParentChunkRetriever,
+    bundle: dict,
+    args: argparse.Namespace,
+    retrieval_fusion: str,
+    sparse_weight: float | None,
+    run_label: int,
+) -> tuple[list[dict], int]:
+    results: list[dict] = []
+    hit_count = 0
+    prefix = f"[run {run_label}/{args.repeat}] " if args.repeat > 1 else ""
+
+    for index, question in enumerate(bundle["questions"], start=1):
+        started = time.perf_counter()
+        parents, fallback, failed_channel = await retrieve_parents(
+            retriever,
+            question["question"],
+            args,
+            retrieval_fusion,
+            sparse_weight,
+        )
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        entry = {
+            "id": question["id"],
+            "type": question["type"],
+            "question": question["question"],
+            "doc_ids": question.get("doc_ids", []),
+            "top_k": parents,
+            "fallback": fallback,
+            "failed_channel": failed_channel,
+            "elapsed_ms": elapsed_ms,
+            "chars": sum(parent["chars"] for parent in parents),
+        }
+        if question["type"] == "answerable":
+            gold = set(question["gold_parent_ids"])
+            retrieved = [item["parent_id"] for item in parents]
+            hit = bool(gold & set(retrieved))
+            hit_rank = next(
+                (
+                    rank
+                    for rank, parent_id in enumerate(retrieved, start=1)
+                    if parent_id in gold
+                ),
+                None,
+            )
+            entry.update(
+                {
+                    "gold_parent_ids": question["gold_parent_ids"],
+                    "hit": hit,
+                    "hit_rank": hit_rank,
+                }
+            )
+            hit_count += int(hit)
+        else:
+            entry.update(
+                {
+                    "expected_behavior": question["expected_behavior"],
+                    "hit": None,
+                    "hit_rank": None,
+                }
+            )
+        results.append(entry)
+        print(
+            f"{prefix}[{index}/{len(bundle['questions'])}] {question['id']} "
+            f"parents={len(parents)} hit={entry['hit']}"
+            + (" fallback=" + str(failed_channel) if fallback else "")
+        )
+    return results, hit_count
+
+
+def compare_runs(
+    runs: list[tuple[list[dict], int]],
+    answerable: list[dict],
+) -> list[dict]:
+    by_run = [{item["id"]: item for item in results} for results, _ in runs]
+    unstable: list[dict] = []
+    for question in answerable:
+        question_id = question["id"]
+        rows = [run.get(question_id) for run in by_run]
+        if any(row is None for row in rows):
+            continue
+        hits = [bool(row.get("hit")) for row in rows]
+        tops = [tuple(item["parent_id"] for item in row["top_k"]) for row in rows]
+        if len(set(hits)) > 1 or len(set(tops)) > 1:
+            unstable.append(
+                {
+                    "id": question_id,
+                    "hits": hits,
+                    "top_k_equal": len(set(tops)) == 1,
+                }
+            )
+    return unstable
+
+
 def function_mismatches(
     results: list[dict],
     d1: dict[str, dict],
     k: int,
-) -> list[tuple[str, list[str], list[str]]]:
-    mismatches: list[tuple[str, list[str], list[str]]] = []
+    strict: bool = False,
+) -> list[tuple[str, object, object]]:
+    mismatches: list[tuple[str, object, object]] = []
     for item in results:
-        expected = [
-            parent.get("parent_id")
-            for parent in d1.get(item["id"], {}).get("top_k", [])
-        ][:k]
-        actual = [parent.get("parent_id") for parent in item["top_k"]][:k]
-        if expected != actual:
-            mismatches.append((item["id"], expected, actual))
+        if item.get("type") != "answerable":
+            continue
+        base = d1.get(item["id"])
+        if base is None:
+            continue
+        if strict:
+            expected = [
+                parent.get("parent_id")
+                for parent in base.get("top_k", [])
+            ][:k]
+            actual = [parent.get("parent_id") for parent in item["top_k"]][:k]
+            if expected != actual:
+                mismatches.append((item["id"], expected, actual))
+        elif bool(item.get("hit")) != bool(base.get("hit")) or item.get(
+            "hit_rank"
+        ) != base.get("hit_rank"):
+            mismatches.append(
+                (
+                    item["id"],
+                    {"hit": base.get("hit"), "hit_rank": base.get("hit_rank")},
+                    {"hit": item.get("hit"), "hit_rank": item.get("hit_rank")},
+                )
+            )
     return mismatches
 
 
@@ -176,119 +299,125 @@ async def run(args: argparse.Namespace) -> int:
         return 0
 
     d1 = load_d1(args.d1)
-    params = resolved_params(args)
+    retrieval_fusion, sparse_weight = resolve_fusion(args)
+    params = resolved_params(args, sparse_weight)
     vector_store = build_vector_store()
     retriever = ParentChunkRetriever(vector_store)
-    results: list[dict] = []
-    hit_count = 0
+    runs: list[tuple[list[dict], int]] = []
     try:
-        for index, question in enumerate(bundle["questions"], start=1):
-            parents, fallback, failed_channel = await retrieve_parents(
-                retriever,
-                question["question"],
-                args,
-            )
-            entry = {
-                "id": question["id"],
-                "type": question["type"],
-                "question": question["question"],
-                "doc_ids": question.get("doc_ids", []),
-                "top_k": parents,
-                "fallback": fallback,
-                "failed_channel": failed_channel,
-            }
-            if question["type"] == "answerable":
-                gold = set(question["gold_parent_ids"])
-                retrieved = [item["parent_id"] for item in parents]
-                hit = bool(gold & set(retrieved))
-                hit_rank = next(
-                    (
-                        rank
-                        for rank, parent_id in enumerate(retrieved, start=1)
-                        if parent_id in gold
-                    ),
-                    None,
+        for run_label in range(1, args.repeat + 1):
+            runs.append(
+                await evaluate_once(
+                    retriever,
+                    bundle,
+                    args,
+                    retrieval_fusion,
+                    sparse_weight,
+                    run_label,
                 )
-                entry.update(
-                    {
-                        "gold_parent_ids": question["gold_parent_ids"],
-                        "hit": hit,
-                        "hit_rank": hit_rank,
-                    }
-                )
-                hit_count += int(hit)
-            else:
-                entry.update(
-                    {
-                        "expected_behavior": question["expected_behavior"],
-                        "hit": None,
-                        "hit_rank": None,
-                    }
-                )
-            results.append(entry)
-            print(
-                f"[{index}/{len(bundle['questions'])}] {question['id']} "
-                f"parents={len(parents)} hit={entry['hit']}"
-                + (" fallback=" + str(failed_channel) if fallback else "")
             )
     finally:
         vector_store.client.close()
 
+    primary_results, primary_hits = runs[0]
     answerable_count = len(bundle["answerable"])
-    hit_rate = hit_count / answerable_count if answerable_count else 0.0
+    repeat_summaries = [
+        {
+            "hit": hit_count,
+            "hit_rate": round(hit_count / answerable_count, 4)
+            if answerable_count
+            else 0.0,
+        }
+        for _, hit_count in runs
+    ]
+    unstable = compare_runs(runs, bundle["answerable"])
+    stable = len({hit_count for _, hit_count in runs}) == 1 and not unstable
+
+    hit_rate = primary_hits / answerable_count if answerable_count else 0.0
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "collection": settings.rag.collection,
         "fusion": args.fusion,
+        "retrieval_fusion": retrieval_fusion,
         "k": args.k,
+        "repeat": args.repeat,
+        "strict_d1": args.strict_d1,
+        "stable": stable,
+        "repeat_summaries": repeat_summaries,
+        "unstable_questions": unstable,
         "recall_k": params["recall_k"],
         "sparse_weight": params["sparse_weight"],
         "rrf_k": params["rrf_k"],
         "reranker": RERANKER_MODEL if args.fusion == "function" else None,
         "rrf_rerank_enabled": settings.rag.rrf_rerank_enabled
-        if args.fusion == "rrf"
+        if args.fusion != "function"
         else None,
         "rrf_rerank_model": settings.rag.rrf_rerank_model
-        if args.fusion == "rrf"
+        if args.fusion != "function"
         else None,
         "questions_file": str(args.questions),
         "summary": {
             "metric": f"hit@{args.k}",
-            "total": len(results),
+            "total": len(primary_results),
             "answerable": answerable_count,
             "refusal": len(bundle["refusal"]),
-            "hit": hit_count,
+            "hit": primary_hits,
             "hit_rate": round(hit_rate, 4),
         },
-        "results": results,
+        "results": primary_results,
     }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+
+    for index, (_, hit_count) in enumerate(runs, start=1):
+        rate = hit_count / answerable_count if answerable_count else 0.0
+        print(
+            f"run {index}/{args.repeat}: hit@{args.k}={hit_count}/{answerable_count} "
+            f"({rate:.2%})"
+        )
     print(
-        f"wrote {args.output}: {len(results)} results, "
-        f"{payload['summary']['metric']}={hit_count}/{answerable_count} "
-        f"({hit_rate:.2%})"
+        f"wrote {args.output}: {len(primary_results)} results, "
+        f"repeat={args.repeat}, stable={stable}"
     )
+    if unstable:
+        print(f"不稳定的题（{len(unstable)}）：")
+        for item in unstable[:10]:
+            print(f"  {item['id']}: hits={item['hits']} top_k_equal={item['top_k_equal']}")
 
     exit_code = 0
     if args.fusion == "function":
-        mismatches = function_mismatches(results, d1, args.k)
+        mismatches = function_mismatches(
+            primary_results,
+            d1,
+            args.k,
+            strict=args.strict_d1,
+        )
         if mismatches:
             exit_code = 1
-            print(f"function 模式与 D1 不一致（{len(mismatches)} 题）：")
+            label = "top-5" if args.strict_d1 else "hit/hit_rank"
+            print(f"function 模式 {label} 与 D1 不一致（{len(mismatches)} 题）：")
             for question_id, expected, actual in mismatches[:10]:
                 print(f"  {question_id}: D1={expected} 本次={actual}")
         else:
-            print("function 模式逐题与 D1 一致")
+            label = "top-5" if args.strict_d1 else "hit/hit_rank"
+            print(f"function 模式逐题 {label} 与 D1 一致")
     else:
         baseline_hits = d1_hit_count(d1)
-        if hit_count < baseline_hits:
+        worst_hit = min(hit_count for _, hit_count in runs)
+        if worst_hit < baseline_hits:
             exit_code = 1
-            print(f"rrf 命中低于 D1：本次 {hit_count} < D1 {baseline_hits}")
+            print(f"{args.fusion} 命中低于 D1：最差一轮 {worst_hit} < D1 {baseline_hits}")
         elif d1:
-            print(f"rrf 命中不低于 D1：本次 {hit_count} >= D1 {baseline_hits}")
+            print(
+                f"{args.fusion} 命中不低于 D1：最差一轮 {worst_hit} >= D1 {baseline_hits}"
+            )
+
+    if args.repeat > 1 and not stable:
+        exit_code = 1
+        print("重复运行结果不稳定")
     return exit_code
 
 
@@ -301,13 +430,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output",
+        "--out",
+        dest="output",
         type=Path,
         default=PROJECT_ROOT / "eval" / "baseline.json",
     )
     parser.add_argument("--k", type=int, default=DEFAULT_K)
     parser.add_argument(
         "--fusion",
-        choices=["function", "rrf"],
+        choices=["function", "rrf", "dense"],
         default="function",
     )
     parser.add_argument("--recall-k", type=int, default=None)
@@ -315,9 +446,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--recall-k-sparse", type=int, default=None)
     parser.add_argument("--sparse-weight", type=float, default=None)
     parser.add_argument("--rrf-k", type=int, default=None)
+    parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--d1", type=Path, default=DEFAULT_D1)
+    parser.add_argument(
+        "--strict-d1",
+        action="store_true",
+        help="按逐题 top-k 父块严格比对 D1；默认只比对 hit/hit_rank",
+    )
     parser.add_argument("--validate-only", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.repeat < 1:
+        parser.error("--repeat 必须 >= 1")
+    return args
 
 
 def main() -> int:

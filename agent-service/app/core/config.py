@@ -98,6 +98,19 @@ class RAGSettings(EnvSettings):
     embedding_device: str = Field(alias="RAG_EMBEDDING_DEVICE", default="cuda")
     hf_endpoint: str | None = Field(alias="HF_ENDPOINT", default=None)  # 模型下载镜像
     hf_offline: bool = Field(alias="HF_OFFLINE", default=False)  # 为 True 时只使用本地缓存，不访问镜像
+    recall_k_dense: int = Field(alias="RAG_RECALL_K_DENSE", default=30)  # dense 路召回条数
+    recall_k_sparse: int = Field(alias="RAG_RECALL_K_SPARSE", default=30)  # 稀疏路召回条数
+    rrf_k: int = Field(alias="RAG_RRF_K", default=60)  # RRF 平滑常数
+    rrf_dense_weight: float = Field(alias="RAG_RRF_DENSE_WEIGHT", default=1.0)
+    rrf_sparse_weight: float = Field(alias="RAG_RRF_SPARSE_WEIGHT", default=1.0)
+    rrf_sparse_enabled: bool = Field(alias="RAG_RRF_SPARSE_ENABLED", default=True)
+    rrf_rerank_enabled: bool = Field(alias="RAG_RRF_RERANK_ENABLED", default=True)
+    rrf_rerank_model: str = Field(alias="RAG_RRF_RERANK_MODEL", default="gte-rerank-v2")
+    dashscope_api_key: str | None = Field(alias="DASHSCOPE_API_KEY", default=None)
+
+    @property
+    def recall_k(self) -> dict[str, int]:
+        return {"dense": self.recall_k_dense, "sparse": self.recall_k_sparse}
 
     @computed_field
     @property

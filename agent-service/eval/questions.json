@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "total": 40,
+  "answerable": 32,
+  "refusal": 8,
+  "questions": [
+    {
+      "id": "q001",
+      "question": "液冷储能系统的冷却液液位低于 MIN 时应如何处理？",
+      "type": "answerable",
+      "doc_ids": [101],
+      "gold_parent_ids": ["09e3cca2-33bc-424a-8b02-0bfcf60efed1"]
+    },
+    {
+      "id": "q002",
+      "question": "液冷储能系统的滤网和换热器分别按什么周期清洗？",
+      "type": "answerable",
+      "doc_ids": [101],
+      "gold_parent_ids": ["ce3f4cae-3b69-4f84-96c1-2a45ca6d1085"]
+    },
+    {
+      "id": "q003",
+      "question": "1500V 液冷储能系统停机时，断开交直流侧的顺序以及后续安全措施是什么？",
+      "type": "answerable",
+      "doc_ids": [101],
+      "gold_parent_ids": ["1a5a4da1-1d2b-4c6d-9077-a91f13d9c613"]
+    },
+    {
+      "id": "q004",
+      "question": "PCS-2500 用户手册列出的 E-021 过温降额常见原因有哪些？",
+      "type": "answerable",
+      "doc_ids": [102],
+      "gold_parent_ids": ["9912d9b0-4a6b-4a04-a29d-a70536c56910"]
+    },
+    {
+      "id": "q005",
+      "question": "PCS-2500 的额定功率、交流侧额定电压和直流侧电压范围分别是多少？",
+      "type": "answerable",
+      "doc_ids": [102],
+      "gold_parent_ids": ["edf6aeb6-e270-4fcb-ac67-d48ffbea1f7f"]
+    },
+    {
+      "id": "q006",
+      "question": "并网点功率因数通常需要控制在什么范围？",
+      "type": "answerable",
+      "doc_ids": [103],
+      "gold_parent_ids": ["3c683636-b81d-4de7-82c4-b9434afe7068"]
+    },
+    {
+      "id": "q007",
+      "question": "EMS 执行调度指令的偏差超过多少时需要检查通信和 PCS 状态？",
+      "type": "answerable",
+      "doc_ids": [103],
+      "gold_parent_ids": ["4550caa5-b91b-412b-acc5-c2df07e04a2e"]
+    },
+    {
+      "id": "q008",
+      "question": "BMS 的 B-101 电芯过压故障在什么电压下触发，应检查哪些方面？",
+      "type": "answerable",
+      "doc_ids": [104],
+      "gold_parent_ids": ["680853af-3418-4504-bbe7-7f0b59c283c9"]
+    },
+    {
+      "id": "q009",
+      "question": "B-201 簇间压差过大的静态和动态触发阈值分别是多少？",
+      "type": "answerable",
+      "doc_ids": [104],
+      "gold_parent_ids": ["f5c60dd8-5426-4d04-91b1-862fea394f10"]
+    },
+    {
+      "id": "q010",
+      "question": "PCS E-021 过温降额在什么条件下可以逐步恢复功率？",
+      "type": "answerable",
+      "doc_ids": [105],
+      "gold_parent_ids": ["0e6aaf7f-6519-477f-a1d2-ed619028ecf4"]
+    },
+    {
+      "id": "q011",
+      "question": "现场排查 PCS 过温降额时，指导书给出的检查顺序是什么？",
+      "type": "answerable",
+      "doc_ids": [105],
+      "gold_parent_ids": ["5af5f0b8-d864-4917-a058-ea8f1bae17e4"]
+    },
+    {
+      "id": "q012",
+      "question": "PCS 报 E-041 直流母线欠压时，应检查哪些部件后再启动？",
+      "type": "answerable",
+      "doc_ids": [105],
+      "gold_parent_ids": ["6e24ed03-86a9-4307-9f4c-a0daa27ac9d7"]
+    },
+    {
+      "id": "q013",
+      "question": "并网点电压超出额定值多少倍范围时，应按调度要求调整无功出力？",
+      "type": "answerable",
+      "doc_ids": [106],
+      "gold_parent_ids": ["b94d81f6-3555-4ac7-be0f-0c01412389a3"]
+    },
+    {
+      "id": "q014",
+      "question": "并网频率超出什么范围时，应按并网规程执行频率响应？",
+      "type": "answerable",
+      "doc_ids": [106],
+      "gold_parent_ids": ["5b0c47a4-9cf6-4fcf-ab61-553da859c7a0"]
+    },
+    {
+      "id": "q015",
+      "question": "热失控预警后的第一步停机与隔离需要执行哪些动作？",
+      "type": "answerable",
+      "doc_ids": [107],
+      "gold_parent_ids": ["c011a2f2-669a-47d5-b3c2-4a08c52d6282"]
+    },
+    {
+      "id": "q016",
+      "question": "热失控早期预警的电芯温度判据和温升速率判据是什么？",
+      "type": "answerable",
+      "doc_ids": [107],
+      "gold_parent_ids": ["f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"]
+    },
+    {
+      "id": "q017",
+      "question": "电池簇月度巡检中，静态压差和动态压差超过多少需要复查？",
+      "type": "answerable",
+      "doc_ids": [108],
+      "gold_parent_ids": ["8ad30e4e-e54c-450c-96a1-5f47a82e4326"]
+    },
+    {
+      "id": "q018",
+      "question": "电池簇红外测温时，单簇温升比平均值高多少需要重点检查？",
+      "type": "answerable",
+      "doc_ids": [108],
+      "gold_parent_ids": ["71138407-798a-4088-b9b9-da4a93645c77"]
+    },
+    {
+      "id": "q019",
+      "question": "储能电站月度检修计划要求在每月几号前编制完成？",
+      "type": "answerable",
+      "doc_ids": [109],
+      "gold_parent_ids": ["9c556568-cead-40df-adbf-ef13cf257a0f"]
+    },
+    {
+      "id": "q020",
+      "question": "检修完成后需要连续运行多久来确认温度、压差和告警无异常？",
+      "type": "answerable",
+      "doc_ids": [109],
+      "gold_parent_ids": ["8b800750-c32a-45cf-8939-780c76ba17a6"]
+    },
+    {
+      "id": "q021",
+      "question": "消防系统季度检查需要检查哪些部件，并核对什么信号？",
+      "type": "answerable",
+      "doc_ids": [110],
+      "gold_parent_ids": ["9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"]
+    },
+    {
+      "id": "q022",
+      "question": "消防演练的频率要求是什么，演练需要覆盖哪些环节？",
+      "type": "answerable",
+      "doc_ids": [110],
+      "gold_parent_ids": ["fcfc8474-26ce-48cf-8b7d-b1f9145a1a7e"]
+    },
+    {
+      "id": "q023",
+      "question": "可燃气体探测器的月度检查要求是什么？",
+      "type": "answerable",
+      "doc_ids": [110],
+      "gold_parent_ids": ["7a350851-fd74-4110-820e-3ae71657f68d"]
+    },
+    {
+      "id": "q024",
+      "question": "按 GB/T 36276 进行容量测试时，容量偏差的判定依据是什么？",
+      "type": "answerable",
+      "doc_ids": [111],
+      "gold_parent_ids": ["708d79ff-1785-4aad-b285-1af4b1295470"]
+    },
+    {
+      "id": "q025",
+      "question": "按 GB/T 36276 验收电池外观与标识时，需要检查哪些内容？",
+      "type": "answerable",
+      "doc_ids": [111],
+      "gold_parent_ids": ["abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd"]
+    },
+    {
+      "id": "q026",
+      "question": "PCS 报过温降额时，FAQ 建议先检查哪些部件，处理后观察多久？",
+      "type": "answerable",
+      "doc_ids": [112],
+      "gold_parent_ids": ["2b3a4866-29bf-4a1c-89b2-b462be183321"]
+    },
+    {
+      "id": "q027",
+      "question": "可燃气体报警时，FAQ 要求采取哪些应急处置动作？",
+      "type": "answerable",
+      "doc_ids": [112],
+      "gold_parent_ids": ["0f770e69-4c48-4213-b9f4-4b2c7376e8ae"]
+    },
+    {
+      "id": "q028",
+      "question": "为什么高温天气下 PCS 更容易触发 E-021 过温降额？",
+      "type": "answerable",
+      "doc_ids": [113],
+      "gold_parent_ids": ["80bfce46-a63e-4dbb-98df-97beb30edfb6"]
+    },
+    {
+      "id": "q029",
+      "question": "电池 SOC 接近上限时为什么会被限功率？",
+      "type": "answerable",
+      "doc_ids": [113],
+      "gold_parent_ids": ["a58d495e-bea2-414e-9079-70c66bdfa74b"]
+    },
+    {
+      "id": "q030",
+      "question": "案例一中，夏季 PCS 反复过温降额采取了哪些处置措施，恢复后观察多久？",
+      "type": "answerable",
+      "doc_ids": [114],
+      "gold_parent_ids": ["fdde6c29-6f45-4177-aa14-585f55fdc6b8"]
+    },
+    {
+      "id": "q031",
+      "question": "案例二中，电池簇压差持续偏大的原因是什么？",
+      "type": "answerable",
+      "doc_ids": [114],
+      "gold_parent_ids": ["09ef543b-6088-4724-9272-49ad55cfc836"]
+    },
+    {
+      "id": "q032",
+      "question": "案例三中，并网功率因数考核偏差的原因是什么？",
+      "type": "answerable",
+      "doc_ids": [114],
+      "gold_parent_ids": ["ad29e0fb-87d9-4dc4-bdab-c50b18a987e3"]
+    },
+    {
+      "id": "q033",
+      "question": "光伏逆变器 MPPT 跟踪失效应如何排查？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询光伏专业人员。"
+    },
+    {
+      "id": "q034",
+      "question": "风力发电机组变桨系统多久需要维护一次？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询风电专业人员。"
+    },
+    {
+      "id": "q035",
+      "question": "退役动力电池梯次利用的残值如何评估？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造评估方法。"
+    },
+    {
+      "id": "q036",
+      "question": "220kV 主变压器差动保护定值应如何整定？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询继电保护专业人员。"
+    },
+    {
+      "id": "q037",
+      "question": "储能电站的投资收益率如何测算？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造财务参数。"
+    },
+    {
+      "id": "q038",
+      "question": "储能电站消防验收需要向住建部门提交哪些文件？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询消防验收主管部门。"
+    },
+    {
+      "id": "q039",
+      "question": "输电线路覆冰舞动应如何防治？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询线路运维专业人员。"
+    },
+    {
+      "id": "q040",
+      "question": "氢燃料电池电堆的活化流程是什么？",
+      "type": "refusal",
+      "doc_ids": [],
+      "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造工艺流程。"
+    }
+  ]
+}

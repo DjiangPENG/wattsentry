@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+VENV_PY="$ROOT/agent-service/.venv/bin/python"
+if [ ! -x "$VENV_PY" ]; then
+  echo "[pre-commit] 未找到 agent-service/.venv/bin/python" >&2
+  echo "[pre-commit] 请先创建虚拟环境：cd agent-service && uv sync" >&2
+  exit 1
+fi
+
+echo "[pre-commit] 运行 pytest..."
+if ! (cd "$ROOT/agent-service" && "$VENV_PY" -X utf8 -m pytest -q); then
+  echo "[pre-commit] pytest 未通过，禁止提交。" >&2
+  exit 1
+fi
+
+changed="$(git diff --cached --name-only)"
+if printf '%s\n' "$changed" | grep -Eq '(^|/)(app/rag/|app/core/|eval/)'; then
+  echo "[pre-commit] 检测到检索/核心/评测改动，运行 40 题评测..."
+  if ! (cd "$ROOT/agent-service" && "$VENV_PY" -X utf8 eval/run_baseline.py --output eval/last_run.json); then
+    echo "[pre-commit] 评测运行失败，禁止提交。" >&2
+    exit 1
+  fi
+  if ! (cd "$ROOT/agent-service" && "$VENV_PY" -X utf8 eval/compare.py); then
+    echo "[pre-commit] 评测低于基线，禁止提交。" >&2
+    exit 1
+  fi
+fi
+
+echo "[pre-commit] 通过。"

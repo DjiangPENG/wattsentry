@@ -36,7 +36,6 @@ export function AuthModal({ open, onCancel, onSuccess, onRegister }: AuthModalPr
   }
 
   function goRegister() {
-    onCancel();
     onRegister();
   }
 
@@ -53,13 +52,8 @@ export function AuthModal({ open, onCancel, onSuccess, onRegister }: AuthModalPr
     >
       <div className="auth-modal__brand">
         <BrandMark size={42} />
-        <span>WATTSENTRY · STORAGE OPS</span>
       </div>
       <div className="auth-modal__header">
-        <p className="eyebrow eyebrow--dark">
-          <span className="eyebrow__dot" />
-          SECURE ACCESS
-        </p>
         <h2>欢迎回来</h2>
         <p>登录后可使用储能运维知识问答服务</p>
       </div>

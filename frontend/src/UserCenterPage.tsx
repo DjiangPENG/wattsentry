@@ -151,7 +151,6 @@ export function UserCenterPage({
             <BrandMark size={38} />
             <span className="brand__text">
               <strong>WattSentry</strong>
-              <small>储能运维 · STORAGE OPS</small>
             </span>
           </button>
           <nav className="site-nav" aria-label="主导航">
@@ -167,7 +166,7 @@ export function UserCenterPage({
               <span className="user-chip__avatar">{initial}</span>
               <span className="user-chip__name">{displayName}</span>
             </span>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBackHome}>
+            <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => onNavigate('/documents')}>
               返回文档库
             </Button>
           </div>
@@ -264,10 +263,6 @@ function Overview({
       <div className="user-hero">
         <span className="user-hero__avatar">{initial}</span>
         <div className="user-hero__copy">
-          <p className="eyebrow eyebrow--dark">
-            <span className="eyebrow__dot" />
-            01 / MY HOMEPAGE
-          </p>
           <h1>你好，{displayName}</h1>
           <p>
             储能运维知识助手 · 已加入 {joinedDays(profile.createdAt)} 天 · 上次登录{' '}
@@ -305,10 +300,6 @@ function Overview({
       <div className="user-section">
         <div className="user-section__head">
           <div>
-            <p className="eyebrow eyebrow--dark">
-              <span className="eyebrow__dot" />
-              02 / RECENT THREADS
-            </p>
             <h2>最近会话</h2>
           </div>
           <button type="button" className="user-link" onClick={() => onNavigate('/advisor')}>
@@ -339,7 +330,7 @@ function Overview({
       </div>
 
       <div className="user-quick">
-        <button type="button" onClick={() => onNavigate('/')}>
+        <button type="button" onClick={() => onNavigate('/documents')}>
           <UserOutlined />
           浏览文档库
         </button>
@@ -378,10 +369,6 @@ function Settings({
       <div className="user-section">
         <div className="user-section__head">
           <div>
-            <p className="eyebrow eyebrow--dark">
-              <span className="eyebrow__dot" />
-              01 / BASIC INFO
-            </p>
             <h2>基本信息</h2>
             <p className="user-section__lead">用户名是登录标识，创建后不可修改。</p>
           </div>
@@ -430,10 +417,6 @@ function Settings({
       <div className="user-section">
         <div className="user-section__head">
           <div>
-            <p className="eyebrow eyebrow--dark">
-              <span className="eyebrow__dot" />
-              02 / SECURITY
-            </p>
             <h2>修改密码</h2>
             <p className="user-section__lead">需要验证当前密码，新密码至少 8 位。</p>
           </div>

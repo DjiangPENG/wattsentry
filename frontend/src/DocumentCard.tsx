@@ -1,15 +1,15 @@
-import { CheckCircleOutlined, RightOutlined, TeamOutlined } from '@ant-design/icons';
+import { RightOutlined, TeamOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { useState } from 'react';
 
 import { DOC_TYPE_LABELS } from './docTypeLabels';
 import type { DocType, KnowledgeDocument } from './types';
 
-const TYPE_MARKS: Record<DocType, { glyph: string; code: string }> = {
-  manual: { glyph: '手册', code: 'MANUAL' },
-  fault_guide: { glyph: '故障', code: 'FAULT GUIDE' },
-  inspection: { glyph: '规范', code: 'SPECIFICATION' },
-  faq: { glyph: '问答', code: 'QUESTIONS' },
+const TYPE_GLYPHS: Record<DocType, string> = {
+  manual: '手册',
+  fault_guide: '故障',
+  inspection: '规范',
+  faq: '问答',
 };
 
 interface DocumentCardProps {
@@ -19,7 +19,7 @@ interface DocumentCardProps {
 
 export function DocumentCard({ document, onView }: DocumentCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const mark = TYPE_MARKS[document.doc_type] ?? TYPE_MARKS.manual;
+  const glyph = TYPE_GLYPHS[document.doc_type] ?? TYPE_GLYPHS.manual;
   const label = DOC_TYPE_LABELS[document.doc_type] ?? document.doc_type;
 
   return (
@@ -35,41 +35,25 @@ export function DocumentCard({ document, onView }: DocumentCardProps) {
           />
         ) : (
           <div className="document-card__pattern" aria-hidden="true">
-            <span className="document-card__glyph">{mark.glyph}</span>
-            <span className="document-card__code-label">{mark.code}</span>
+            <span className="document-card__glyph">{glyph}</span>
           </div>
         )}
-        <span className="document-card__code">
-          DOC-{String(document.id).padStart(3, '0')}
-        </span>
       </div>
 
       <div className="document-card__body">
-        <div className="document-card__meta-row">
-          <span className="document-card__type">{label}</span>
-          <span className="document-card__source">{document.source}</span>
-        </div>
+        <span className="document-card__type">{label}</span>
         <h3 title={document.name}>{document.name}</h3>
-        <p className="document-card__description">{document.description}</p>
-        <div className="document-card__scope">
+        <p className="document-card__description">{document.description ?? '暂无简介'}</p>
+        <p className="document-card__scope">
           <TeamOutlined />
           <span>适用范围：{document.applicable_scope ?? '通用'}</span>
-        </div>
-        <ul className="document-card__highlights">
-          {document.highlights.slice(0, 3).map((highlight) => (
-            <li key={highlight}>
-              <CheckCircleOutlined />
-              <span>{highlight}</span>
-            </li>
-          ))}
-        </ul>
+        </p>
       </div>
 
       <div className="document-card__footer">
-        <div className="document-card__version">
-          <span>VER</span>
-          <strong>{document.version ?? '—'}</strong>
-        </div>
+        <span className="document-card__version">
+          版本 <strong>{document.version ?? '—'}</strong>
+        </span>
         <Button
           className="document-card__cta"
           type="text"

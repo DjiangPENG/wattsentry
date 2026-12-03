@@ -300,6 +300,8 @@ function TraceBlock({ steps }: { steps: TraceStep[] }) {
 interface AdvisorPageProps {
   session: AuthSession;
   initialThreadId?: string;
+  initialDraft?: string;
+  onDraftConsumed?: () => void;
   onBack: () => void;
   onOpenProfile: () => void;
   onSessionExpired: () => void;
@@ -308,6 +310,8 @@ interface AdvisorPageProps {
 export function AdvisorPage({
   session,
   initialThreadId,
+  initialDraft,
+  onDraftConsumed,
   onBack,
   onOpenProfile,
   onSessionExpired,
@@ -326,11 +330,20 @@ export function AdvisorPage({
   const [renameTitle, setRenameTitle] = useState('');
   const [renamingSaving, setRenamingSaving] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const draftConsumedRef = useRef<string | null>(null);
 
   useEffect(() => {
     loadThreads();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const draft = initialDraft?.trim();
+    if (!draft || draftConsumedRef.current === draft) return;
+    draftConsumedRef.current = draft;
+    void sendDraft(draft);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDraft]);
 
   useEffect(() => {
     const node = scrollRef.current;
@@ -341,8 +354,11 @@ export function AdvisorPage({
     setLoadingThreads(true);
     try {
       const list = await listChatThreads();
-      setThreads(list);
-      if (!activeId && list.length) {
+      setThreads((current) => {
+        const known = new Set(current.map((thread) => thread.id));
+        return [...current, ...list.filter((thread) => !known.has(thread.id))];
+      });
+      if (!activeId && list.length && !initialDraft?.trim()) {
         const preferred =
           initialThreadId && list.some((item) => item.id === initialThreadId)
             ? initialThreadId
@@ -527,15 +543,7 @@ export function AdvisorPage({
     }
   }
 
-  async function send() {
-    const content = input.trim();
-    if (!content || sending) return;
-    if (!activeId) {
-      setError('请先新建一个会话。');
-      return;
-    }
-
-    setInput('');
+  async function sendMessage(content: string, threadId: string) {
     setSending(true);
     setError(null);
     setMessages((current) => [
@@ -545,7 +553,7 @@ export function AdvisorPage({
     ]);
 
     try {
-      await streamChat(activeId, content, {
+      await streamChat(threadId, content, {
         onMessage: appendAssistantChunk,
         onTrace: upsertTraceStep,
         onSources: mergeSources,
@@ -555,7 +563,7 @@ export function AdvisorPage({
       });
       setThreads((current) =>
         current.map((thread) =>
-          thread.id === activeId && thread.title === '储能运维咨询'
+          thread.id === threadId && thread.title === '储能运维咨询'
             ? { ...thread, title: content.slice(0, 20) }
             : thread,
         ),
@@ -572,6 +580,42 @@ export function AdvisorPage({
           : current;
       });
     }
+  }
+
+  async function send() {
+    const content = input.trim();
+    if (!content || sending) return;
+    if (!activeId) {
+      setError('请先新建一个会话。');
+      return;
+    }
+
+    setInput('');
+    await sendMessage(content, activeId);
+  }
+
+  async function sendDraft(draft: string) {
+    if (sending) return;
+
+    let threadId = activeId;
+    if (!threadId) {
+      try {
+        const thread = await createChatThread('储能运维咨询');
+        setThreads((current) => [thread, ...current]);
+        setActiveId(thread.id);
+        setMessages([]);
+        setPendingPlan(null);
+        setActiveSource(null);
+        threadId = thread.id;
+      } catch (reason) {
+        handleError(reason);
+        setInput(draft);
+        return;
+      }
+    }
+
+    onDraftConsumed?.();
+    await sendMessage(draft, threadId);
   }
 
   function handleError(reason: unknown) {
@@ -592,12 +636,7 @@ export function AdvisorPage({
           <BrandMark size={36} />
           <div className="advisor-rail__title">
             <strong>WattSentry</strong>
-            <span>储能运维助手</span>
           </div>
-          <span className="advisor-rail__live">
-            <span className="status-dot status-dot--lime" />
-            LIVE
-          </span>
         </div>
 
         <Button
@@ -611,7 +650,6 @@ export function AdvisorPage({
 
         <div className="advisor-rail__section">
           <span>会话记录</span>
-          <em>{String(threads.length).padStart(2, '0')}</em>
         </div>
 
         <div className="thread-list">
@@ -708,9 +746,6 @@ export function AdvisorPage({
                     )}
                   </div>
                   <div className="chat-message__content">
-                    <div className="chat-message__meta">
-                      {message.role === 'assistant' ? 'WATTSENTRY' : '你'}
-                    </div>
                     {message.role === 'assistant' && message.trace?.length ? (
                       <TraceBlock steps={message.trace} />
                     ) : null}
@@ -737,10 +772,6 @@ export function AdvisorPage({
                 <div className="chat-empty__orb">
                   <BrandMark size={54} />
                 </div>
-                <p className="eyebrow eyebrow--dark">
-                  <span className="eyebrow__dot" />
-                  WATTSENTRY ADVISOR
-                </p>
                 <h2>你好，我是 WattSentry 储能运维助手</h2>
                 <p>可以问我 PCS、电池簇、并网、消防或文档里的具体章节。回答会标注出处。</p>
                 <div className="chat-suggestions">

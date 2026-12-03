@@ -55,13 +55,8 @@ export function RegisterPage({ onRegistered, onBackToLogin }: RegisterPageProps)
       <div className="auth-page__card">
         <div className="auth-modal__brand">
           <BrandMark size={42} />
-          <span>WATTSENTRY · STORAGE OPS</span>
         </div>
         <div className="auth-modal__header">
-          <p className="eyebrow eyebrow--dark">
-            <span className="eyebrow__dot" />
-            CREATE ACCOUNT
-          </p>
           <h2>创建账号</h2>
           <p>注册后即可使用独立的会话与方案空间</p>
         </div>

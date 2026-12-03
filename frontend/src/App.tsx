@@ -2,16 +2,19 @@ import { Spin } from 'antd';
 import { useEffect, useState } from 'react';
 
 import { AdvisorPage } from './AdvisorPage';
+import { DocumentLibraryPage } from './DocumentLibraryPage';
+import { GuidePage } from './GuidePage';
+import { RegisterPage } from './RegisterPage';
+import { StartPage } from './StartPage';
+import { UserCenterPage } from './UserCenterPage';
 import { clearLegacySession } from './auth';
 import { getCurrentUser, logout as apiLogout } from './api';
-import { HomePage } from './HomePage';
-import { RegisterPage } from './RegisterPage';
-import { UserCenterPage } from './UserCenterPage';
+import { clearConsultDraft, readConsultDraft, writeConsultDraft } from './consultDraft';
 import type { AuthSession, UserSummary } from './types';
 
-function navigate(path: string) {
-  window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
+function resolveLocation(target: string) {
+  const url = new URL(target, window.location.origin);
+  return { path: url.pathname, search: url.search };
 }
 
 export default function App() {
@@ -19,6 +22,15 @@ export default function App() {
   const [search, setSearch] = useState(window.location.search);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pendingDraft, setPendingDraft] = useState(() => readConsultDraft());
+
+  function navigate(target: string) {
+    const next = resolveLocation(target);
+    window.history.pushState({}, '', target);
+    setPath(next.path);
+    setSearch(next.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
 
   useEffect(() => {
     clearLegacySession();
@@ -37,9 +49,24 @@ export default function App() {
     return () => window.removeEventListener('popstate', updateLocation);
   }, []);
 
+  useEffect(() => {
+    if (window.location.pathname !== '/') return;
+    const target =
+      window.location.hash === '#documents'
+        ? '/documents'
+        : window.location.hash === '#service'
+          ? '/guide'
+          : '';
+    if (!target) return;
+    window.history.replaceState({}, '', target);
+    setPath(target);
+    setSearch('');
+  }, []);
+
   const isUserCenter = path === '/me' || path === '/me/settings';
   const userCenterSection = path === '/me/settings' ? 'settings' : 'overview';
   const initialThreadId = new URLSearchParams(search).get('thread') ?? undefined;
+  const loginRequested = new URLSearchParams(search).get('login') === '1';
 
   useEffect(() => {
     if (session && path === '/register') {
@@ -49,7 +76,11 @@ export default function App() {
 
   function authenticated(nextSession: AuthSession) {
     setSession(nextSession);
-    if (isUserCenter) navigate(path);
+    if (isUserCenter) {
+      navigate(path);
+    } else if (path === '/' && loginRequested) {
+      navigate('/');
+    }
   }
 
   function updateSessionUser(user: UserSummary) {
@@ -72,6 +103,20 @@ export default function App() {
     navigate('/');
   }
 
+  function consult(question?: string) {
+    const text = question?.trim() ?? '';
+    if (text) {
+      writeConsultDraft(text);
+      setPendingDraft(text);
+    }
+    navigate('/advisor');
+  }
+
+  function draftConsumed() {
+    clearConsultDraft();
+    setPendingDraft('');
+  }
+
   if (loading) {
     return (
       <div className="app-loading">
@@ -85,6 +130,8 @@ export default function App() {
       <RegisterPage
         onRegistered={(nextSession) => {
           setSession(nextSession);
+          const draft = readConsultDraft();
+          if (draft) setPendingDraft(draft);
           navigate('/advisor');
         }}
         onBackToLogin={() => navigate('/')}
@@ -105,12 +152,43 @@ export default function App() {
     );
   }
 
+  if (path === '/documents') {
+    return (
+      <DocumentLibraryPage
+        session={session}
+        onNavigate={navigate}
+        onOpenProfile={(section) => navigate(section === 'settings' ? '/me/settings' : '/me')}
+        onLogout={() => {
+          void logout();
+        }}
+        onLogin={() => navigate('/?login=1')}
+        onConsult={() => consult()}
+      />
+    );
+  }
+
+  if (path === '/guide') {
+    return (
+      <GuidePage
+        session={session}
+        onNavigate={navigate}
+        onOpenProfile={(section) => navigate(section === 'settings' ? '/me/settings' : '/me')}
+        onLogout={() => {
+          void logout();
+        }}
+        onLogin={() => navigate('/?login=1')}
+      />
+    );
+  }
+
   if (path === '/advisor' && session) {
     return (
       <AdvisorPage
         session={session}
         initialThreadId={initialThreadId}
-        onBack={() => navigate('/')}
+        initialDraft={pendingDraft || undefined}
+        onDraftConsumed={draftConsumed}
+        onBack={() => navigate('/documents')}
         onOpenProfile={() => navigate('/me')}
         onSessionExpired={sessionExpired}
       />
@@ -118,17 +196,19 @@ export default function App() {
   }
 
   return (
-    <HomePage
+    <StartPage
       session={session}
-      initialAuthOpen={path === '/advisor' || isUserCenter}
+      initialAuthOpen={path === '/advisor' || isUserCenter || loginRequested}
       initialConsultAfterLogin={path === '/advisor'}
       onAuthenticated={authenticated}
+      onConsult={consult}
+      onOpenThread={(threadId) => navigate(`/advisor?thread=${threadId}`)}
+      onRegister={() => navigate('/register')}
+      onOpenProfile={(section) => navigate(section === 'settings' ? '/me/settings' : '/me')}
       onLogout={() => {
         void logout();
       }}
-      onConsult={() => navigate('/advisor')}
-      onRegister={() => navigate('/register')}
-      onOpenProfile={(section) => navigate(section === 'settings' ? '/me/settings' : '/me')}
+      onNavigate={navigate}
     />
   );
 }

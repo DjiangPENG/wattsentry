@@ -77,9 +77,36 @@ WRITER_PROMPT = """
 - 不生成可执行操作票，不下发控制指令；涉及高压、消防、热失控时提示安全边界。
 """
 
+
+SUMMARY_PROMPT = """
+你是 WattSentry 的上下文压缩助手。请把下面的对话历史压缩成可继续工作的摘要。
+
+必须逐字保留：
+- 引用标记 [ref-xxxx-001] 与 [web-xxxx-001]，不得改写、补零或编造；
+- MML 命令名、参数名、参数值；
+- 指标名、阈值、单位；
+- 网元/设备/站点标识；
+- 用户约束、偏好、明确要求与禁止项。
+
+请按以下结构输出：
+## 会话目标
+## 已确认事实与引用
+## MML 与参数
+## 指标与网元
+## 用户约束
+## 待办/未完成
+
+不得引入对话中不存在的新事实；不确定的内容标注为不确定。
+
+<messages>
+{messages}
+</messages>
+"""
+
 __all__ = [
     "CATALOG_PROMPT",
     "KNOWLEDGE_PROMPT",
+    "SUMMARY_PROMPT",
     "SYSTEM_PROMPT",
     "WEB_PROMPT",
     "WRITER_PROMPT",

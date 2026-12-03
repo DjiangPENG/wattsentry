@@ -136,7 +136,6 @@ def test_init_advisor_configures_deep_agent(monkeypatch):
         captured.update(kwargs)
         return object()
 
-    monkeypatch.setattr(deep_ops, "_build_model", lambda: object())
     monkeypatch.setattr(deep_ops, "create_deep_agent", fake_create_deep_agent)
 
     asyncio.run(deep_ops.init_advisor())

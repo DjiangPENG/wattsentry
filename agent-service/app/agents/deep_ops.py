@@ -8,6 +8,10 @@ from deepagents import DeepAgentState, create_deep_agent
 from deepagents.backends.filesystem import FilesystemBackend
 from deepagents.middleware.filesystem import FilesystemPermission
 from deepagents.middleware.subagents import SubAgent
+from deepagents.middleware.summarization import (
+    SummarizationMiddleware,
+    SummarizationToolMiddleware,
+)
 from langchain.agents.middleware import TodoListMiddleware
 from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -15,6 +19,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from app.agents.prompts import (
     CATALOG_PROMPT,
     KNOWLEDGE_PROMPT,
+    SUMMARY_PROMPT,
     SYSTEM_PROMPT,
     WEB_PROMPT,
     WRITER_PROMPT,
@@ -40,6 +45,10 @@ SENSITIVE_PATHS = [
     "/.git/**",
     "/deploy/milvus/user.yaml",
 ]
+
+SUMMARY_TRIGGER = ("fraction", 0.85)
+SUMMARY_KEEP = ("fraction", 0.10)
+SUMMARY_TRIM_TOKENS = None
 
 
 class DeepOpsState(DeepAgentState):
@@ -104,6 +113,8 @@ def _build_model():
         timeout=60,
         max_retries=2,
         extra_body={"thinking": {"type": "disabled"}},
+        # fractional 摘要阈值需要模型上下文上限；DeepSeek 客户端不内置该 profile
+        profile={"max_input_tokens": 128000},
     )
 
 
@@ -114,6 +125,15 @@ async def init_advisor(checkpointer: AsyncPostgresSaver | None = None):
         root_dir=APP_ROOT.parent,
         virtual_mode=True,
     )
+    summarization = SummarizationMiddleware(
+        model,
+        backend=backend,
+        trigger=SUMMARY_TRIGGER,
+        keep=SUMMARY_KEEP,
+        trim_tokens_to_summarize=SUMMARY_TRIM_TOKENS,
+        summary_prompt=SUMMARY_PROMPT,
+    )
+    compact_tool = SummarizationToolMiddleware(summarization)
     return create_deep_agent(
         model=model,
         tools=[
@@ -123,7 +143,7 @@ async def init_advisor(checkpointer: AsyncPostgresSaver | None = None):
         ],
         system_prompt=SYSTEM_PROMPT,
         subagents=build_subagents(),
-        middleware=[TodoListMiddleware()],
+        middleware=[TodoListMiddleware(), summarization, compact_tool],
         memory=["/AGENTS.md"],
         backend=backend,
         permissions=[
@@ -141,6 +161,9 @@ async def init_advisor(checkpointer: AsyncPostgresSaver | None = None):
 
 __all__ = [
     "DeepOpsState",
+    "SUMMARY_KEEP",
+    "SUMMARY_TRIGGER",
+    "SUMMARY_TRIM_TOKENS",
     "build_subagents",
     "init_advisor",
 ]

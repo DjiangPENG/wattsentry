@@ -165,10 +165,11 @@ def test_application_error_keeps_its_code():
 
 def test_init_advisor_passes_timeout_retries_and_base_url(monkeypatch):
     captured = {}
+    real_init_chat_model = deep_ops.init_chat_model
 
     def fake_init_chat_model(**kwargs):
         captured.update(kwargs)
-        return object()
+        return real_init_chat_model(**kwargs)
 
     def fake_create_deep_agent(**kwargs):
         return object()

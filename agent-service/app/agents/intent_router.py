@@ -1,4 +1,5 @@
 import re
+from threading import Lock
 from typing import Literal
 
 from langchain.chat_models import init_chat_model
@@ -123,5 +124,23 @@ def response_by_social_intent(intent: SocialIntent):
     return SOCIAL_RESPONSES.get(intent)
 
 
-# 模块级单例：全应用共用一个路由器
-router = IntentRouter()
+_router: IntentRouter | None = None
+_router_lock = Lock()
+
+
+def get_router() -> IntentRouter:
+    global _router
+    if _router is None:
+        with _router_lock:
+            if _router is None:
+                _router = IntentRouter()
+    return _router
+
+
+__all__ = [
+    "IntentRouter",
+    "get_router",
+    "match_social_intent",
+    "normalize_message",
+    "response_by_social_intent",
+]

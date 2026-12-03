@@ -14,7 +14,6 @@ from app.modules.document.service import DocumentService
 from app.agents.schemas import AgentContext
 from app.modules.ops_plan.schemas import OpsPlanCreate
 from app.modules.ops_plan.service import OpsPlanService
-# from app.rag.runtime import retriever
 from langgraph.types import interrupt
 
 logger = get_logger(__name__)
@@ -129,14 +128,14 @@ async def retrieve_document_chunks(
         doc_id: 可选。用户点名的运维文档 ID；省略或为 0 时跨全部文档检索。
         k: 返回的父块数量，默认 5。
     """
-    from app.rag.runtime import retriever  # 延迟导入，避免循环依赖
+    from app.rag.runtime import get_rag  # 延迟导入，避免应用启动时加载向量模型
 
     # 每次检索生成独立前缀，避免同一轮多次检索的局部编号互相覆盖
     ref_prefix = f"ref-{uuid4().hex[:6]}"
     try:
         # 检索依赖 Ollama/Milvus，外部服务不可用时会一直挂着，必须设超时
         result = await asyncio.wait_for(
-            retriever.retrieve_assembled(
+            get_rag().retriever.retrieve_assembled(
                 query,
                 k,
                 doc_id,
@@ -167,23 +166,3 @@ async def retrieve_document_chunks(
     payload = json.loads(result.text)
     payload["low_evidence"] = True
     return json.dumps(payload, ensure_ascii=False)
-
-# @tool
-# async def retrieve_document_chunks(query: str, k: int, doc_id: int):
-#     """查询指定网优文档的章节内容，用于回答文档细节问题。
-#
-#     Args:
-#         query: 需要从文档中检索的问题。
-#         k: 返回的父块数量。
-#         doc_id: 文档 ID。
-#     """
-#
-#     # 延迟导入：检索器初始化较重，放到真正调用时再加载
-#
-#     chunks = await retriever.retrieve(query, k, doc_id)
-#     # 把检索结果整理成「章节路径 + 正文」的字符串，模型读起来更清楚
-#     return [
-#         f"section_path: {chunk.section_path}\n content:{chunk.content}"
-#         for chunk in chunks
-#         if chunk is not None
-#     ]

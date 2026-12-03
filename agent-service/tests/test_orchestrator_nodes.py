@@ -1,5 +1,6 @@
 import asyncio
 import inspect
+from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -142,7 +143,11 @@ def test_route_node_string_result_ends_graph(monkeypatch):
         calls.append((message, context))
         return "您好，有什么可以帮您？"
 
-    monkeypatch.setattr(orchestrator.router, "route", fake_route)
+    monkeypatch.setattr(
+        orchestrator,
+        "get_router",
+        lambda: SimpleNamespace(route=fake_route),
+    )
 
     command = orchestrator.route_node(
         _state([HumanMessage("你好")], active_workflow="recommendation_plan")
@@ -160,11 +165,13 @@ def test_route_node_string_result_ends_graph(monkeypatch):
 def test_route_node_routes_to_detected_intent(monkeypatch):
     events = _capture_traces(monkeypatch)
     monkeypatch.setattr(
-        orchestrator.router,
-        "route",
-        lambda message, context: RouteResult(
-            intent="ticket",
-            reason="进入ticket流程",
+        orchestrator,
+        "get_router",
+        lambda: SimpleNamespace(
+            route=lambda message, context: RouteResult(
+                intent="ticket",
+                reason="进入ticket流程",
+            )
         ),
     )
 
@@ -187,7 +194,11 @@ def test_route_node_builds_context_from_previous_turn(monkeypatch):
         captured["context"] = context
         return RouteResult(intent="fallback", reason="无法判断")
 
-    monkeypatch.setattr(orchestrator.router, "route", fake_route)
+    monkeypatch.setattr(
+        orchestrator,
+        "get_router",
+        lambda: SimpleNamespace(route=fake_route),
+    )
 
     orchestrator.route_node(
         _state(

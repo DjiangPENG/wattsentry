@@ -58,7 +58,7 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
     from app.infra.database import check_database, close_database
-    from app.rag.runtime import close_rag  # 导入模块就会初始化
+    from app.rag.runtime import close_rag
     try:
         # 1.检查业务数据库连接
         await check_database()

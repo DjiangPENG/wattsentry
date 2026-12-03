@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 from app.agents.advisor import init_advisor
 from app.agents.schemas import AgentState, Intent, AgentContext
-from .intent_router import router
+from .intent_router import get_router
 from app.agents.chitchat import init_chitchat_agent
 
 INTENT_LABELS = {
@@ -57,7 +57,7 @@ def route_node(
     context = f"上轮对话工作流:{previous_workflow}\n上轮对话AI回复:{previous_ai_message}"
     # 4.意图识别
     started = time.monotonic()
-    result = router.route(state['messages'][-1].text, context)
+    result = get_router().route(state['messages'][-1].text, context)
     duration_ms = int((time.monotonic() - started) * 1000)
 
     # 4.1.返回str，说明是寒暄，直接返回固定回复，跳至END

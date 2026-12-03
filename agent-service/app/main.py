@@ -16,7 +16,9 @@ from app.infra.checkpointer import (
 )
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 
@@ -35,7 +37,14 @@ from app.modules.chat.router import router as chat_router
 from app.modules.profile.router import router as profile_router
 import uvicorn
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
-from app.core.exceptions import ApplicationError
+from app.core.exceptions import (
+    ApplicationError,
+    application_error_handler,
+    error_envelope,
+    http_exception_handler,
+    validation_error_handler,
+)
+from app.core.request_context import RequestContextMiddleware
 from fastapi.responses import JSONResponse
 from fastapi import  Request
 from app.agents.advisor import init_advisor
@@ -75,6 +84,14 @@ app = FastAPI(
     lifespan=lifespan,  # 把上面的生命周期函数挂到应用上
 )
 
+# 每个请求绑定 request_id，并兜底未处理异常（500 不返回堆栈）
+app.add_middleware(RequestContextMiddleware)
+
+# 注册统一错误信封处理器
+app.add_exception_handler(ApplicationError, application_error_handler)
+app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+
 # 注册各业务模块路由
 app.include_router(auth_router)
 app.include_router(document_router)
@@ -90,29 +107,18 @@ async def health_check() -> dict[str, str]:
 
 # 统一处理异常信息，发现是ChatThreadNotFoundError，返回对应的错误状态码和错误信息
 @app.exception_handler(ChatThreadNotFoundError)
-def handle_exception(request: Request, exc: Exception):
+def handle_chat_thread_not_found(
+    request: Request,
+    exc: ChatThreadNotFoundError,
+) -> JSONResponse:
     # 先记一条错误日志，方便排查是哪个请求触发的
     logger.error(f"处理异常, 请求路径: {request.url}, 异常信息: {exc}")
     return JSONResponse(
         status_code=404,
-        content={
-            "code": "CHAT_THREAD_NOT_FOUND",
-            "message": "会话不存在或者不属于当前用户",
-        },
-    )
-
-@app.exception_handler(ApplicationError)
-async def handle_application_error(
-    request: Request,
-    exc: ApplicationError, # 捕获到的异常（这里用自定义异常基类捕获，所有业务异常都会匹配到）
-) -> JSONResponse:
-    # 所有 ApplicationError 子类共用这一个处理器，按异常自带的属性返回
-    return JSONResponse(
-        status_code=exc.status_code, # 异常中自带status
-        content={
-            "code": exc.code,        # 异常中自带code
-            "message": exc.message,  # 异常中自带message
-        },
+        content=error_envelope(
+            "CHAT_THREAD_NOT_FOUND",
+            "会话不存在或者不属于当前用户",
+        ),
     )
 
 def _port_in_use(host: str, port: int) -> bool:

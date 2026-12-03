@@ -13,14 +13,30 @@ export const API_BASE = '/api/v1';
 
 const CSRF_COOKIE = 'wattsentry_csrf';
 
+interface ErrorEnvelope {
+  code?: string;
+  message?: string;
+  request_id?: string;
+  detail?: unknown;
+  details?: unknown;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly requestId?: string,
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+function errorText(error: ErrorEnvelope | null, fallback: string): string {
+  if (typeof error?.message === 'string' && error.message) return error.message;
+  if (typeof error?.detail === 'string' && error.detail) return error.detail;
+  return fallback;
 }
 
 function readCookie(name: string): string | null {
@@ -63,10 +79,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers,
   });
   if (!response.ok) {
-    const error = await response.json().catch(() => null);
+    const error = (await response.json().catch(() => null)) as ErrorEnvelope | null;
     throw new ApiError(
-      error?.detail ?? error?.message ?? '请求失败，请稍后重试',
+      errorText(error, '请求失败，请稍后重试'),
       response.status,
+      typeof error?.request_id === 'string' ? error.request_id : undefined,
+      typeof error?.code === 'string' ? error.code : undefined,
     );
   }
   if (response.status === 204) {
@@ -220,10 +238,12 @@ export async function streamChat(
     body: JSON.stringify(payload),
   });
   if (!response.ok || !response.body) {
-    const error = await response.json().catch(() => null);
+    const error = (await response.json().catch(() => null)) as ErrorEnvelope | null;
     throw new ApiError(
-      error?.detail ?? error?.message ?? '消息发送失败，请稍后重试',
+      errorText(error, '消息发送失败，请稍后重试'),
       response.status,
+      typeof error?.request_id === 'string' ? error.request_id : undefined,
+      typeof error?.code === 'string' ? error.code : undefined,
     );
   }
 
@@ -294,7 +314,12 @@ function handleSseEvent(
     return true;
   }
   if (event === 'error') {
-    handlers.onError?.(parseSseMessage(data));
+    const envelope = parseSseObject<ErrorEnvelope>(data);
+    handlers.onError?.(
+      typeof envelope?.message === 'string'
+        ? envelope.message
+        : parseSseMessage(data),
+    );
     return true;
   }
   if (event === 'done') {

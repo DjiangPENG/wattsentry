@@ -13,6 +13,7 @@ from langgraph.stream import CustomTransformer
 from langgraph.types import Command
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import ApplicationError, error_envelope
 from app.core.logging import get_logger
 from app.modules.chat.schemas import ChatRequest
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
@@ -324,78 +325,100 @@ class ChatService:
         context = AgentContext(user_id=user_id)
 
         # 2.2.使用v3协议获取异步事件流
-        stream = await self.agent.astream_events(
-            _input,
-            config,
-            version="v3",
-            # ToolCallTransformer 已由 create_agent 在编译时注册，重复传入会触发投影键冲突
-            transformers=[CustomTransformer],
-            context=context,
-        )
+        try:
+            stream = await self.agent.astream_events(
+                _input,
+                config,
+                version="v3",
+                # ToolCallTransformer 已由 create_agent 在编译时注册，重复传入会触发投影键冲突
+                transformers=[CustomTransformer],
+                context=context,
+            )
 
-        # 2.2.1.记录AIMessage的ID、合并后的来源和思考步骤
-        final_message_id: str | None = None
-        merged_sources: dict[str, dict[str, Any]] = {}
-        trace_steps: list[TraceStep] = []
-        tool_started: dict[str, tuple[float, str]] = {}
+            # 2.2.1.记录AIMessage的ID、合并后的来源和思考步骤
+            final_message_id: str | None = None
+            merged_sources: dict[str, dict[str, Any]] = {}
+            trace_steps: list[TraceStep] = []
+            tool_started: dict[str, tuple[float, str]] = {}
 
-        async for event in stream:
-            method = event['method']
-            # 判断事件类型，可以是messages、custom、tools等等
-            if method == 'messages':
-                data = event['params']['data'][0]
-                if isinstance(data, AIMessage):
-                    # 完整的 AI 消息
-                    if data.id:
-                        final_message_id = data.id
-                    yield ServerSentEvent(data=data.content, event="message")
-                elif isinstance(data, dict):
-                    delta = data.get("delta") or {}
-                    if delta.get("text"):
-                        # 流式增量片段：边生成边推给前端
-                        yield ServerSentEvent(data=delta["text"], event="message")
-                    if data.get("event") == "message-start":
-                        # v3 协议用 message_id 标识一条新的模型消息
-                        message_id = data.get("message_id") or data.get("id")
-                        if message_id:
-                            final_message_id = message_id
+            async for event in stream:
+                method = event['method']
+                # 判断事件类型，可以是messages、custom、tools等等
+                if method == 'messages':
+                    data = event['params']['data'][0]
+                    if isinstance(data, AIMessage):
+                        # 完整的 AI 消息
+                        if data.id:
+                            final_message_id = data.id
+                        yield ServerSentEvent(data=data.content, event="message")
+                    elif isinstance(data, dict):
+                        delta = data.get("delta") or {}
+                        if delta.get("text"):
+                            # 流式增量片段：边生成边推给前端
+                            yield ServerSentEvent(data=delta["text"], event="message")
+                        if data.get("event") == "message-start":
+                            # v3 协议用 message_id 标识一条新的模型消息
+                            message_id = data.get("message_id") or data.get("id")
+                            if message_id:
+                                final_message_id = message_id
 
-            if method == 'custom':
-                data = event["params"]["data"]
-                if isinstance(data, dict) and data.get("type") == "additional_info":
-                    # 合并多次检索的来源：ref id 已在工具内全局唯一，这里按到达顺序编号
-                    incoming = data.get("data", {}) or {}
-                    new_sources = _merge_new_sources(merged_sources, incoming)
-                    if new_sources:
-                        yield ServerSentEvent(data=new_sources, event="additional_info")
-                elif isinstance(data, dict) and data.get("type") == "trace":
-                    step = data.get("data") or {}
+                if method == 'custom':
+                    data = event["params"]["data"]
+                    if isinstance(data, dict) and data.get("type") == "additional_info":
+                        # 合并多次检索的来源：ref id 已在工具内全局唯一，这里按到达顺序编号
+                        incoming = data.get("data", {}) or {}
+                        new_sources = _merge_new_sources(merged_sources, incoming)
+                        if new_sources:
+                            yield ServerSentEvent(data=new_sources, event="additional_info")
+                    elif isinstance(data, dict) and data.get("type") == "trace":
+                        step = data.get("data") or {}
+                        if step:
+                            trace_steps.append(step)
+                            yield ServerSentEvent(data=step, event="trace")
+
+                if method == 'tools':
+                    step = self._trace_from_tool_event(
+                        event["params"]["data"],
+                        trace_steps,
+                        tool_started,
+                    )
                     if step:
-                        trace_steps.append(step)
                         yield ServerSentEvent(data=step, event="trace")
 
-            if method == 'tools':
-                step = self._trace_from_tool_event(
-                    event["params"]["data"],
-                    trace_steps,
-                    tool_started,
-                )
-                if step:
-                    yield ServerSentEvent(data=step, event="trace")
+            # 3.如果 Graph 在中途被 interrupt 暂停，把待确认内容推给前端
+            interrupts = await stream.interrupts()
+            for item in interrupts:
+                yield ServerSentEvent(data=item.value, event="interrupt")
 
-        # 3.如果 Graph 在中途被 interrupt 暂停，把待确认内容推给前端
-        interrupts = await stream.interrupts()
-        for item in interrupts:
-            yield ServerSentEvent(data=item.value, event="interrupt")
+            # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示
+            state_update: dict[str, Any] = {}
+            if final_message_id and merged_sources:
+                state_update["additional_info"] = {final_message_id: merged_sources}
+            if final_message_id and trace_steps:
+                state_update["trace_info"] = {final_message_id: trace_steps}
+            if state_update:
+                await self.agent.aupdate_state(config, state_update)
+        except ApplicationError as exc:
+            logger.warning(
+                f"流式对话业务异常: code={exc.code}, message={exc.message}"
+            )
+            yield ServerSentEvent(
+                data=error_envelope(
+                    exc.code,
+                    exc.message,
+                    jsonable_encoder(exc.details) if exc.details is not None else None,
+                ),
+                event="error",
+            )
+            return
+        except Exception:
+            logger.exception("流式对话发生未捕获异常")
+            yield ServerSentEvent(
+                data=error_envelope("STREAM_ERROR", STREAM_ERROR_MESSAGE),
+                event="error",
+            )
+            return
 
-        # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示
-        state_update: dict[str, Any] = {}
-        if final_message_id and merged_sources:
-            state_update["additional_info"] = {final_message_id: merged_sources}
-        if final_message_id and trace_steps:
-            state_update["trace_info"] = {final_message_id: trace_steps}
-        if state_update:
-            await self.agent.aupdate_state(config, state_update)
         # 2.6.返回结束标识
         yield ServerSentEvent(data="[DONE]", event="done")
 

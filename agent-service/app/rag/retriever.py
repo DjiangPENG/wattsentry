@@ -11,12 +11,14 @@ from app.rag.fusion import (
     DENSE,
     SPARSE,
     ChannelHit,
+    FusedCandidate,
     FusionResults,
     fold_channel_hits,
     rerank_candidates,
     weighted_rrf,
 )
 from app.rag.models import ParentChunk
+from app.rag.query_concepts import split_query_concepts
 from app.rag.repository import ParentChunkRepository
 
 logger = get_logger(__name__)
@@ -26,6 +28,7 @@ SPARSE_FIELD = "sparse"
 DENSE_SEARCH_PARAMS = {"metric_type": "L2"}
 SPARSE_SEARCH_PARAMS = {"metric_type": "BM25"}
 OUTPUT_FIELDS = ["text", "doc_id", "parent_id"]
+MAX_CANDIDATE_POOL = 40
 
 
 def create_cross_encoder_ranker(query: str) -> Function:
@@ -86,6 +89,189 @@ class ParentChunkRetriever:
             rrf_k=rrf_k,
         )
 
+    async def retrieve_multi_concept(
+        self,
+        query: str,
+        k: int,
+        doc_id: int = 0,
+        *,
+        fusion: str = "function",
+        recall_k: int | None = None,
+        recall_k_dense: int | None = None,
+        recall_k_sparse: int | None = None,
+        sparse_weight: float | None = None,
+        rrf_k: int | None = None,
+    ) -> list[ParentChunk | None] | FusionResults:
+        """按概念拆分查询，并发检索并保证每个概念至少一条进入 top-k。"""
+        concepts = split_query_concepts(query)
+        if len(concepts) < 2:
+            return await self.retrieve(
+                query,
+                k,
+                doc_id,
+                fusion=fusion,
+                recall_k=recall_k,
+                recall_k_dense=recall_k_dense,
+                recall_k_sparse=recall_k_sparse,
+                sparse_weight=sparse_weight,
+                rrf_k=rrf_k,
+            )
+
+        outcomes = await asyncio.gather(
+            *(
+                self.retrieve(
+                    concept,
+                    k,
+                    doc_id,
+                    fusion=fusion,
+                    recall_k=recall_k,
+                    recall_k_dense=recall_k_dense,
+                    recall_k_sparse=recall_k_sparse,
+                    sparse_weight=sparse_weight,
+                    rrf_k=rrf_k,
+                )
+                for concept in concepts
+            ),
+            return_exceptions=True,
+        )
+
+        failed: list[int] = []
+        failures: list[BaseException] = []
+        per_concept_keys: list[list[tuple[int, str]]] = []
+        chunks_by_key: dict[tuple[int, str], ParentChunk] = {}
+        fallback = False
+        fallback_channel: str | None = None
+
+        for index, outcome in enumerate(outcomes):
+            if isinstance(outcome, BaseException):
+                failed.append(index)
+                failures.append(outcome)
+                per_concept_keys.append([])
+                logger.warning(
+                    f"多概念检索失败: concept={index + 1}, error={outcome!r}"
+                )
+                continue
+
+            keys: list[tuple[int, str]] = []
+            for chunk in outcome:
+                if chunk is None:
+                    continue
+                key = (chunk.doc_id, str(chunk.id))
+                chunks_by_key.setdefault(key, chunk)
+                keys.append(key)
+            per_concept_keys.append(keys)
+            fallback = fallback or bool(getattr(outcome, "fallback", False))
+            if fallback_channel is None:
+                fallback_channel = getattr(outcome, "failed_channel", None)
+
+        if not chunks_by_key:
+            if len(failed) == len(concepts):
+                raise failures[0]
+            return FusionResults(
+                fallback=bool(failed),
+                failed_channel=fallback_channel,
+            )
+
+        merged_keys = self._interleave_concept_keys(per_concept_keys)
+        candidates = [
+            FusedCandidate(
+                doc_id=key[0],
+                parent_id=key[1],
+                text=chunks_by_key[key].content or "",
+                channels=dict(
+                    getattr(chunks_by_key[key], "rrf_channels", {}) or {}
+                ),
+                score=float(
+                    getattr(chunks_by_key[key], "rrf_score", 0.0) or 0.0
+                ),
+            )
+            for key in merged_keys
+        ]
+        reranked = await rerank_candidates(
+            query,
+            candidates,
+            model=settings.rag.rrf_rerank_model,
+            api_key=settings.rag.dashscope_api_key or None,
+            timeout=settings.rag.retrieve_timeout,
+            enabled=settings.rag.rrf_rerank_enabled,
+        )
+        reranked_keys = [
+            (candidate.doc_id, candidate.parent_id) for candidate in reranked
+        ]
+        final_keys = self._select_with_concept_coverage(
+            reranked_keys,
+            per_concept_keys,
+            k,
+        )
+        final = [chunks_by_key[key] for key in final_keys]
+        for rank, chunk in enumerate(final):
+            # 装配阶段按 rrf_score 排序；写入最终顺序分，避免保底结果被打乱
+            chunk.rrf_score = float(len(final) - rank)
+
+        return FusionResults(
+            final,
+            fallback=fallback or bool(failed),
+            failed_channel=(
+                f"concept_{failed[0] + 1}" if failed else fallback_channel
+            ),
+        )
+
+    @staticmethod
+    def _interleave_concept_keys(
+        per_concept_keys: list[list[tuple[int, str]]],
+    ) -> list[tuple[int, str]]:
+        merged: list[tuple[int, str]] = []
+        seen: set[tuple[int, str]] = set()
+        if not per_concept_keys:
+            return merged
+
+        max_length = max(len(keys) for keys in per_concept_keys)
+        for rank in range(max_length):
+            for keys in per_concept_keys:
+                if rank >= len(keys):
+                    continue
+                key = keys[rank]
+                if key in seen:
+                    continue
+                seen.add(key)
+                merged.append(key)
+                if len(merged) >= MAX_CANDIDATE_POOL:
+                    return merged
+        return merged
+
+    @staticmethod
+    def _select_with_concept_coverage(
+        reranked_keys: list[tuple[int, str]],
+        per_concept_keys: list[list[tuple[int, str]]],
+        k: int,
+    ) -> list[tuple[int, str]]:
+        reranked_set = set(reranked_keys)
+        selected: list[tuple[int, str]] = []
+        selected_set: set[tuple[int, str]] = set()
+
+        for keys in per_concept_keys:
+            available = [key for key in keys if key in reranked_set]
+            if not available:
+                continue
+            if any(key in selected_set for key in available):
+                continue
+            for key in reranked_keys:
+                if key in available:
+                    selected.append(key)
+                    selected_set.add(key)
+                    break
+            if len(selected) >= k:
+                return selected
+
+        for key in reranked_keys:
+            if key in selected_set:
+                continue
+            selected.append(key)
+            selected_set.add(key)
+            if len(selected) >= k:
+                break
+        return selected
+
     async def retrieve_assembled(
         self,
         query: str,
@@ -94,10 +280,12 @@ class ParentChunkRetriever:
         *,
         ref_prefix: str = "ref",
         fusion: str = "function",
+        multi_concept: bool = True,
         **kwargs,
     ) -> AssemblyResult:
         """检索后装配成受 token 预算约束的模型上下文。"""
-        chunks = await self.retrieve(
+        retrieve = self.retrieve_multi_concept if multi_concept else self.retrieve
+        chunks = await retrieve(
             query,
             k,
             doc_id,

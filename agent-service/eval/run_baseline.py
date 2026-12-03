@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import math
 import sys
 import time
 from datetime import datetime, timezone
@@ -16,11 +17,103 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from app.core.config import settings  # noqa: E402
 from app.rag.embeddings import build_embeddings  # noqa: E402
+from app.rag.query_concepts import split_query_concepts  # noqa: E402
 from app.rag.retriever import ParentChunkRetriever  # noqa: E402
 
 DEFAULT_K = 5
 DEFAULT_D1 = PROJECT_ROOT / "eval" / "baseline.json"
+DEFAULT_CONCEPT_OUTPUT = PROJECT_ROOT / "eval" / "multi_concept_last_run.json"
 RERANKER_MODEL = "gte-rerank-v2"
+RETRIEVAL_RETRY_DELAYS = (0.0, 2.0, 5.0)
+
+MULTI_CONCEPT_CASES = [
+    {
+        "id": "mc001",
+        "question": (
+            "PCS-2500 报 E-021 过温降额的常见原因有哪些；"
+            "现场应按什么顺序排查；恢复功率需要满足什么条件"
+        ),
+        "concepts": [
+            {
+                "gold_parent_ids": ["9912d9b0-4a6b-4a04-a29d-a70536c56910"],
+                "doc_ids": [102],
+            },
+            {
+                "gold_parent_ids": ["5af5f0b8-d864-4917-a058-ea8f1bae17e4"],
+                "doc_ids": [105],
+            },
+            {
+                "gold_parent_ids": ["0e6aaf7f-6519-477f-a1d2-ed619028ecf4"],
+                "doc_ids": [105],
+            },
+        ],
+    },
+    {
+        "id": "mc002",
+        "question": (
+            "热失控早期预警的温度和气体判据是什么；"
+            "消防系统季度检查需要检查哪些部件并核对什么信号；"
+            "可燃气体探测器的月度检查要求是什么"
+        ),
+        "concepts": [
+            {
+                "gold_parent_ids": ["f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"],
+                "doc_ids": [107],
+            },
+            {
+                "gold_parent_ids": ["9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"],
+                "doc_ids": [110],
+            },
+            {
+                "gold_parent_ids": ["7a350851-fd74-4110-820e-3ae71657f68d"],
+                "doc_ids": [110],
+            },
+        ],
+    },
+    {
+        "id": "mc003",
+        "question": (
+            "电池簇月度巡检的压差检查要求是什么；"
+            "B-201 簇间压差的静态和动态阈值分别是多少"
+        ),
+        "concepts": [
+            {
+                "gold_parent_ids": ["8ad30e4e-e54c-450c-96a1-5f47a82e4326"],
+                "doc_ids": [108],
+            },
+            {
+                "gold_parent_ids": ["f5c60dd8-5426-4d04-91b1-862fea394f10"],
+                "doc_ids": [104],
+            },
+        ],
+    },
+    {
+        "id": "mc004",
+        "question": (
+            "并网点功率因数低于 0.95 被考核时应如何排查；"
+            "EMS 对功率因数通常控制在什么范围"
+        ),
+        "concepts": [
+            {
+                "gold_parent_ids": ["630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3"],
+                "doc_ids": [106],
+            },
+            {
+                "gold_parent_ids": ["3c683636-b81d-4de7-82c4-b9434afe7068"],
+                "doc_ids": [103],
+            },
+        ],
+    },
+]
+
+
+def percentile(values: list[int], ratio: float) -> int | None:
+    """最近秩法；例如 10 个值的 P90 取第 9 个。"""
+    if not values:
+        return None
+    ordered = sorted(values)
+    rank = max(0, math.ceil(ratio * len(ordered)) - 1)
+    return ordered[min(rank, len(ordered) - 1)]
 
 
 def load_questions(path: Path) -> dict:
@@ -114,25 +207,7 @@ def resolved_params(args: argparse.Namespace, sparse_weight: float | None) -> di
     }
 
 
-async def retrieve_parents(
-    retriever: ParentChunkRetriever,
-    question: str,
-    args: argparse.Namespace,
-    retrieval_fusion: str,
-    sparse_weight: float | None,
-) -> tuple[list[dict], bool, str | None]:
-    chunks = await retriever.retrieve(
-        question,
-        args.k,
-        0,
-        fusion=retrieval_fusion,
-        recall_k=args.recall_k,
-        recall_k_dense=args.recall_k_dense,
-        recall_k_sparse=args.recall_k_sparse,
-        sparse_weight=sparse_weight,
-        rrf_k=args.rrf_k,
-    )
-
+def parents_from_chunks(chunks) -> list[dict]:
     parents: list[dict] = []
     for chunk in chunks:
         if chunk is None:
@@ -146,10 +221,231 @@ async def retrieve_parents(
         if channels:
             item["rrf_channels"] = channels
         parents.append(item)
+    return parents
 
+
+def _is_transient_retrieval_error(exc: BaseException) -> bool:
+    message = str(exc)
+    return "context deadline exceeded" in message or "code=10001" in message
+
+
+async def retrieve_parents(
+    retriever: ParentChunkRetriever,
+    question: str,
+    args: argparse.Namespace,
+    retrieval_fusion: str,
+    sparse_weight: float | None,
+    *,
+    multi_concept: bool = False,
+) -> tuple[list[dict], bool, str | None]:
+    retrieve = (
+        retriever.retrieve_multi_concept
+        if multi_concept
+        else retriever.retrieve
+    )
+    chunks = None
+    for attempt, delay in enumerate(RETRIEVAL_RETRY_DELAYS, start=1):
+        if delay:
+            await asyncio.sleep(delay)
+        try:
+            chunks = await retrieve(
+                question,
+                args.k,
+                0,
+                fusion=retrieval_fusion,
+                recall_k=args.recall_k,
+                recall_k_dense=args.recall_k_dense,
+                recall_k_sparse=args.recall_k_sparse,
+                sparse_weight=sparse_weight,
+                rrf_k=args.rrf_k,
+            )
+            break
+        except Exception as exc:
+            if (
+                not _is_transient_retrieval_error(exc)
+                or attempt == len(RETRIEVAL_RETRY_DELAYS)
+            ):
+                raise
+            print(
+                f"检索瞬时失败，重试 {attempt}/{len(RETRIEVAL_RETRY_DELAYS)}: "
+                f"{str(exc)[:120]}"
+            )
+    if chunks is None:
+        raise RuntimeError("检索失败且没有可返回的结果")
+
+    parents = parents_from_chunks(chunks)
     fallback = bool(getattr(chunks, "fallback", False))
     failed_channel = getattr(chunks, "failed_channel", None)
     return parents, fallback, failed_channel
+
+
+def concept_coverage(
+    concepts: list[dict],
+    parents: list[dict],
+) -> list[dict]:
+    retrieved = {parent["parent_id"] for parent in parents}
+    coverage: list[dict] = []
+    for index, concept in enumerate(concepts, start=1):
+        gold = set(concept["gold_parent_ids"])
+        coverage.append(
+            {
+                "index": index,
+                "doc_ids": concept.get("doc_ids", []),
+                "gold_parent_ids": sorted(gold),
+                "covered": bool(gold & retrieved),
+            }
+        )
+    return coverage
+
+
+async def evaluate_concept_cases(
+    retriever: ParentChunkRetriever,
+    args: argparse.Namespace,
+    retrieval_fusion: str,
+    sparse_weight: float | None,
+) -> tuple[list[dict], dict, int]:
+    cases: list[dict] = []
+    single_elapsed: list[int] = []
+    multi_elapsed: list[int] = []
+    multi_all_covered = True
+    single_missed = 0
+
+    for run_label in range(1, args.repeat + 1):
+        for case in MULTI_CONCEPT_CASES:
+            fragments = split_query_concepts(case["question"])
+            if len(fragments) != len(case["concepts"]):
+                raise SystemExit(
+                    f"{case['id']} 拆分数量 {len(fragments)} 与概念数 "
+                    f"{len(case['concepts'])} 不一致"
+                )
+
+            started = time.perf_counter()
+            single_parents, single_fallback, single_failed = (
+                await retrieve_parents(
+                    retriever,
+                    case["question"],
+                    args,
+                    retrieval_fusion,
+                    sparse_weight,
+                    multi_concept=False,
+                )
+            )
+            single_ms = int((time.perf_counter() - started) * 1000)
+
+            started = time.perf_counter()
+            multi_parents, multi_fallback, multi_failed = await retrieve_parents(
+                retriever,
+                case["question"],
+                args,
+                retrieval_fusion,
+                sparse_weight,
+                multi_concept=True,
+            )
+            multi_ms = int((time.perf_counter() - started) * 1000)
+
+            single_coverage = concept_coverage(case["concepts"], single_parents)
+            multi_coverage = concept_coverage(case["concepts"], multi_parents)
+            single_missing = [
+                item["index"] for item in single_coverage if not item["covered"]
+            ]
+            multi_missing = [
+                item["index"] for item in multi_coverage if not item["covered"]
+            ]
+
+            single_missed += int(bool(single_missing))
+            if multi_missing:
+                multi_all_covered = False
+            single_elapsed.append(single_ms)
+            multi_elapsed.append(multi_ms)
+
+            cases.append(
+                {
+                    "id": case["id"],
+                    "run": run_label,
+                    "question": case["question"],
+                    "concepts": [
+                        {**concept, "query": fragment}
+                        for concept, fragment in zip(
+                            case["concepts"], fragments
+                        )
+                    ],
+                    "single": {
+                        "top_k": single_parents,
+                        "coverage": single_coverage,
+                        "missing": single_missing,
+                        "fallback": single_fallback,
+                        "failed_channel": single_failed,
+                        "elapsed_ms": single_ms,
+                    },
+                    "multi": {
+                        "top_k": multi_parents,
+                        "coverage": multi_coverage,
+                        "missing": multi_missing,
+                        "fallback": multi_fallback,
+                        "failed_channel": multi_failed,
+                        "elapsed_ms": multi_ms,
+                    },
+                }
+            )
+            print(
+                f"[{case['id']} run {run_label}/{args.repeat}] "
+                f"single_missing={single_missing} "
+                f"multi_missing={multi_missing} "
+                f"single_ms={single_ms} multi_ms={multi_ms}"
+            )
+
+    summary = {
+        "cases": len(MULTI_CONCEPT_CASES),
+        "runs": args.repeat,
+        "multi_all_covered": multi_all_covered,
+        "single_missed_cases": single_missed,
+        "p90_ms": {
+            "single": percentile(single_elapsed, 0.9),
+            "multi": percentile(multi_elapsed, 0.9),
+        },
+    }
+    exit_code = 0 if multi_all_covered and single_missed > 0 else 1
+    return cases, summary, exit_code
+
+
+async def run_concept_eval(args: argparse.Namespace) -> int:
+    retrieval_fusion, sparse_weight = resolve_fusion(args)
+    vector_store = build_vector_store()
+    retriever = ParentChunkRetriever(vector_store)
+    try:
+        cases, summary, exit_code = await evaluate_concept_cases(
+            retriever,
+            args,
+            retrieval_fusion,
+            sparse_weight,
+        )
+    finally:
+        vector_store.client.close()
+
+    payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "concept_eval",
+        "collection": settings.rag.collection,
+        "fusion": args.fusion,
+        "retrieval_fusion": retrieval_fusion,
+        "k": args.k,
+        "repeat": args.repeat,
+        "summary": summary,
+        "cases": cases,
+    }
+    args.concept_output.parent.mkdir(parents=True, exist_ok=True)
+    args.concept_output.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"multi_all_covered={summary['multi_all_covered']} "
+        f"single_missed_cases={summary['single_missed_cases']} "
+        f"p90_ms.single={summary['p90_ms']['single']} "
+        f"p90_ms.multi={summary['p90_ms']['multi']}"
+    )
+    print(f"wrote {args.concept_output}")
+    return exit_code
 
 
 async def evaluate_once(
@@ -289,6 +585,9 @@ def d1_hit_count(d1: dict[str, dict]) -> int:
 
 
 async def run(args: argparse.Namespace) -> int:
+    if args.concept_eval:
+        return await run_concept_eval(args)
+
     bundle = load_questions(args.questions)
     if args.validate_only:
         print(
@@ -363,6 +662,10 @@ async def run(args: argparse.Namespace) -> int:
             "refusal": len(bundle["refusal"]),
             "hit": primary_hits,
             "hit_rate": round(hit_rate, 4),
+            "p90_ms": percentile(
+                [item["elapsed_ms"] for item in primary_results],
+                0.9,
+            ),
         },
         "results": primary_results,
     }
@@ -454,6 +757,16 @@ def parse_args() -> argparse.Namespace:
         help="按逐题 top-k 父块严格比对 D1；默认只比对 hit/hit_rank",
     )
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument(
+        "--concept-eval",
+        action="store_true",
+        help="运行 4 道多概念验收题，记录概念覆盖与 P90",
+    )
+    parser.add_argument(
+        "--concept-output",
+        type=Path,
+        default=DEFAULT_CONCEPT_OUTPUT,
+    )
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat 必须 >= 1")

@@ -1,0 +1,621 @@
+{
+  "generated_at": "2026-12-03T07:18:31.787809+00:00",
+  "mode": "concept_eval",
+  "collection": "wattsentry_docs",
+  "fusion": "function",
+  "retrieval_fusion": "function",
+  "k": 5,
+  "repeat": 1,
+  "summary": {
+    "cases": 4,
+    "runs": 1,
+    "multi_all_covered": true,
+    "single_missed_cases": 1,
+    "p90_ms": {
+      "single": 1467,
+      "multi": 2656
+    }
+  },
+  "cases": [
+    {
+      "id": "mc001",
+      "run": 1,
+      "question": "PCS-2500 报 E-021 过温降额的常见原因有哪些；现场应按什么顺序排查；恢复功率需要满足什么条件",
+      "concepts": [
+        {
+          "gold_parent_ids": [
+            "9912d9b0-4a6b-4a04-a29d-a70536c56910"
+          ],
+          "doc_ids": [
+            102
+          ],
+          "query": "PCS-2500 报 E-021 过温降额的常见原因有哪些"
+        },
+        {
+          "gold_parent_ids": [
+            "5af5f0b8-d864-4917-a058-ea8f1bae17e4"
+          ],
+          "doc_ids": [
+            105
+          ],
+          "query": "现场应按什么顺序排查"
+        },
+        {
+          "gold_parent_ids": [
+            "0e6aaf7f-6519-477f-a1d2-ed619028ecf4"
+          ],
+          "doc_ids": [
+            105
+          ],
+          "query": "恢复功率需要满足什么条件"
+        }
+      ],
+      "single": {
+        "top_k": [
+          {
+            "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
+            "doc_id": 102,
+            "chars": 44
+          },
+          {
+            "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
+            "doc_id": 105,
+            "chars": 94
+          },
+          {
+            "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
+            "doc_id": 105,
+            "chars": 54
+          },
+          {
+            "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
+            "doc_id": 113,
+            "chars": 59
+          },
+          {
+            "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
+            "doc_id": 105,
+            "chars": 40
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              102
+            ],
+            "gold_parent_ids": [
+              "9912d9b0-4a6b-4a04-a29d-a70536c56910"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              105
+            ],
+            "gold_parent_ids": [
+              "5af5f0b8-d864-4917-a058-ea8f1bae17e4"
+            ],
+            "covered": true
+          },
+          {
+            "index": 3,
+            "doc_ids": [
+              105
+            ],
+            "gold_parent_ids": [
+              "0e6aaf7f-6519-477f-a1d2-ed619028ecf4"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1410
+      },
+      "multi": {
+        "top_k": [
+          {
+            "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
+            "doc_id": 105,
+            "chars": 40
+          },
+          {
+            "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
+            "doc_id": 105,
+            "chars": 94
+          },
+          {
+            "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
+            "doc_id": 105,
+            "chars": 54
+          },
+          {
+            "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
+            "doc_id": 113,
+            "chars": 59
+          },
+          {
+            "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
+            "doc_id": 102,
+            "chars": 44
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              102
+            ],
+            "gold_parent_ids": [
+              "9912d9b0-4a6b-4a04-a29d-a70536c56910"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              105
+            ],
+            "gold_parent_ids": [
+              "5af5f0b8-d864-4917-a058-ea8f1bae17e4"
+            ],
+            "covered": true
+          },
+          {
+            "index": 3,
+            "doc_ids": [
+              105
+            ],
+            "gold_parent_ids": [
+              "0e6aaf7f-6519-477f-a1d2-ed619028ecf4"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 2311
+      }
+    },
+    {
+      "id": "mc002",
+      "run": 1,
+      "question": "热失控早期预警的温度和气体判据是什么；消防系统季度检查需要检查哪些部件并核对什么信号；可燃气体探测器的月度检查要求是什么",
+      "concepts": [
+        {
+          "gold_parent_ids": [
+            "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"
+          ],
+          "doc_ids": [
+            107
+          ],
+          "query": "热失控早期预警的温度和气体判据是什么"
+        },
+        {
+          "gold_parent_ids": [
+            "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"
+          ],
+          "doc_ids": [
+            110
+          ],
+          "query": "消防系统季度检查需要检查哪些部件并核对什么信号"
+        },
+        {
+          "gold_parent_ids": [
+            "7a350851-fd74-4110-820e-3ae71657f68d"
+          ],
+          "doc_ids": [
+            110
+          ],
+          "query": "可燃气体探测器的月度检查要求是什么"
+        }
+      ],
+      "single": {
+        "top_k": [
+          {
+            "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
+            "doc_id": 107,
+            "chars": 33
+          },
+          {
+            "parent_id": "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87",
+            "doc_id": 107,
+            "chars": 40
+          },
+          {
+            "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
+            "doc_id": 110,
+            "chars": 29
+          },
+          {
+            "parent_id": "009176ac-1dbb-4f9a-ac4a-b8497935e46f",
+            "doc_id": 107,
+            "chars": 29
+          },
+          {
+            "parent_id": "d056ea33-9989-4e1d-a80e-3166ff015eb5",
+            "doc_id": 107,
+            "chars": 32
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              107
+            ],
+            "gold_parent_ids": [
+              "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              110
+            ],
+            "gold_parent_ids": [
+              "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"
+            ],
+            "covered": false
+          },
+          {
+            "index": 3,
+            "doc_ids": [
+              110
+            ],
+            "gold_parent_ids": [
+              "7a350851-fd74-4110-820e-3ae71657f68d"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [
+          2
+        ],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1429
+      },
+      "multi": {
+        "top_k": [
+          {
+            "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
+            "doc_id": 107,
+            "chars": 33
+          },
+          {
+            "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
+            "doc_id": 110,
+            "chars": 29
+          },
+          {
+            "parent_id": "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf",
+            "doc_id": 110,
+            "chars": 32
+          },
+          {
+            "parent_id": "b9fd0b04-eb7d-4f4c-bd17-f90737ced244",
+            "doc_id": 110,
+            "chars": 19
+          },
+          {
+            "parent_id": "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87",
+            "doc_id": 107,
+            "chars": 40
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              107
+            ],
+            "gold_parent_ids": [
+              "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              110
+            ],
+            "gold_parent_ids": [
+              "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"
+            ],
+            "covered": true
+          },
+          {
+            "index": 3,
+            "doc_ids": [
+              110
+            ],
+            "gold_parent_ids": [
+              "7a350851-fd74-4110-820e-3ae71657f68d"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1853
+      }
+    },
+    {
+      "id": "mc003",
+      "run": 1,
+      "question": "电池簇月度巡检的压差检查要求是什么；B-201 簇间压差的静态和动态阈值分别是多少",
+      "concepts": [
+        {
+          "gold_parent_ids": [
+            "8ad30e4e-e54c-450c-96a1-5f47a82e4326"
+          ],
+          "doc_ids": [
+            108
+          ],
+          "query": "电池簇月度巡检的压差检查要求是什么"
+        },
+        {
+          "gold_parent_ids": [
+            "f5c60dd8-5426-4d04-91b1-862fea394f10"
+          ],
+          "doc_ids": [
+            104
+          ],
+          "query": "B-201 簇间压差的静态和动态阈值分别是多少"
+        }
+      ],
+      "single": {
+        "top_k": [
+          {
+            "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
+            "doc_id": 104,
+            "chars": 46
+          },
+          {
+            "parent_id": "8ad30e4e-e54c-450c-96a1-5f47a82e4326",
+            "doc_id": 108,
+            "chars": 45
+          },
+          {
+            "parent_id": "0f60949a-4398-4f23-a201-1d4ecf48558f",
+            "doc_id": 108,
+            "chars": 31
+          },
+          {
+            "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
+            "doc_id": 112,
+            "chars": 53
+          },
+          {
+            "parent_id": "aae32626-eb52-4cb1-b350-0350bac8db94",
+            "doc_id": 108,
+            "chars": 39
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              108
+            ],
+            "gold_parent_ids": [
+              "8ad30e4e-e54c-450c-96a1-5f47a82e4326"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              104
+            ],
+            "gold_parent_ids": [
+              "f5c60dd8-5426-4d04-91b1-862fea394f10"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1431
+      },
+      "multi": {
+        "top_k": [
+          {
+            "parent_id": "bcab7f36-d7ad-4054-99dd-fc39dc3b4992",
+            "doc_id": 114,
+            "chars": 27
+          },
+          {
+            "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
+            "doc_id": 104,
+            "chars": 46
+          },
+          {
+            "parent_id": "b187e269-74e0-43cd-bbbb-c97f2ac0175a",
+            "doc_id": 114,
+            "chars": 27
+          },
+          {
+            "parent_id": "8ad30e4e-e54c-450c-96a1-5f47a82e4326",
+            "doc_id": 108,
+            "chars": 45
+          },
+          {
+            "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
+            "doc_id": 112,
+            "chars": 53
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              108
+            ],
+            "gold_parent_ids": [
+              "8ad30e4e-e54c-450c-96a1-5f47a82e4326"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              104
+            ],
+            "gold_parent_ids": [
+              "f5c60dd8-5426-4d04-91b1-862fea394f10"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 2656
+      }
+    },
+    {
+      "id": "mc004",
+      "run": 1,
+      "question": "并网点功率因数低于 0.95 被考核时应如何排查；EMS 对功率因数通常控制在什么范围",
+      "concepts": [
+        {
+          "gold_parent_ids": [
+            "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3"
+          ],
+          "doc_ids": [
+            106
+          ],
+          "query": "并网点功率因数低于 0.95 被考核时应如何排查"
+        },
+        {
+          "gold_parent_ids": [
+            "3c683636-b81d-4de7-82c4-b9434afe7068"
+          ],
+          "doc_ids": [
+            103
+          ],
+          "query": "EMS 对功率因数通常控制在什么范围"
+        }
+      ],
+      "single": {
+        "top_k": [
+          {
+            "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
+            "doc_id": 103,
+            "chars": 40
+          },
+          {
+            "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
+            "doc_id": 106,
+            "chars": 49
+          },
+          {
+            "parent_id": "3be320cc-2d8c-4b72-95e2-b1ef71148876",
+            "doc_id": 114,
+            "chars": 24
+          },
+          {
+            "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
+            "doc_id": 112,
+            "chars": 46
+          },
+          {
+            "parent_id": "ad29e0fb-87d9-4dc4-bdab-c50b18a987e3",
+            "doc_id": 114,
+            "chars": 23
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              106
+            ],
+            "gold_parent_ids": [
+              "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              103
+            ],
+            "gold_parent_ids": [
+              "3c683636-b81d-4de7-82c4-b9434afe7068"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1467
+      },
+      "multi": {
+        "top_k": [
+          {
+            "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
+            "doc_id": 103,
+            "chars": 40
+          },
+          {
+            "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
+            "doc_id": 106,
+            "chars": 49
+          },
+          {
+            "parent_id": "3be320cc-2d8c-4b72-95e2-b1ef71148876",
+            "doc_id": 114,
+            "chars": 24
+          },
+          {
+            "parent_id": "4550caa5-b91b-412b-acc5-c2df07e04a2e",
+            "doc_id": 103,
+            "chars": 51
+          },
+          {
+            "parent_id": "a58d495e-bea2-414e-9079-70c66bdfa74b",
+            "doc_id": 113,
+            "chars": 38
+          }
+        ],
+        "coverage": [
+          {
+            "index": 1,
+            "doc_ids": [
+              106
+            ],
+            "gold_parent_ids": [
+              "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3"
+            ],
+            "covered": true
+          },
+          {
+            "index": 2,
+            "doc_ids": [
+              103
+            ],
+            "gold_parent_ids": [
+              "3c683636-b81d-4de7-82c4-b9434afe7068"
+            ],
+            "covered": true
+          }
+        ],
+        "missing": [],
+        "fallback": false,
+        "failed_channel": null,
+        "elapsed_ms": 1622
+      }
+    }
+  ]
+}

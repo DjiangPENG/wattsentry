@@ -61,6 +61,62 @@ def _truncate(value: str, limit: int = 120) -> str:
     return text if len(text) <= limit else f"{text[:limit]}…"
 
 
+def _content_chars(content: Any) -> int:
+    if isinstance(content, str):
+        return len(content)
+    if isinstance(content, list):
+        total = 0
+        for block in content:
+            if isinstance(block, dict):
+                text = block.get("text")
+                if isinstance(text, str):
+                    total += len(text)
+            elif isinstance(block, str):
+                total += len(block)
+        return total
+    return 0
+
+
+def _estimate_prompt_tokens(request: ChatRequest) -> int:
+    if request.message:
+        return max(1, len(request.message))
+    if request.decision is not None:
+        return max(
+            1,
+            len(json.dumps(request.decision, ensure_ascii=False)),
+        )
+    return 0
+
+
+def _build_usage(
+    request: ChatRequest,
+    *,
+    prompt_tokens: int,
+    completion_tokens: int,
+    total_tokens: int,
+    usage_found: bool,
+    streamed_chars: int,
+    full_chars: int,
+) -> dict[str, Any]:
+    estimated = not usage_found or total_tokens <= 0
+    if estimated:
+        prompt = _estimate_prompt_tokens(request)
+        completion = max(streamed_chars, full_chars)
+        return {
+            "prompt_tokens": prompt,
+            "completion_tokens": completion,
+            "total_tokens": prompt + completion,
+            "estimated": True,
+        }
+
+    return {
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": total_tokens or (prompt_tokens + completion_tokens),
+        "estimated": False,
+    }
+
+
 def _render_tool_data(data: Any) -> str:
     """把结构化工具返回渲染成便于阅读的文本。"""
     if isinstance(data, dict):
@@ -330,6 +386,13 @@ class ChatService:
 
         context = AgentContext(user_id=user_id)
 
+        usage_prompt = 0
+        usage_completion = 0
+        usage_total = 0
+        usage_found = False
+        streamed_chars = 0
+        full_chars = 0
+
         # 2.2.使用v3协议获取异步事件流
         try:
             stream = await self.agent.astream_events(
@@ -356,11 +419,23 @@ class ChatService:
                         # 完整的 AI 消息
                         if data.id:
                             final_message_id = data.id
+                        metadata = getattr(data, "usage_metadata", None)
+                        if isinstance(metadata, dict):
+                            input_tokens = int(metadata.get("input_tokens") or 0)
+                            output_tokens = int(metadata.get("output_tokens") or 0)
+                            total_tokens = int(metadata.get("total_tokens") or 0)
+                            usage_prompt += input_tokens
+                            usage_completion += output_tokens
+                            usage_total += total_tokens
+                            if input_tokens or output_tokens or total_tokens:
+                                usage_found = True
+                        full_chars = max(full_chars, _content_chars(data.content))
                         yield ServerSentEvent(data=data.content, event="message")
                     elif isinstance(data, dict):
                         delta = data.get("delta") or {}
                         if delta.get("text"):
                             # 流式增量片段：边生成边推给前端
+                            streamed_chars += len(delta["text"])
                             yield ServerSentEvent(data=delta["text"], event="message")
                         if data.get("event") == "message-start":
                             # v3 协议用 message_id 标识一条新的模型消息
@@ -444,6 +519,17 @@ class ChatService:
                 event="error",
             )
             return
+
+        usage = _build_usage(
+            request,
+            prompt_tokens=usage_prompt,
+            completion_tokens=usage_completion,
+            total_tokens=usage_total,
+            usage_found=usage_found,
+            streamed_chars=streamed_chars,
+            full_chars=full_chars,
+        )
+        yield ServerSentEvent(data=usage, event="usage")
 
         # 2.6.返回结束标识
         yield ServerSentEvent(data="[DONE]", event="done")

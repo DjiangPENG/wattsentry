@@ -1,3 +1,4 @@
+import asyncio
 import fcntl
 import os
 import socket
@@ -15,7 +16,7 @@ from app.infra.checkpointer import (
     init_checkpointer,
 )
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -44,7 +45,10 @@ from app.core.exceptions import (
     http_exception_handler,
     validation_error_handler,
 )
+from app.core.ratelimit import PLAN_LIMITS, plan_for_role, rate_limiter
 from app.core.request_context import RequestContextMiddleware
+from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.models import User
 from fastapi.responses import JSONResponse
 from fastapi import  Request
 from app.agents.advisor import init_advisor
@@ -77,6 +81,22 @@ async def lifespan(app: FastAPI):
         close_rag()
 
 
+async def enforce_chat_rate_limit(
+    user: User = Depends(get_current_user),
+) -> None:
+    plan = plan_for_role(user.role)
+    allowed, retry_after = rate_limiter.allow(
+        f"user:{user.id}",
+        PLAN_LIMITS[plan],
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="请求过于频繁，请稍后再试",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 # 创建 FastAPI 应用：title 显示在 /docs 页面，debug 控制是否输出详细错误
 app = FastAPI(
     title=settings.app.name,
@@ -96,7 +116,10 @@ app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.include_router(auth_router)
 app.include_router(document_router)
 app.include_router(chat_thread_router)
-app.include_router(chat_router)
+app.include_router(
+    chat_router,
+    dependencies=[Depends(enforce_chat_rate_limit)],
+)
 app.include_router(profile_router)
 
 @app.get("/health", summary="健康检测接口")
@@ -104,6 +127,43 @@ async def health_check() -> dict[str, str]:
     # 最小可用接口：部署后用浏览器/探针访问 /health 就能确认服务活着
     logger.info("执行健康检查")
     return {"status": "ok"}
+
+
+def _check_milvus() -> bool:
+    from pymilvus import MilvusClient
+
+    client = MilvusClient(uri=settings.rag.milvus_url, timeout=5)
+    try:
+        return bool(client.has_collection(settings.rag.collection))
+    finally:
+        client.close()
+
+
+@app.get("/ready", summary="就绪检查接口")
+async def ready_check() -> JSONResponse:
+    from app.infra.database import check_database
+
+    postgres_ok = False
+    milvus_ok = False
+    try:
+        await asyncio.wait_for(check_database(), timeout=5)
+        postgres_ok = True
+    except Exception:
+        logger.warning("就绪检查 Postgres 失败", exc_info=True)
+    try:
+        milvus_ok = await asyncio.to_thread(_check_milvus)
+    except Exception:
+        logger.warning("就绪检查 Milvus 失败", exc_info=True)
+
+    ready = postgres_ok and milvus_ok
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "status": "ready" if ready else "not_ready",
+            "postgres": postgres_ok,
+            "milvus": milvus_ok,
+        },
+    )
 
 # 统一处理异常信息，发现是ChatThreadNotFoundError，返回对应的错误状态码和错误信息
 @app.exception_handler(ChatThreadNotFoundError)

@@ -1,0 +1,30 @@
+case: milvus_down
+generated_at: 2026-12-03T08:10:47.875873+00:00
+fault_backend: http://127.0.0.1:8311
+fault_health: 200
+chat_status_code: 200
+has_error: True
+error_code: STREAM_ERROR
+elapsed_ms: 11366
+timed_out: False
+transport_error: None
+tail:
+event: trace
+data: {"id": "call_00_y4hvWY9kaPjr8aufdwDp5442", "kind": "tool", "title": "\u68c0\u7d22\u77e5\u8bc6\u5e93", "status": "running", "toolName": "retrieve_document_chunks", "params": {"query": "\u6db2\u51b7\u50a8\u80fd\u7cfb\u7edf \u51b7\u5374\u6db2\u6db2\u4f4d\u4f4e\u4e8e MIN \u5904\u7406\u65b9\u6cd5", "k": 5}}
+
+event: trace
+data: {"id": "call_00_y4hvWY9kaPjr8aufdwDp5442", "kind": "tool", "title": "\u68c0\u7d22\u77e5\u8bc6\u5e93", "status": "error", "toolName": "retrieve_document_chunks", "params": {"query": "\u6db2\u51b7\u50a8\u80fd\u7cfb\u7edf \u51b7\u5374\u6db2\u6db2\u4f4d\u4f4e\u4e8e MIN \u5904\u7406\u65b9\u6cd5", "k": 5}, "summary": "\u6587\u6863\u68c0\u7d22\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u8bf7\u544a\u77e5\u7528\u6237\u7a0d\u540e\u91cd\u8bd5\u3002", "output": "\u6587\u6863\u68c0\u7d22\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u8bf7\u544a\u77e5\u7528\u6237\u7a0d\u540e\u91cd\u8bd5\u3002", "outputTruncated": false, "durationMs": 0}
+
+event: error
+data: {"code": "STREAM_ERROR", "message": "\u62b1\u6b49\uff0c\u52a9\u624b\u6682\u65f6\u65e0\u6cd5\u56de\u590d\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002", "request_id": "389c550fd983473390f2948913f27c6e"}
+
+
+recovery_backend: http://127.0.0.1:8312
+recovery_health: 200
+recovery_status_code: 200
+recovery_has_error: False
+recovery_done: True
+recovery_has_message: True
+recovery_elapsed_ms: 1691
+result: PASS
+reasons: 无

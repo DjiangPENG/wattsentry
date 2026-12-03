@@ -50,6 +50,9 @@ async def init_advisor(checkpointer: AsyncPostgresSaver | None = None):
         model=settings.llm.chat_model,
         model_provider="deepseek",
         api_key=settings.llm.api_key,
+        base_url=settings.llm.base_url,
+        timeout=60,
+        max_retries=2,
         extra_body={"thinking": {"type": "disabled"}},
     )
     # 这是一个完整的子Agent（带工具、带记忆），后面会作为主图的一个节点

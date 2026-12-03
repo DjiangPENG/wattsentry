@@ -53,6 +53,12 @@ class _FailingAgent:
     async def astream_events(self, *args, **kwargs):
         raise self.exc
 
+    async def aget_state(self, config):
+        return None
+
+    async def aupdate_state(self, config, update):
+        return None
+
 
 @pytest.fixture
 def app() -> FastAPI:

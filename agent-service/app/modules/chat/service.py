@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, Tool
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.stream import CustomTransformer
 from langgraph.types import Command
+from openai import APITimeoutError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ApplicationError, error_envelope
@@ -24,6 +25,8 @@ logger = get_logger(__name__)
 
 # 流里发生异常时给前端的兜底文案
 STREAM_ERROR_MESSAGE = "抱歉，助手暂时无法回复，请稍后重试。"
+LLM_TIMEOUT_MESSAGE = "模型响应超时，请稍后重试。"
+RETRIEVAL_TOOL_NAME = "retrieve_document_chunks"
 
 _ERROR_HINTS = ("失败", "超时", "不可用", "错误")
 _MAX_TRACE_OUTPUT = 12000
@@ -262,7 +265,7 @@ class ChatService:
         duration_ms = (
             max(0, int((time.monotonic() - started[0]) * 1000)) if started else None
         )
-        tool_name = started[1] if started else ""
+        tool_name = started[1] if started else (data.get("tool_name") or "")
 
         if event_type == "tool-finished":
             summary, is_error = _summarize_tool_output(data.get("output"))
@@ -311,6 +314,10 @@ class ChatService:
         if thread is None:
             raise ChatThreadNotFoundError
 
+        config = {"configurable": {"thread_id": str(request.thread_id)}}  # 会话记忆的钥匙
+        # 上一次流被中断时可能留下孤立 tool_calls，先清理再继续
+        await self._drop_orphan_tool_calls(config)
+
         # 2.校验通过后，调用Agent
 
         # 2.1.准备Agent输入
@@ -321,7 +328,6 @@ class ChatService:
             # 普通新消息
             _input = {"messages": [HumanMessage(content=request.message or "")]}
 
-        config = {"configurable": {"thread_id": str(request.thread_id)}}  # 会话记忆的钥匙
         context = AgentContext(user_id=user_id)
 
         # 2.2.使用v3协议获取异步事件流
@@ -384,6 +390,19 @@ class ChatService:
                     )
                     if step:
                         yield ServerSentEvent(data=step, event="trace")
+                        if (
+                            step.get("status") == "error"
+                            and step.get("toolName") == RETRIEVAL_TOOL_NAME
+                        ):
+                            logger.warning("检索工具失败，结束流式回复")
+                            yield ServerSentEvent(
+                                data=error_envelope(
+                                    "STREAM_ERROR",
+                                    STREAM_ERROR_MESSAGE,
+                                ),
+                                event="error",
+                            )
+                            return
 
             # 3.如果 Graph 在中途被 interrupt 暂停，把待确认内容推给前端
             interrupts = await stream.interrupts()
@@ -398,6 +417,13 @@ class ChatService:
                 state_update["trace_info"] = {final_message_id: trace_steps}
             if state_update:
                 await self.agent.aupdate_state(config, state_update)
+        except (APITimeoutError, TimeoutError):
+            logger.warning("流式对话模型响应超时")
+            yield ServerSentEvent(
+                data=error_envelope("LLM_TIMEOUT", LLM_TIMEOUT_MESSAGE),
+                event="error",
+            )
+            return
         except ApplicationError as exc:
             logger.warning(
                 f"流式对话业务异常: code={exc.code}, message={exc.message}"

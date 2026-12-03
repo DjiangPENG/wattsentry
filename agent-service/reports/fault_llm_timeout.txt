@@ -1,0 +1,48 @@
+case: llm_timeout
+generated_at: 2026-12-03T08:14:14.842911+00:00
+fault_backend: http://127.0.0.1:8311
+fault_health: 200
+chat_status_code: 200
+has_error: True
+error_code: LLM_TIMEOUT
+elapsed_ms: 181260
+timed_out: False
+transport_error: None
+tail:
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+event: error
+data: {"code": "LLM_TIMEOUT", "message": "\u6a21\u578b\u54cd\u5e94\u8d85\u65f6\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002", "request_id": "2075b5f4f1ca44999cf39b3253cf4742"}
+
+
+recovery_backend: http://127.0.0.1:8312
+recovery_health: 200
+recovery_status_code: 200
+recovery_has_error: False
+recovery_done: True
+recovery_has_message: True
+recovery_elapsed_ms: 2178
+result: PASS
+reasons: 无

@@ -2,6 +2,7 @@ import asyncio
 import json
 from uuid import uuid4
 
+import httpx
 from langchain.tools import ToolRuntime,tool
 from langgraph.config import get_stream_writer
 from fastapi.encoders import jsonable_encoder
@@ -23,6 +24,7 @@ logger = get_logger(__name__)
 DB_ERROR_MESSAGE = "工具执行失败，请告知用户稍后重试。"
 RAG_TIMEOUT_MESSAGE = "文档检索超时，请告知用户稍后重试。"
 RAG_ERROR_MESSAGE = "文档检索服务暂时不可用，请告知用户稍后重试。"
+WEB_SEARCH_ERROR_MESSAGE = "联网检索暂时不可用，请稍后重试。"
 
 # 证据量低于任一阈值时给模型 low_evidence 标记，由提示词决定谨慎回答或拒答
 MIN_EVIDENCE_SOURCES = 2
@@ -166,3 +168,84 @@ async def retrieve_document_chunks(
     payload = json.loads(result.text)
     payload["low_evidence"] = True
     return json.dumps(payload, ensure_ascii=False)
+
+
+@tool
+async def search_5g_web(query: str, top_k: int = 5) -> str:
+    """检索最新网页资料，用于补充库内文档没有的实时信息。
+
+    返回结果带有 `web-xxxx-001` 引用与 URL；引用网页事实时必须逐字使用这些 ref。
+    只用于联网检索子代理。
+
+    Args:
+        query: 需要联网检索的问题或关键词。
+        top_k: 返回的网页数量，默认 5。
+    """
+    top_k = max(1, min(top_k, 10))
+    ref_prefix = f"web-{uuid4().hex[:6]}"
+    try:
+        async with httpx.AsyncClient(
+            base_url=settings.llm.base_url,
+            timeout=settings.rag.retrieve_timeout,
+        ) as client:
+            response = await client.post(
+                "/v1/tools/search",
+                headers={"Authorization": f"Bearer {settings.llm.api_key}"},
+                json={"query": query, "max_results": top_k},
+            )
+            response.raise_for_status()
+            payload = response.json()
+    except Exception:
+        logger.exception(f"联网检索失败: query={query}")
+        return json.dumps(
+            {"error": WEB_SEARCH_ERROR_MESSAGE},
+            ensure_ascii=False,
+        )
+
+    raw_items = (
+        payload.get("results")
+        or payload.get("data")
+        or payload.get("items")
+        or payload.get("web_pages")
+        or []
+    )
+    if isinstance(raw_items, dict):
+        raw_items = (
+            raw_items.get("results")
+            or raw_items.get("items")
+            or []
+        )
+
+    results: list[dict[str, str]] = []
+    for index, item in enumerate(raw_items[:top_k], start=1):
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or item.get("link") or "")
+        title = str(item.get("title") or item.get("name") or "")
+        content = str(
+            item.get("content")
+            or item.get("snippet")
+            or item.get("text")
+            or item.get("summary")
+            or ""
+        )
+        if not url and not content:
+            continue
+        results.append(
+            {
+                "ref": f"{ref_prefix}-{index:03d}",
+                "title": title,
+                "url": url,
+                "content": content,
+            }
+        )
+
+    if not results:
+        return json.dumps(
+            {"query": query, "results": [], "empty": True},
+            ensure_ascii=False,
+        )
+    return json.dumps(
+        {"query": query, "results": results},
+        ensure_ascii=False,
+    )

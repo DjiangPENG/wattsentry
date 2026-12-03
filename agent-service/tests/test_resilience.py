@@ -5,7 +5,7 @@ from uuid import uuid4
 import httpx
 from openai import APITimeoutError
 
-import app.agents.advisor as advisor
+import app.agents.deep_ops as deep_ops
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.modules.chat import service
@@ -170,13 +170,13 @@ def test_init_advisor_passes_timeout_retries_and_base_url(monkeypatch):
         captured.update(kwargs)
         return object()
 
-    def fake_create_agent(**kwargs):
+    def fake_create_deep_agent(**kwargs):
         return object()
 
-    monkeypatch.setattr(advisor, "init_chat_model", fake_init_chat_model)
-    monkeypatch.setattr(advisor, "create_agent", fake_create_agent)
+    monkeypatch.setattr(deep_ops, "init_chat_model", fake_init_chat_model)
+    monkeypatch.setattr(deep_ops, "create_deep_agent", fake_create_deep_agent)
 
-    asyncio.run(advisor.init_advisor())
+    asyncio.run(deep_ops.init_advisor())
 
     assert captured["base_url"] == settings.llm.base_url
     assert captured["timeout"] == 60

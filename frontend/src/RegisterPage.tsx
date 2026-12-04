@@ -27,6 +27,20 @@ interface RegisterFormValues {
   inviteCode?: string;
 }
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_\-一-鿿]+$/;
+
+function validateUsername(_: unknown, value: string) {
+  const username = (value ?? '').normalize('NFKC').trim();
+  const length = Array.from(username).length;
+  if (length < 2 || length > 32) {
+    return Promise.reject(new Error('用户名需为 2-32 个字符'));
+  }
+  if (!USERNAME_PATTERN.test(username)) {
+    return Promise.reject(new Error('用户名只能包含中文、字母、数字、下划线或连字符'));
+  }
+  return Promise.resolve();
+}
+
 export function RegisterPage({ onRegistered, onBackToLogin }: RegisterPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +88,7 @@ export function RegisterPage({ onRegistered, onBackToLogin }: RegisterPageProps)
             name="username"
             rules={[
               { required: true, message: '请输入用户名' },
-              { min: 3, max: 80, message: '用户名长度为 3 到 80 个字符' },
+              { validator: validateUsername },
             ]}
           >
             <Input prefix={<UserOutlined />} size="large" autoComplete="username" />

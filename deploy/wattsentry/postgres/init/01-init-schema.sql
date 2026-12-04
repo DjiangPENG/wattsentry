@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS users (
     CONSTRAINT chk_users_status CHECK (status IN ('active', 'disabled'))
 );
 
+-- 登录标识大小写不敏感；与 migrations/002_username_rules.sql 保持一致
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username_lower ON users (lower(username));
+
 INSERT INTO users (id, username, email, display_name)
 VALUES (1, 'demo', 'demo@example.com', '演示用户')
 ON CONFLICT (id) DO NOTHING;

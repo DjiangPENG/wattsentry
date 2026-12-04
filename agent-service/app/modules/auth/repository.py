@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import User
@@ -13,7 +13,10 @@ class UserRepository:
         return await self.session.scalar(select(User).where(User.id == user_id))
 
     async def get_by_username(self, username: str) -> User | None:
-        return await self.session.scalar(select(User).where(User.username == username))
+        # 登录标识大小写不敏感；username 已由请求模型 trim + NFKC 规范化
+        return await self.session.scalar(
+            select(User).where(func.lower(User.username) == username.lower())
+        )
 
     async def get_by_email(self, email: str) -> User | None:
         return await self.session.scalar(select(User).where(User.email == email))

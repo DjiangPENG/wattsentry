@@ -115,7 +115,7 @@ async def login(
     session: AsyncSession = Depends(get_session),
 ) -> UserResponse:
     ip = client_ip(request)
-    login_key = f"login:{ip}:{payload.username}"
+    login_key = f"login:{ip}:{payload.username.lower()}"
     window = settings.auth.login_failure_window_minutes * 60
     if is_limited(login_key, settings.auth.login_failure_limit, window):
         raise _rate_limit_error()

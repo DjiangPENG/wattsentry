@@ -4,25 +4,32 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 from langchain_milvus import BM25BuiltInFunction, Milvus
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+EVAL_DIR = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+if str(EVAL_DIR) not in sys.path:
+    sys.path.insert(0, str(EVAL_DIR))
 
 from app.core.config import settings  # noqa: E402
 from app.rag.embeddings import build_embeddings  # noqa: E402
 from app.rag.query_concepts import split_query_concepts  # noqa: E402
 from app.rag.retriever import ParentChunkRetriever  # noqa: E402
+from report import classify_refusal, e2e_metrics  # noqa: E402
 
 DEFAULT_K = 5
 DEFAULT_D1 = PROJECT_ROOT / "eval" / "baseline.json"
 DEFAULT_CONCEPT_OUTPUT = PROJECT_ROOT / "eval" / "multi_concept_last_run.json"
+DEFAULT_E2E_OUTPUT = PROJECT_ROOT.parent / "reports" / "u1_e2e.json"
 RERANKER_MODEL = "gte-rerank-v2"
 RETRIEVAL_RETRY_DELAYS = (0.0, 2.0, 5.0)
 
@@ -158,6 +165,247 @@ def load_d1(path: Path) -> dict[str, dict]:
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     return {item["id"]: item for item in data.get("results", [])}
+
+
+def _decode_sse_data(raw: str):
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return raw
+
+
+def collect_sse(lines) -> dict:
+    """把 SSE 行流整理成 answer / refs / usage / errors。"""
+    answer_parts: list[str] = []
+    refs: dict[str, dict] = {}
+    usage: dict | None = None
+    errors: list[str] = []
+    event_name: str | None = None
+    data_lines: list[str] = []
+
+    def handle() -> bool:
+        nonlocal usage
+        payload = _decode_sse_data("\n".join(data_lines)) if data_lines else None
+        if event_name == "message" and payload is not None:
+            answer_parts.append(payload if isinstance(payload, str) else str(payload))
+        elif event_name == "additional_info" and isinstance(payload, dict):
+            for ref_id, item in payload.items():
+                if isinstance(item, dict):
+                    refs[str(ref_id)] = {
+                        **item,
+                        "refId": item.get("refId", str(ref_id)),
+                    }
+        elif event_name == "usage" and isinstance(payload, dict):
+            usage = payload
+        elif event_name == "error":
+            errors.append(str(payload))
+        return event_name == "done"
+
+    for raw_line in lines:
+        line = raw_line.rstrip("\r")
+        if line == "":
+            if event_name is not None or data_lines:
+                if handle():
+                    break
+            event_name = None
+            data_lines = []
+            continue
+        if line.startswith("event:"):
+            event_name = line[len("event:"):].strip()
+        elif line.startswith("data:"):
+            value = line[len("data:"):]
+            if value.startswith(" "):
+                value = value[1:]
+            data_lines.append(value)
+    else:
+        if event_name is not None or data_lines:
+            handle()
+
+    return {
+        "answer": "".join(answer_parts),
+        "refs": refs,
+        "usage": usage,
+        "errors": errors,
+    }
+
+
+def login(client, username: str, password: str) -> dict[str, str]:
+    csrf_response = client.get("/api/v1/auth/csrf")
+    if csrf_response.status_code != 200:
+        raise RuntimeError(f"CSRF 获取失败：HTTP {csrf_response.status_code}")
+    try:
+        csrf_token = csrf_response.json().get("csrf_token")
+    except (ValueError, AttributeError):
+        csrf_token = None
+    csrf_token = csrf_token or client.cookies.get("wattsentry_csrf")
+    if not csrf_token:
+        raise RuntimeError("CSRF Token 缺失")
+
+    headers = {"X-CSRF-Token": csrf_token}
+    response = client.post(
+        "/api/v1/auth/login",
+        headers=headers,
+        json={"username": username, "password": password},
+    )
+    if response.status_code != 200:
+        detail = getattr(response, "text", "")[:200]
+        raise RuntimeError(f"登录失败：HTTP {response.status_code} {detail}".strip())
+
+    refreshed = getattr(response, "cookies", None)
+    token = (
+        refreshed.get("wattsentry_csrf") if refreshed is not None else None
+    ) or client.cookies.get("wattsentry_csrf") or csrf_token
+    return {"X-CSRF-Token": token}
+
+
+def create_thread(client, headers: dict[str, str], title: str) -> str:
+    response = client.post(
+        "/api/v1/chat-threads",
+        headers=headers,
+        json={"title": title},
+    )
+    if response.status_code != 200:
+        raise RuntimeError(f"创建会话失败：HTTP {response.status_code}")
+    thread_id = response.json().get("id")
+    if not thread_id:
+        raise RuntimeError("创建会话响应缺少 id")
+    return str(thread_id)
+
+
+def collect_answer(
+    client,
+    headers: dict[str, str],
+    thread_id: str,
+    message: str,
+    timeout,
+) -> dict:
+    with client.stream(
+        "POST",
+        "/api/v1/chat",
+        headers=headers,
+        json={"thread_id": thread_id, "message": message},
+        timeout=timeout,
+    ) as response:
+        if response.status_code != 200:
+            return {
+                "answer": "",
+                "refs": {},
+                "usage": None,
+                "errors": [f"HTTP {response.status_code}"],
+            }
+        return collect_sse(response.iter_lines())
+
+
+def build_e2e_payload(
+    entries: list[dict],
+    base_url: str,
+    generated_at: str | None = None,
+) -> dict:
+    return {
+        "generated_at": generated_at
+        or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mode": "e2e",
+        "base_url": base_url,
+        "counts": {
+            "total": len(entries),
+            "answerable": sum(
+                1 for item in entries if item.get("type") == "answerable"
+            ),
+            "refusal": sum(
+                1 for item in entries if item.get("type") == "refusal"
+            ),
+            "errors": sum(1 for item in entries if item.get("error")),
+        },
+        "summary": e2e_metrics({"results": entries}),
+        "results": entries,
+    }
+
+
+async def run_e2e(args: argparse.Namespace) -> int:
+    password = args.password or os.getenv("WATTSENTRY_PASSWORD")
+    if not args.username or not password:
+        print(
+            "e2e 需要 --username 与 --password"
+            "（或通过 WATTSENTRY_PASSWORD 环境变量提供密码）"
+        )
+        return 2
+
+    bundle = load_questions(args.questions)
+    timeout = httpx.Timeout(args.e2e_timeout, connect=10.0)
+    entries: list[dict] = []
+
+    with httpx.Client(
+        base_url=args.base_url.rstrip("/"),
+        timeout=timeout,
+        follow_redirects=True,
+    ) as client:
+        try:
+            headers = login(client, args.username, password)
+        except Exception as exc:
+            print(f"登录失败：{exc}")
+            return 1
+
+        for index, question in enumerate(bundle["questions"], start=1):
+            started = time.perf_counter()
+            error = None
+            result = {"answer": "", "refs": {}, "usage": None, "errors": []}
+            try:
+                thread_id = create_thread(
+                    client,
+                    headers,
+                    f"eval {question['id']}",
+                )
+                result = collect_answer(
+                    client,
+                    headers,
+                    thread_id,
+                    question["question"],
+                    timeout,
+                )
+                if result["errors"]:
+                    error = "；".join(result["errors"])
+            except Exception as exc:
+                error = str(exc)
+
+            elapsed_ms = int((time.perf_counter() - started) * 1000)
+            answer = result["answer"]
+            refs = sorted(
+                result["refs"].values(),
+                key=lambda item: item.get("number", 0),
+            )
+            entry = {
+                "id": question["id"],
+                "type": question["type"],
+                "question": question["question"],
+                "answer": answer,
+                "refs": refs,
+                "refusal": (
+                    classify_refusal(question["type"], answer)
+                    if not error
+                    else None
+                ),
+                "usage": result["usage"],
+                "elapsed_ms": elapsed_ms,
+                "error": error,
+            }
+            entries.append(entry)
+            print(
+                f"[{index}/{len(bundle['questions'])}] {question['id']} "
+                f"chars={len(answer)} refusal={entry['refusal']}"
+                + (f" error={error}" if error else "")
+            )
+
+    payload = build_e2e_payload(entries, args.base_url)
+    args.e2e_output.parent.mkdir(parents=True, exist_ok=True)
+    args.e2e_output.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"wrote {args.e2e_output}: {len(entries)} results, "
+        f"errors={payload['counts']['errors']}"
+    )
+    return 0 if payload["counts"]["errors"] == 0 else 1
 
 
 def build_vector_store() -> Milvus:
@@ -589,6 +837,8 @@ def d1_hit_count(d1: dict[str, dict]) -> int:
 
 
 async def run(args: argparse.Namespace) -> int:
+    if args.dump_answers:
+        return await run_e2e(args)
     if args.concept_eval:
         return await run_concept_eval(args)
 
@@ -728,7 +978,7 @@ async def run(args: argparse.Namespace) -> int:
     return exit_code
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--questions",
@@ -771,9 +1021,37 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_CONCEPT_OUTPUT,
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--dump-answers",
+        action="store_true",
+        help="走真实 HTTP 登录与 SSE 对话，另存端到端答案到 --e2e-output",
+    )
+    parser.add_argument(
+        "--base-url",
+        default="http://127.0.0.1:8300",
+        help="后端地址，默认 http://127.0.0.1:8300",
+    )
+    parser.add_argument("--username", help="登录用户名")
+    parser.add_argument(
+        "--password",
+        help="登录密码；未提供时读取 WATTSENTRY_PASSWORD 环境变量",
+    )
+    parser.add_argument(
+        "--e2e-output",
+        type=Path,
+        default=DEFAULT_E2E_OUTPUT,
+    )
+    parser.add_argument(
+        "--e2e-timeout",
+        type=float,
+        default=300.0,
+        help="单题 SSE 读取超时（秒），默认 300",
+    )
+    args = parser.parse_args(argv)
     if args.repeat < 1:
         parser.error("--repeat 必须 >= 1")
+    if args.e2e_timeout <= 0:
+        parser.error("--e2e-timeout 必须 > 0")
     return args
 
 

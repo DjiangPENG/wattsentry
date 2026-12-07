@@ -20,6 +20,7 @@ export interface UserSummary {
   username: string;
   email: string;
   displayName: string | null;
+  emailVerified: boolean;
 }
 
 export interface AuthSession {

@@ -3507,3 +3507,30 @@ a {
   font-size: 11px;
   padding: 8px 10px;
 }
+
+.email-verify-banner {
+  align-items: center;
+  background: #fff7e6;
+  border-top: 1px solid #f3e1b5;
+  color: #7a5200;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 10px;
+  justify-content: center;
+  padding: 8px 16px;
+}
+
+.email-verify-banner .auth-link {
+  color: #1d7fb8;
+}
+
+.auth-form__aside {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 12px;
+}
+
+.auth-form__aside .auth-link {
+  font-size: 13px;
+}

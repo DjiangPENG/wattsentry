@@ -14,11 +14,29 @@ CREATE TABLE IF NOT EXISTS users (
     last_login_at TIMESTAMP WITH TIME ZONE,
     status VARCHAR(30) NOT NULL DEFAULT 'active',
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    email_verified_at TIMESTAMP WITH TIME ZONE,
+    token_version INTEGER NOT NULL DEFAULT 0,
     CONSTRAINT chk_users_status CHECK (status IN ('active', 'disabled'))
 );
 
 -- 登录标识大小写不敏感；与 migrations/002_username_rules.sql 保持一致
 CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username_lower ON users (lower(username));
+
+-- 账号恢复令牌；与 migrations/003_account_recovery.sql 保持一致
+CREATE TABLE IF NOT EXISTS auth_email_tokens (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purpose VARCHAR(30) NOT NULL,
+    token_hash VARCHAR(64) NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    used_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_auth_email_tokens_hash
+    ON auth_email_tokens (token_hash);
+CREATE INDEX IF NOT EXISTS idx_auth_email_tokens_user_purpose
+    ON auth_email_tokens (user_id, purpose);
 
 INSERT INTO users (id, username, email, display_name)
 VALUES (1, 'demo', 'demo@example.com', '演示用户')

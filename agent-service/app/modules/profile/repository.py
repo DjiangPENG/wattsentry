@@ -52,5 +52,7 @@ class ProfileRepository:
     ) -> None:
         if display_name is not None:
             user.display_name = display_name
-        if email is not None:
+        if email is not None and email != user.email:
             user.email = email
+            # 新邮箱尚未验证，不能沿用旧邮箱的验证状态
+            user.email_verified_at = None

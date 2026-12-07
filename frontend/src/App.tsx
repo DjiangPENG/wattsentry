@@ -3,10 +3,13 @@ import { useEffect, useState } from 'react';
 
 import { AdvisorPage } from './AdvisorPage';
 import { DocumentLibraryPage } from './DocumentLibraryPage';
+import { ForgotPasswordPage } from './ForgotPasswordPage';
 import { GuidePage } from './GuidePage';
 import { RegisterPage } from './RegisterPage';
+import { ResetPasswordPage } from './ResetPasswordPage';
 import { StartPage } from './StartPage';
 import { UserCenterPage } from './UserCenterPage';
+import { VerifyEmailPage } from './VerifyEmailPage';
 import { clearLegacySession } from './auth';
 import { getCurrentUser, logout as apiLogout } from './api';
 import { clearConsultDraft, readConsultDraft, writeConsultDraft } from './consultDraft';
@@ -123,6 +126,18 @@ export default function App() {
         <Spin size="large" />
       </div>
     );
+  }
+
+  if (path === '/forgot-password') {
+    return <ForgotPasswordPage onBackToLogin={() => navigate('/?login=1')} />;
+  }
+
+  if (path === '/reset-password') {
+    return <ResetPasswordPage onBackToLogin={() => navigate('/?login=1')} />;
+  }
+
+  if (path === '/verify-email') {
+    return <VerifyEmailPage />;
   }
 
   if (path === '/register' && !session) {

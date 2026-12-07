@@ -62,13 +62,16 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
     from app.infra.database import check_database, close_database
+    from app.infra.email import get_email_service
     from app.rag.runtime import close_rag
     try:
         # 1.检查业务数据库连接
         await check_database()
         # 2.初始化checkpointer
         checkpointer = await init_checkpointer()
-        # 3.初始化网管助手Agent
+        # 3.校验邮件提供方配置（生产缺少配置时启动即失败）
+        get_email_service()
+        # 4.初始化网管助手Agent
         app.state.agent = await init_advisor(checkpointer)
         yield
     finally:

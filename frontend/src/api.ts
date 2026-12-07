@@ -129,6 +129,34 @@ export async function logout(): Promise<void> {
   await request<void>('/auth/logout', { method: 'POST' });
 }
 
+export async function requestEmailVerification(): Promise<void> {
+  await request<void>('/auth/email/verification/send', { method: 'POST' });
+}
+
+export async function confirmEmailVerification(token: string): Promise<void> {
+  await request<void>('/auth/email/verification/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await request<void>('/auth/password/reset/request', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function confirmPasswordReset(
+  token: string,
+  newPassword: string,
+): Promise<void> {
+  await request<void>('/auth/password/reset/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+}
+
 export async function getCurrentUser() {
   try {
     const user = await request<UserSummary>('/auth/me');

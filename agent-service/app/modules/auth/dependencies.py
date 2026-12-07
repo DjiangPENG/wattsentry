@@ -21,7 +21,7 @@ async def get_current_user(request: Request) -> User:
         raise _unauthorized()
 
     try:
-        user_id = decode_access_token(token)
+        user_id, token_version = decode_access_token(token)
     except Exception:
         raise _unauthorized()
 
@@ -29,6 +29,10 @@ async def get_current_user(request: Request) -> User:
     async with AsyncSessionFactory() as session:
         user = await UserRepository(session).get_by_id(user_id)
 
-    if user is None or user.status != "active":
+    if (
+        user is None
+        or user.status != "active"
+        or token_version != (user.token_version or 0)
+    ):
         raise _unauthorized()
     return user

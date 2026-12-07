@@ -26,10 +26,11 @@ def verify_password(password: str, password_hash: str | None) -> bool:
         return False
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int, token_version: int = 0) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
+        "tv": token_version,
         "iat": now,
         "exp": now + timedelta(minutes=settings.auth.jwt_expire_minutes),
     }
@@ -40,13 +41,14 @@ def create_access_token(user_id: int) -> str:
     )
 
 
-def decode_access_token(token: str) -> int:
+def decode_access_token(token: str) -> tuple[int, int]:
     payload = jwt.decode(
         token,
         settings.auth.jwt_secret,
         algorithms=[settings.auth.jwt_algorithm],
     )
-    return int(payload["sub"])
+    # 旧令牌没有 tv 声明，按版本 0 处理，避免部署时强制所有用户重新登录
+    return int(payload["sub"]), int(payload.get("tv", 0))
 
 
 def new_csrf_token() -> str:

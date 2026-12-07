@@ -26,6 +26,47 @@ docker compose -f ../deploy/wattsentry/docker-compose.yml up -d --wait
 
 建表与种子脚本位于 `../deploy/wattsentry/postgres/init/`，首次创建数据卷时自动执行。
 
+## 事务邮件（邮箱验证 / 密码重置）
+
+开发与测试默认 `EMAIL_PROVIDER=log`，邮件写入 `logs/email-outbox/`，不调用外部服务。生产使用腾讯云 SES API：
+
+```dotenv
+EMAIL_PROVIDER=tencent_ses
+APP_BASE_URL=https://你的前端域名
+TENCENT_SES_REGION=ap-guangzhou
+TENCENT_SES_SECRET_ID=...
+TENCENT_SES_SECRET_KEY=...
+TENCENT_SES_FROM_ADDRESS=no-reply@mail.你的域名
+TENCENT_SES_TEMPLATE_VERIFY=...
+TENCENT_SES_TEMPLATE_RESET=...
+```
+
+腾讯云控制台准备步骤：
+
+1. 个人或企业实名认证后开通「邮件推送 SES」；个人实名账号只能使用 API，不能使用 SMTP。
+2. 在「邮件配置 → 发信域名」新建发信子域名（如 `mail.example.com`），按控制台提示在 DNS 添加 MX、SPF、DKIM、DMARC 记录并验证；纯发信场景不强制 ICP 备案。
+3. 在「发信地址」新建 `no-reply@mail.example.com`。
+4. 在「发信模板」创建验证与重置模板并提交审核（约 1 个工作日）。**普通发送的模板只支持一个变量**，正文只使用 `{{token}}`，链接域名写死；邮件主题不在模板中，由发送代码传入。
+5. 在 CAM 创建带 `QcloudSESFullAccess` 的子账号并生成 API 密钥，填入上面的环境变量。
+
+示例模板正文：
+
+```html
+<p>你好，</p>
+<p>感谢注册 WattSentry。请在 24 小时内点击下面的链接完成邮箱验证：</p>
+<p><a href="https://你的前端域名/verify-email#token={{token}}">验证邮箱</a></p>
+<p>如果这不是你的操作，请忽略本邮件。</p>
+<p>WattSentry 团队</p>
+```
+
+```html
+<p>你好，</p>
+<p>我们收到了重置 WattSentry 密码的请求。请在 30 分钟内点击下面的链接设置新密码：</p>
+<p><a href="https://你的前端域名/reset-password#token={{token}}">重置密码</a></p>
+<p>如果这不是你的操作，请忽略本邮件，你的密码不会改变。</p>
+<p>WattSentry 团队</p>
+```
+
 ## 知识库入库
 
 ```bash

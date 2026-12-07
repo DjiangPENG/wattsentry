@@ -217,6 +217,10 @@ export function StartPage({
         }}
         onSuccess={authenticated}
         onRegister={onRegister}
+        onForgotPassword={() => {
+          setAuthOpen(false);
+          onNavigate('/forgot-password');
+        }}
       />
     </div>
   );

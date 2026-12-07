@@ -114,6 +114,6 @@ async def change_password(
             )
         current.password_hash = hash_password(payload.new_password)
 
-    set_session_cookie(response, create_access_token(user.id))
+    set_session_cookie(response, create_access_token(user.id, current.token_version or 0))
     response.status_code = status.HTTP_204_NO_CONTENT
     return response

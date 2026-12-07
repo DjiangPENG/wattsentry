@@ -38,6 +38,7 @@ dependencies = [
     "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.0.51",
     "structlog>=26.1.0",
+    "tencentcloud-sdk-python-ses>=3.1.135",
     "torch>=2.11; sys_platform == 'linux'",
     "uvicorn>=0.51.0",
 ]

@@ -60,10 +60,32 @@ class UserResponse(BaseModel):
     username: str
     email: str
     displayName: str | None = None
+    emailVerified: bool = False
 
 
 class CsrfResponse(BaseModel):
     csrf_token: str
+
+
+class EmailVerificationConfirmRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=200)
+
+
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=160)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        value = value.strip().lower()
+        if not _EMAIL_RE.match(value):
+            raise ValueError("邮箱格式不正确")
+        return value
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 def to_user_response(user: User) -> UserResponse:
@@ -72,4 +94,5 @@ def to_user_response(user: User) -> UserResponse:
         username=user.username,
         email=user.email,
         displayName=user.display_name,
+        emailVerified=getattr(user, "email_verified_at", None) is not None,
     )

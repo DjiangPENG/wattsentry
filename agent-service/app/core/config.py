@@ -84,12 +84,45 @@ class AuthSettings(EnvSettings):
     registration_rate_window_minutes: int = Field(alias="REGISTRATION_RATE_WINDOW_MINUTES", default=60)
     login_failure_limit: int = Field(alias="LOGIN_FAILURE_LIMIT", default=5)
     login_failure_window_minutes: int = Field(alias="LOGIN_FAILURE_WINDOW_MINUTES", default=15)
+    email_verification_interval_seconds: int = Field(
+        alias="EMAIL_VERIFICATION_INTERVAL_SECONDS", default=300
+    )
+    password_reset_email_limit: int = Field(alias="PASSWORD_RESET_EMAIL_LIMIT", default=3)
+    password_reset_email_window_minutes: int = Field(
+        alias="PASSWORD_RESET_EMAIL_WINDOW_MINUTES", default=60
+    )
+    password_reset_ip_limit: int = Field(alias="PASSWORD_RESET_IP_LIMIT", default=10)
 
     @computed_field
     @property
     def allowed_origin_list(self) -> list[str]:
         # 逗号分隔的 Origin 白名单；为空时不校验 Origin，仅用于本地开发
         return [item.strip() for item in self.allowed_origins.split(",") if item.strip()]
+
+
+class EmailSettings(EnvSettings):
+    """事务邮件相关配置"""
+    provider: str = Field(alias="EMAIL_PROVIDER", default="log")
+    app_base_url: str = Field(alias="APP_BASE_URL", default="http://127.0.0.1:5173")
+    verify_ttl_minutes: int = Field(alias="EMAIL_VERIFY_TTL_MINUTES", default=1440)
+    reset_ttl_minutes: int = Field(alias="PASSWORD_RESET_TTL_MINUTES", default=30)
+    tencent_region: str = Field(alias="TENCENT_SES_REGION", default="")
+    tencent_secret_id: str = Field(alias="TENCENT_SES_SECRET_ID", default="")
+    tencent_secret_key: str = Field(alias="TENCENT_SES_SECRET_KEY", default="")
+    tencent_from_address: str = Field(alias="TENCENT_SES_FROM_ADDRESS", default="")
+    tencent_template_verify: str = Field(alias="TENCENT_SES_TEMPLATE_VERIFY", default="")
+    tencent_template_reset: str = Field(alias="TENCENT_SES_TEMPLATE_RESET", default="")
+
+    def missing_tencent_fields(self) -> list[str]:
+        required = {
+            "TENCENT_SES_REGION": self.tencent_region,
+            "TENCENT_SES_SECRET_ID": self.tencent_secret_id,
+            "TENCENT_SES_SECRET_KEY": self.tencent_secret_key,
+            "TENCENT_SES_FROM_ADDRESS": self.tencent_from_address,
+            "TENCENT_SES_TEMPLATE_VERIFY": self.tencent_template_verify,
+            "TENCENT_SES_TEMPLATE_RESET": self.tencent_template_reset,
+        }
+        return [name for name, value in required.items() if not value.strip()]
 
 class RAGSettings(EnvSettings):
     """RAG相关配置"""
@@ -132,6 +165,7 @@ class Settings(BaseSettings):
     llm: LLMSettings = Field(default_factory=LLMSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
+    email: EmailSettings = Field(default_factory=EmailSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
 
 # 项目启动直接初始化：整个项目共享这一个 settings 实例

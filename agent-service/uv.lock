@@ -46,6 +46,7 @@ dependencies = [
     { name = "sentence-transformers" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "structlog" },
+    { name = "tencentcloud-sdk-python-ses" },
     { name = "torch", version = "2.11.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "sys_platform == 'linux'" },
     { name = "uvicorn" },
 ]
@@ -91,6 +92,7 @@ requires-dist = [
     { name = "sentence-transformers", specifier = ">=6.3.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.51" },
     { name = "structlog", specifier = ">=26.1.0" },
+    { name = "tencentcloud-sdk-python-ses", specifier = ">=3.1.135" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.11", index = "https://download.pytorch.org/whl/cu128" },
     { name = "uvicorn", specifier = ">=0.51.0" },
 ]
@@ -3966,6 +3968,30 @@ source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
 sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/47/c6/ee486fd809e357697ee8a44d3d69222b344920433d3b6666ccd9b374630c/tenacity-9.1.4.tar.gz", hash = "sha256:adb31d4c263f2bd041081ab33b498309a57c77f9acf2db65aadf0898179cf93a", size = 49413, upload-time = "2026-02-07T10:45:33.841Z" }
 wheels = [
     { url = "https://pypi.tuna.tsinghua.edu.cn/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", hash = "sha256:6095a360c919085f28c6527de529e76a06ad89b23659fa881ae0649b867a9d55", size = 28926, upload-time = "2026-02-07T10:45:32.24Z" },
+]
+
+[[package]]
+name = "tencentcloud-sdk-python-common"
+version = "3.1.222"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "requests" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/8e/e6/c532751b337fb2d60dc09666f6e2456874f9190dcecb8072fd2b9480c7e0/tencentcloud_sdk_python_common-3.1.222.tar.gz", hash = "sha256:0ac8c691d051fba7aee6c4201000229789a4ad023d5701b37bb82ea112ec1272", size = 22658, upload-time = "2026-12-06T19:58:36.786Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/c2/8c/822889559612dcc386ac6318348b64556779f4a0784652449adea33cd8e6/tencentcloud_sdk_python_common-3.1.222-py2.py3-none-any.whl", hash = "sha256:2f737c8f923de8dc7d619eb6933b6cc44a3b1613216e97f85fa4d5f6b8d06a49", size = 34279, upload-time = "2026-12-06T19:58:35.117Z" },
+]
+
+[[package]]
+name = "tencentcloud-sdk-python-ses"
+version = "3.1.135"
+source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }
+dependencies = [
+    { name = "tencentcloud-sdk-python-common" },
+]
+sdist = { url = "https://pypi.tuna.tsinghua.edu.cn/packages/2f/e9/ee7e7ee8658a6b973bf57bd2f41253fb19523df13bc2641aebd387845224/tencentcloud_sdk_python_ses-3.1.135.tar.gz", hash = "sha256:e67cfa5c5d3b5f0a65dc50829c30b9758d579c87ab3b0563a5aa00550b43aa73", size = 37893, upload-time = "2026-07-17T04:19:49.648Z" }
+wheels = [
+    { url = "https://pypi.tuna.tsinghua.edu.cn/packages/e8/a0/196c42c3bcec2098dfce92e637383e4f9e0853577e66219730a81c3f42a6/tencentcloud_sdk_python_ses-3.1.135-py2.py3-none-any.whl", hash = "sha256:7519d1dafa284314cbde0d19164782cd47b3ddc013bf4a85d60232794c243fbf", size = 40137, upload-time = "2026-07-17T04:19:47.718Z" },
 ]
 
 [[package]]

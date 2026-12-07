@@ -5,9 +5,10 @@ import {
   SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown } from 'antd';
+import { Button, Dropdown, message } from 'antd';
 import type { MenuProps } from 'antd';
 
+import { ApiError, requestEmailVerification } from './api';
 import { BrandMark } from './BrandMark';
 import type { AuthSession } from './types';
 
@@ -30,6 +31,19 @@ export function SiteHeader({
   onLogout,
   onLogin,
 }: SiteHeaderProps) {
+  async function resendVerification() {
+    try {
+      await requestEmailVerification();
+      message.success('验证邮件已发送，请查收');
+    } catch (reason) {
+      message.warning(
+        reason instanceof ApiError && reason.status === 429
+          ? reason.message
+          : '发送失败，请稍后重试',
+      );
+    }
+  }
+
   const userMenu: MenuProps = {
     items: [
       { key: 'overview', icon: <UserOutlined />, label: '我的主页' },
@@ -104,6 +118,14 @@ export function SiteHeader({
           )}
         </div>
       </div>
+      {session && !session.user.emailVerified ? (
+        <div className="email-verify-banner" role="status">
+          <span>你的注册邮箱尚未验证，验证后可找回密码。</span>
+          <button className="auth-link" type="button" onClick={resendVerification}>
+            重新发送验证邮件
+          </button>
+        </div>
+      ) : null}
     </header>
   );
 }

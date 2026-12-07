@@ -11,6 +11,7 @@ interface AuthModalProps {
   onCancel: () => void;
   onSuccess: (session: AuthSession) => void;
   onRegister: () => void;
+  onForgotPassword: () => void;
 }
 
 interface AuthFormValues {
@@ -18,7 +19,13 @@ interface AuthFormValues {
   password: string;
 }
 
-export function AuthModal({ open, onCancel, onSuccess, onRegister }: AuthModalProps) {
+export function AuthModal({
+  open,
+  onCancel,
+  onSuccess,
+  onRegister,
+  onForgotPassword,
+}: AuthModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,6 +97,11 @@ export function AuthModal({ open, onCancel, onSuccess, onRegister }: AuthModalPr
             autoComplete="current-password"
           />
         </Form.Item>
+        <div className="auth-form__aside">
+          <button className="auth-link" type="button" onClick={onForgotPassword}>
+            忘记密码？
+          </button>
+        </div>
         <button className="auth-submit" type="submit" disabled={loading}>
           {loading ? '登录中…' : '登录'} <ArrowRightOutlined />
         </button>

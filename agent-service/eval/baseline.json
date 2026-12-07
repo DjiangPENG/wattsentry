@@ -1,9 +1,28 @@
 {
-  "generated_at": "2026-11-30T12:59:58.543075+00:00",
+  "generated_at": "2026-12-07T11:22:29.936969+00:00",
   "collection": "wattsentry_docs",
+  "fusion": "function",
+  "retrieval_fusion": "function",
   "k": 5,
-  "fetch_k": 25,
+  "repeat": 1,
+  "strict_d1": false,
+  "stable": true,
+  "repeat_summaries": [
+    {
+      "hit": 32,
+      "hit_rate": 1.0
+    }
+  ],
+  "unstable_questions": [],
+  "recall_k": {
+    "dense": 30,
+    "sparse": 30
+  },
+  "sparse_weight": 1.0,
+  "rrf_k": 60,
   "reranker": "gte-rerank-v2",
+  "rrf_rerank_enabled": null,
+  "rrf_rerank_model": null,
   "questions_file": "/home/deploy/projects/wattsentry/agent-service/eval/questions.json",
   "summary": {
     "metric": "hit@5",
@@ -11,7 +30,8 @@
     "answerable": 32,
     "refusal": 8,
     "hit": 32,
-    "hit_rate": 1.0
+    "hit_rate": 1.0,
+    "p90_ms": 1199
   },
   "results": [
     {
@@ -25,29 +45,38 @@
         {
           "parent_id": "09e3cca2-33bc-424a-8b02-0bfcf60efed1",
           "doc_id": 101,
-          "score": 0.7932280898094177
+          "score": 0.7932280898094177,
+          "chars": 42
         },
         {
           "parent_id": "c9dd23d7-b326-41e4-8494-2282ccd1648b",
           "doc_id": 101,
-          "score": 0.2868826389312744
+          "score": 0.2868826389312744,
+          "chars": 83
         },
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.18743222951889038
+          "score": 0.18741220235824585,
+          "chars": 64
         },
         {
           "parent_id": "cb4a7375-7955-4276-9ba7-5a24af4b2b40",
           "doc_id": 101,
-          "score": 0.18115636706352234
+          "score": 0.18112607300281525,
+          "chars": 28
         },
         {
           "parent_id": "e45ef3f6-c02a-441c-9305-e6351d680ef9",
           "doc_id": 114,
-          "score": 0.17295031249523163
+          "score": 0.17296554148197174,
+          "chars": 19
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 3549,
+      "chars": 236,
       "gold_parent_ids": [
         "09e3cca2-33bc-424a-8b02-0bfcf60efed1"
       ],
@@ -65,29 +94,38 @@
         {
           "parent_id": "ce3f4cae-3b69-4f84-96c1-2a45ca6d1085",
           "doc_id": 101,
-          "score": 0.900637686252594
+          "score": 0.900637686252594,
+          "chars": 33
         },
         {
           "parent_id": "a646de77-766b-45c6-b38f-c0e00fd348b4",
           "doc_id": 109,
-          "score": 0.24147315323352814
+          "score": 0.24147315323352814,
+          "chars": 28
         },
         {
           "parent_id": "c26d2fd1-e3b2-4ca5-85d6-ea7eda09ffb6",
           "doc_id": 114,
-          "score": 0.19881105422973633
+          "score": 0.19881105422973633,
+          "chars": 26
         },
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.19598104059696198
+          "score": 0.19598104059696198,
+          "chars": 64
         },
         {
           "parent_id": "cb4a7375-7955-4276-9ba7-5a24af4b2b40",
           "doc_id": 101,
-          "score": 0.1931731253862381
+          "score": 0.1931731253862381,
+          "chars": 28
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1359,
+      "chars": 179,
       "gold_parent_ids": [
         "ce3f4cae-3b69-4f84-96c1-2a45ca6d1085"
       ],
@@ -105,29 +143,38 @@
         {
           "parent_id": "1a5a4da1-1d2b-4c6d-9077-a91f13d9c613",
           "doc_id": 101,
-          "score": 0.8864862322807312
+          "score": 0.88627690076828,
+          "chars": 48
         },
         {
           "parent_id": "614e3cd7-c658-477a-8ab6-3f7153b913a1",
           "doc_id": 101,
-          "score": 0.2969326972961426
+          "score": 0.2971552908420563,
+          "chars": 34
         },
         {
           "parent_id": "8fb50377-3c5e-447f-94f9-6ab3051074b3",
           "doc_id": 101,
-          "score": 0.26704728603363037
+          "score": 0.26704728603363037,
+          "chars": 73
         },
         {
           "parent_id": "0f770e69-4c48-4213-b9f4-4b2c7376e8ae",
           "doc_id": 112,
-          "score": 0.2286723256111145
+          "score": 0.22820952534675598,
+          "chars": 38
         },
         {
           "parent_id": "cb4a7375-7955-4276-9ba7-5a24af4b2b40",
           "doc_id": 101,
-          "score": 0.2112482488155365
+          "score": 0.21113161742687225,
+          "chars": 28
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1575,
+      "chars": 221,
       "gold_parent_ids": [
         "1a5a4da1-1d2b-4c6d-9077-a91f13d9c613"
       ],
@@ -145,29 +192,38 @@
         {
           "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
           "doc_id": 102,
-          "score": 0.9011895060539246
+          "score": 0.9011895060539246,
+          "chars": 44
         },
         {
           "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
           "doc_id": 113,
-          "score": 0.8322192430496216
+          "score": 0.8322192430496216,
+          "chars": 59
         },
         {
           "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
           "doc_id": 105,
-          "score": 0.7680785655975342
+          "score": 0.7680785655975342,
+          "chars": 40
         },
         {
           "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
           "doc_id": 105,
-          "score": 0.6671913862228394
+          "score": 0.6671913862228394,
+          "chars": 94
         },
         {
           "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
           "doc_id": 105,
-          "score": 0.4852168560028076
+          "score": 0.4852168560028076,
+          "chars": 54
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1145,
+      "chars": 291,
       "gold_parent_ids": [
         "9912d9b0-4a6b-4a04-a29d-a70536c56910"
       ],
@@ -185,29 +241,38 @@
         {
           "parent_id": "edf6aeb6-e270-4fcb-ac67-d48ffbea1f7f",
           "doc_id": 102,
-          "score": 0.8887647986412048
+          "score": 0.8885594010353088,
+          "chars": 55
         },
         {
           "parent_id": "4c27d151-9c89-44f9-812d-3e0291608922",
           "doc_id": 102,
-          "score": 0.37546974420547485
+          "score": 0.37525999546051025,
+          "chars": 74
         },
         {
           "parent_id": "2683d98d-f3a2-4679-a753-f1f646627aa7",
           "doc_id": 102,
-          "score": 0.2679539620876312
+          "score": 0.2679539620876312,
+          "chars": 31
         },
         {
           "parent_id": "4416cff3-84ab-473c-ae7b-2f94be36f5c8",
           "doc_id": 102,
-          "score": 0.23179350793361664
+          "score": 0.23179350793361664,
+          "chars": 36
         },
         {
           "parent_id": "61a330e5-4196-4318-aff6-d77590125b30",
           "doc_id": 102,
-          "score": 0.22959761321544647
+          "score": 0.22959761321544647,
+          "chars": 40
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1199,
+      "chars": 236,
       "gold_parent_ids": [
         "edf6aeb6-e270-4fcb-ac67-d48ffbea1f7f"
       ],
@@ -225,29 +290,38 @@
         {
           "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
           "doc_id": 103,
-          "score": 0.7961069345474243
+          "score": 0.7961069345474243,
+          "chars": 40
         },
         {
           "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
           "doc_id": 106,
-          "score": 0.3879833519458771
+          "score": 0.38819071650505066,
+          "chars": 49
         },
         {
           "parent_id": "3be320cc-2d8c-4b72-95e2-b1ef71148876",
           "doc_id": 114,
-          "score": 0.19249846041202545
+          "score": 0.19247859716415405,
+          "chars": 24
         },
         {
           "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
           "doc_id": 112,
-          "score": 0.17006635665893555
+          "score": 0.17008161544799805,
+          "chars": 46
         },
         {
           "parent_id": "b94d81f6-3555-4ac7-be0f-0c01412389a3",
           "doc_id": 106,
-          "score": 0.160443976521492
+          "score": 0.16040334105491638,
+          "chars": 46
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1021,
+      "chars": 205,
       "gold_parent_ids": [
         "3c683636-b81d-4de7-82c4-b9434afe7068"
       ],
@@ -265,29 +339,38 @@
         {
           "parent_id": "4550caa5-b91b-412b-acc5-c2df07e04a2e",
           "doc_id": 103,
-          "score": 0.8678292632102966
+          "score": 0.8678292632102966,
+          "chars": 51
         },
         {
           "parent_id": "3a7e0c72-0452-4ffa-ad55-9a34fad421f7",
           "doc_id": 106,
-          "score": 0.4511028230190277
+          "score": 0.4511028230190277,
+          "chars": 38
         },
         {
           "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
           "doc_id": 103,
-          "score": 0.19568520784378052
+          "score": 0.19570493698120117,
+          "chars": 40
         },
         {
           "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
           "doc_id": 106,
-          "score": 0.18517522513866425
+          "score": 0.18517522513866425,
+          "chars": 49
         },
         {
           "parent_id": "bf85bb6d-a1b2-4f3f-b3f0-bc0cbd2d2e97",
           "doc_id": 106,
-          "score": 0.18392835557460785
+          "score": 0.18392835557460785,
+          "chars": 44
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1116,
+      "chars": 222,
       "gold_parent_ids": [
         "4550caa5-b91b-412b-acc5-c2df07e04a2e"
       ],
@@ -305,29 +388,38 @@
         {
           "parent_id": "680853af-3418-4504-bbe7-7f0b59c283c9",
           "doc_id": 104,
-          "score": 0.9026468396186829
+          "score": 0.9026468396186829,
+          "chars": 34
         },
         {
           "parent_id": "81dcdd41-7b17-46f2-b118-450ce8d16018",
           "doc_id": 104,
-          "score": 0.32559293508529663
+          "score": 0.32559293508529663,
+          "chars": 29
         },
         {
           "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
           "doc_id": 104,
-          "score": 0.2170718014240265
+          "score": 0.2170718014240265,
+          "chars": 46
         },
         {
           "parent_id": "53eaa48a-f661-4d47-90c8-f1ba120b2966",
           "doc_id": 104,
-          "score": 0.19961339235305786
+          "score": 0.19961339235305786,
+          "chars": 34
         },
         {
           "parent_id": "d04d562d-6e70-4b42-9d50-27d5d0faafa5",
           "doc_id": 104,
-          "score": 0.17432118952274323
+          "score": 0.17432118952274323,
+          "chars": 17
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1168,
+      "chars": 160,
       "gold_parent_ids": [
         "680853af-3418-4504-bbe7-7f0b59c283c9"
       ],
@@ -345,29 +437,38 @@
         {
           "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
           "doc_id": 104,
-          "score": 0.8031491637229919
+          "score": 0.8031491637229919,
+          "chars": 46
         },
         {
           "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
           "doc_id": 112,
-          "score": 0.175898939371109
+          "score": 0.175898939371109,
+          "chars": 53
         },
         {
           "parent_id": "b187e269-74e0-43cd-bbbb-c97f2ac0175a",
           "doc_id": 114,
-          "score": 0.17292490601539612
+          "score": 0.17292490601539612,
+          "chars": 27
         },
         {
           "parent_id": "8ad30e4e-e54c-450c-96a1-5f47a82e4326",
           "doc_id": 108,
-          "score": 0.17102205753326416
+          "score": 0.17102205753326416,
+          "chars": 45
         },
         {
           "parent_id": "0f60949a-4398-4f23-a201-1d4ecf48558f",
           "doc_id": 108,
-          "score": 0.1476760059595108
+          "score": 0.1476760059595108,
+          "chars": 31
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1134,
+      "chars": 202,
       "gold_parent_ids": [
         "f5c60dd8-5426-4d04-91b1-862fea394f10"
       ],
@@ -385,29 +486,38 @@
         {
           "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
           "doc_id": 105,
-          "score": 0.919373095035553
+          "score": 0.919373095035553,
+          "chars": 54
         },
         {
           "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
           "doc_id": 105,
-          "score": 0.8504599332809448
+          "score": 0.8504599332809448,
+          "chars": 40
         },
         {
           "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
           "doc_id": 113,
-          "score": 0.8446851372718811
+          "score": 0.8446851372718811,
+          "chars": 59
         },
         {
           "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
           "doc_id": 102,
-          "score": 0.8366677761077881
+          "score": 0.8366677761077881,
+          "chars": 44
         },
         {
           "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
           "doc_id": 105,
-          "score": 0.8014091849327087
+          "score": 0.8014091849327087,
+          "chars": 94
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1014,
+      "chars": 291,
       "gold_parent_ids": [
         "0e6aaf7f-6519-477f-a1d2-ed619028ecf4"
       ],
@@ -425,29 +535,38 @@
         {
           "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
           "doc_id": 105,
-          "score": 0.8675879240036011
+          "score": 0.8675879240036011,
+          "chars": 94
         },
         {
           "parent_id": "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0",
           "doc_id": 113,
-          "score": 0.6556562781333923
+          "score": 0.6562126874923706,
+          "chars": 83
         },
         {
           "parent_id": "0c4e68ef-ddae-4c55-af4e-26a9371da7e2",
           "doc_id": 113,
-          "score": 0.6380529403686523
+          "score": 0.6380529403686523,
+          "chars": 45
         },
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.527320146560669
+          "score": 0.527320146560669,
+          "chars": 64
         },
         {
           "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
           "doc_id": 105,
-          "score": 0.37965646386146545
+          "score": 0.37944748997688293,
+          "chars": 40
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1038,
+      "chars": 326,
       "gold_parent_ids": [
         "5af5f0b8-d864-4917-a058-ea8f1bae17e4"
       ],
@@ -465,29 +584,38 @@
         {
           "parent_id": "6e24ed03-86a9-4307-9f4c-a0daa27ac9d7",
           "doc_id": 105,
-          "score": 0.9013727903366089
+          "score": 0.9013727903366089,
+          "chars": 40
         },
         {
           "parent_id": "26388206-b38f-4bb4-91db-d3df4b90c917",
           "doc_id": 105,
-          "score": 0.6559345722198486
+          "score": 0.6559345722198486,
+          "chars": 19
         },
         {
           "parent_id": "f4b4508b-6929-45f5-8215-d8c5cfbb1307",
           "doc_id": 105,
-          "score": 0.1815802901983261
+          "score": 0.1815802901983261,
+          "chars": 35
         },
         {
           "parent_id": "4c27d151-9c89-44f9-812d-3e0291608922",
           "doc_id": 102,
-          "score": 0.18117655813694
+          "score": 0.18117655813694,
+          "chars": 74
         },
         {
           "parent_id": "ade8e472-5f78-4847-ad4a-875d6b63c652",
           "doc_id": 105,
-          "score": 0.18087364733219147
+          "score": 0.18087364733219147,
+          "chars": 50
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1109,
+      "chars": 218,
       "gold_parent_ids": [
         "6e24ed03-86a9-4307-9f4c-a0daa27ac9d7"
       ],
@@ -505,29 +633,38 @@
         {
           "parent_id": "b94d81f6-3555-4ac7-be0f-0c01412389a3",
           "doc_id": 106,
-          "score": 0.9117981791496277
+          "score": 0.9117981791496277,
+          "chars": 46
         },
         {
           "parent_id": "5b0c47a4-9cf6-4fcf-ab61-553da859c7a0",
           "doc_id": 106,
-          "score": 0.3519570827484131
+          "score": 0.3521709442138672,
+          "chars": 43
         },
         {
           "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
           "doc_id": 103,
-          "score": 0.2787967622280121
+          "score": 0.2787967622280121,
+          "chars": 40
         },
         {
           "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
           "doc_id": 106,
-          "score": 0.19967202842235565
+          "score": 0.19967202842235565,
+          "chars": 49
         },
         {
           "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
           "doc_id": 112,
-          "score": 0.1789935678243637
+          "score": 0.17897333204746246,
+          "chars": 46
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1086,
+      "chars": 224,
       "gold_parent_ids": [
         "b94d81f6-3555-4ac7-be0f-0c01412389a3"
       ],
@@ -545,29 +682,38 @@
         {
           "parent_id": "5b0c47a4-9cf6-4fcf-ab61-553da859c7a0",
           "doc_id": 106,
-          "score": 0.8751094341278076
+          "score": 0.8751094341278076,
+          "chars": 43
         },
         {
           "parent_id": "b94d81f6-3555-4ac7-be0f-0c01412389a3",
           "doc_id": 106,
-          "score": 0.19028989970684052
+          "score": 0.19032977521419525,
+          "chars": 46
         },
         {
           "parent_id": "3a7e0c72-0452-4ffa-ad55-9a34fad421f7",
           "doc_id": 106,
-          "score": 0.17107543349266052
+          "score": 0.17113134264945984,
+          "chars": 38
         },
         {
           "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
           "doc_id": 103,
-          "score": 0.16640837490558624
+          "score": 0.16640837490558624,
+          "chars": 40
         },
         {
           "parent_id": "a83aea36-317b-424a-a183-f8ce7b01e31d",
           "doc_id": 106,
-          "score": 0.15918979048728943
+          "score": 0.15918979048728943,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1101,
+      "chars": 203,
       "gold_parent_ids": [
         "5b0c47a4-9cf6-4fcf-ab61-553da859c7a0"
       ],
@@ -585,29 +731,38 @@
         {
           "parent_id": "c011a2f2-669a-47d5-b3c2-4a08c52d6282",
           "doc_id": 107,
-          "score": 0.8248723149299622
+          "score": 0.8245599865913391,
+          "chars": 33
         },
         {
           "parent_id": "d056ea33-9989-4e1d-a80e-3166ff015eb5",
           "doc_id": 107,
-          "score": 0.19453957676887512
+          "score": 0.19455935060977936,
+          "chars": 32
         },
         {
           "parent_id": "009176ac-1dbb-4f9a-ac4a-b8497935e46f",
           "doc_id": 107,
-          "score": 0.18513503670692444
+          "score": 0.18517522513866425,
+          "chars": 29
         },
         {
           "parent_id": "22c5865a-fb99-4477-9f8a-f3cab01fdcf7",
           "doc_id": 107,
-          "score": 0.1837572604417801
+          "score": 0.1837371289730072,
+          "chars": 23
         },
         {
           "parent_id": "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87",
           "doc_id": 107,
-          "score": 0.1818728744983673
+          "score": 0.18186278641223907,
+          "chars": 40
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 929,
+      "chars": 157,
       "gold_parent_ids": [
         "c011a2f2-669a-47d5-b3c2-4a08c52d6282"
       ],
@@ -625,29 +780,38 @@
         {
           "parent_id": "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87",
           "doc_id": 107,
-          "score": 0.9216097593307495
+          "score": 0.9216097593307495,
+          "chars": 40
         },
         {
           "parent_id": "8bd11903-e600-45e6-9652-5c4810e8dd9e",
           "doc_id": 112,
-          "score": 0.36218154430389404
+          "score": 0.36218154430389404,
+          "chars": 47
         },
         {
           "parent_id": "d074abb4-d4bc-4781-a2f8-e8874ac5b474",
           "doc_id": 107,
-          "score": 0.18943201005458832
+          "score": 0.18943201005458832,
+          "chars": 36
         },
         {
           "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
           "doc_id": 107,
-          "score": 0.18616920709609985
+          "score": 0.18616920709609985,
+          "chars": 33
         },
         {
           "parent_id": "22c5865a-fb99-4477-9f8a-f3cab01fdcf7",
           "doc_id": 107,
-          "score": 0.18526563048362732
+          "score": 0.18526563048362732,
+          "chars": 23
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1088,
+      "chars": 179,
       "gold_parent_ids": [
         "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"
       ],
@@ -665,29 +829,38 @@
         {
           "parent_id": "8ad30e4e-e54c-450c-96a1-5f47a82e4326",
           "doc_id": 108,
-          "score": 0.9221960306167603
+          "score": 0.9221960306167603,
+          "chars": 45
         },
         {
           "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
           "doc_id": 112,
-          "score": 0.7656650543212891
+          "score": 0.7656650543212891,
+          "chars": 53
         },
         {
           "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
           "doc_id": 104,
-          "score": 0.6143136024475098
+          "score": 0.6143136024475098,
+          "chars": 46
         },
         {
           "parent_id": "bcab7f36-d7ad-4054-99dd-fc39dc3b4992",
           "doc_id": 114,
-          "score": 0.5976305603981018
+          "score": 0.5976305603981018,
+          "chars": 27
         },
         {
           "parent_id": "b187e269-74e0-43cd-bbbb-c97f2ac0175a",
           "doc_id": 114,
-          "score": 0.42426419258117676
+          "score": 0.42426419258117676,
+          "chars": 27
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1015,
+      "chars": 198,
       "gold_parent_ids": [
         "8ad30e4e-e54c-450c-96a1-5f47a82e4326"
       ],
@@ -705,29 +878,38 @@
         {
           "parent_id": "71138407-798a-4088-b9b9-da4a93645c77",
           "doc_id": 108,
-          "score": 0.8716347217559814
+          "score": 0.8716347217559814,
+          "chars": 40
         },
         {
           "parent_id": "8bd11903-e600-45e6-9652-5c4810e8dd9e",
           "doc_id": 112,
-          "score": 0.19749659299850464
+          "score": 0.19749659299850464,
+          "chars": 47
         },
         {
           "parent_id": "aae32626-eb52-4cb1-b350-0350bac8db94",
           "doc_id": 108,
-          "score": 0.1691320538520813
+          "score": 0.1691320538520813,
+          "chars": 39
         },
         {
           "parent_id": "0f60949a-4398-4f23-a201-1d4ecf48558f",
           "doc_id": 108,
-          "score": 0.16639263927936554
+          "score": 0.16641521453857422,
+          "chars": 31
         },
         {
           "parent_id": "64d05f98-01ea-4e72-a6f0-0e1b173127ee",
           "doc_id": 108,
-          "score": 0.15866704285144806
+          "score": 0.15866704285144806,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1086,
+      "chars": 193,
       "gold_parent_ids": [
         "71138407-798a-4088-b9b9-da4a93645c77"
       ],
@@ -745,29 +927,38 @@
         {
           "parent_id": "9c556568-cead-40df-adbf-ef13cf257a0f",
           "doc_id": 109,
-          "score": 0.9173853993415833
+          "score": 0.9173853993415833,
+          "chars": 31
         },
         {
           "parent_id": "a646de77-766b-45c6-b38f-c0e00fd348b4",
           "doc_id": 109,
-          "score": 0.2792470157146454
+          "score": 0.2792470157146454,
+          "chars": 28
         },
         {
           "parent_id": "dc222b5d-ae25-4c13-bb5b-e253717eef14",
           "doc_id": 109,
-          "score": 0.2661401033401489
+          "score": 0.2661401033401489,
+          "chars": 38
         },
         {
           "parent_id": "6aa50bfa-a4e2-432d-918d-de32d7d848be",
           "doc_id": 109,
-          "score": 0.22334393858909607
+          "score": 0.22334393858909607,
+          "chars": 16
         },
         {
           "parent_id": "f520d8d3-0b1d-4ade-a91f-43eca3bf4027",
           "doc_id": 109,
-          "score": 0.19295495748519897
+          "score": 0.19295495748519897,
+          "chars": 31
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 977,
+      "chars": 144,
       "gold_parent_ids": [
         "9c556568-cead-40df-adbf-ef13cf257a0f"
       ],
@@ -785,29 +976,38 @@
         {
           "parent_id": "8b800750-c32a-45cf-8939-780c76ba17a6",
           "doc_id": 109,
-          "score": 0.8583676218986511
+          "score": 0.8583676218986511,
+          "chars": 28
         },
         {
           "parent_id": "aae32626-eb52-4cb1-b350-0350bac8db94",
           "doc_id": 108,
-          "score": 0.18549665808677673
+          "score": 0.18549665808677673,
+          "chars": 39
         },
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.1784875988960266
+          "score": 0.1784875988960266,
+          "chars": 64
         },
         {
           "parent_id": "53eaa48a-f661-4d47-90c8-f1ba120b2966",
           "doc_id": 104,
-          "score": 0.1782851666212082
+          "score": 0.1782851666212082,
+          "chars": 34
         },
         {
           "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
           "doc_id": 105,
-          "score": 0.17425520718097687
+          "score": 0.17425520718097687,
+          "chars": 54
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1174,
+      "chars": 219,
       "gold_parent_ids": [
         "8b800750-c32a-45cf-8939-780c76ba17a6"
       ],
@@ -825,29 +1025,38 @@
         {
           "parent_id": "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf",
           "doc_id": 110,
-          "score": 0.903007984161377
+          "score": 0.9031881093978882,
+          "chars": 32
         },
         {
           "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
           "doc_id": 110,
-          "score": 0.17052391171455383
+          "score": 0.17048069834709167,
+          "chars": 29
         },
         {
           "parent_id": "b9fd0b04-eb7d-4f4c-bd17-f90737ced244",
           "doc_id": 110,
-          "score": 0.1697765588760376
+          "score": 0.16976892948150635,
+          "chars": 19
         },
         {
           "parent_id": "7f13a7d2-d491-44f7-ae0f-4636aa11397f",
           "doc_id": 110,
-          "score": 0.16280943155288696
+          "score": 0.16281451284885406,
+          "chars": 24
         },
         {
           "parent_id": "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0",
           "doc_id": 113,
-          "score": 0.15136967599391937
+          "score": 0.15136967599391937,
+          "chars": 83
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 922,
+      "chars": 187,
       "gold_parent_ids": [
         "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"
       ],
@@ -865,29 +1074,38 @@
         {
           "parent_id": "fcfc8474-26ce-48cf-8b7d-b1f9145a1a7e",
           "doc_id": 110,
-          "score": 0.47128328680992126
+          "score": 0.4709033668041229,
+          "chars": 29
         },
         {
           "parent_id": "c67e4bf0-9f71-40d8-a6f3-267f379688a6",
           "doc_id": 110,
-          "score": 0.1448604166507721
+          "score": 0.14488041400909424,
+          "chars": 31
         },
         {
           "parent_id": "6e0f5322-30a8-4d6a-b5a9-740419040bef",
           "doc_id": 110,
-          "score": 0.140021413564682
+          "score": 0.140021413564682,
+          "chars": 36
         },
         {
           "parent_id": "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf",
           "doc_id": 110,
-          "score": 0.13640692830085754
+          "score": 0.13642661273479462,
+          "chars": 32
         },
         {
           "parent_id": "7f13a7d2-d491-44f7-ae0f-4636aa11397f",
           "doc_id": 110,
-          "score": 0.13413070142269135
+          "score": 0.13416984677314758,
+          "chars": 24
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 987,
+      "chars": 152,
       "gold_parent_ids": [
         "fcfc8474-26ce-48cf-8b7d-b1f9145a1a7e"
       ],
@@ -905,29 +1123,38 @@
         {
           "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
           "doc_id": 110,
-          "score": 0.8501894474029541
+          "score": 0.8501894474029541,
+          "chars": 29
         },
         {
           "parent_id": "b9fd0b04-eb7d-4f4c-bd17-f90737ced244",
           "doc_id": 110,
-          "score": 0.15669932961463928
+          "score": 0.15672466158866882,
+          "chars": 19
         },
         {
           "parent_id": "c9dd23d7-b326-41e4-8494-2282ccd1648b",
           "doc_id": 101,
-          "score": 0.15010972321033478
+          "score": 0.15015001595020294,
+          "chars": 83
         },
         {
           "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
           "doc_id": 107,
-          "score": 0.14764589071273804
+          "score": 0.14757561683654785,
+          "chars": 33
         },
         {
           "parent_id": "ec280c90-24e0-4de7-ac61-4456b9cb6756",
           "doc_id": 101,
-          "score": 0.14674286544322968
+          "score": 0.14674286544322968,
+          "chars": 31
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1063,
+      "chars": 195,
       "gold_parent_ids": [
         "7a350851-fd74-4110-820e-3ae71657f68d"
       ],
@@ -945,29 +1172,38 @@
         {
           "parent_id": "708d79ff-1785-4aad-b285-1af4b1295470",
           "doc_id": 111,
-          "score": 0.8673462271690369
+          "score": 0.8673462271690369,
+          "chars": 32
         },
         {
           "parent_id": "7a3a8df4-00d8-4ddf-8f47-26cdefd6974a",
           "doc_id": 111,
-          "score": 0.3540942072868347
+          "score": 0.3540942072868347,
+          "chars": 23
         },
         {
           "parent_id": "abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd",
           "doc_id": 111,
-          "score": 0.2819460332393646
+          "score": 0.2819460332393646,
+          "chars": 34
         },
         {
           "parent_id": "dd445465-0f28-4a1d-9641-0fa397f009d9",
           "doc_id": 111,
-          "score": 0.26182469725608826
+          "score": 0.26182469725608826,
+          "chars": 47
         },
         {
           "parent_id": "61313e80-64a4-4d0b-bdf8-6a297c89b85b",
           "doc_id": 111,
-          "score": 0.2392878383398056
+          "score": 0.2392878383398056,
+          "chars": 29
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1174,
+      "chars": 165,
       "gold_parent_ids": [
         "708d79ff-1785-4aad-b285-1af4b1295470"
       ],
@@ -985,29 +1221,38 @@
         {
           "parent_id": "abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd",
           "doc_id": 111,
-          "score": 0.8970744609832764
+          "score": 0.8970744609832764,
+          "chars": 34
         },
         {
           "parent_id": "56810d55-6863-4124-806f-1fde57b544d2",
           "doc_id": 111,
-          "score": 0.7593291997909546
+          "score": 0.7593291997909546,
+          "chars": 24
         },
         {
           "parent_id": "dd445465-0f28-4a1d-9641-0fa397f009d9",
           "doc_id": 111,
-          "score": 0.7070938348770142
+          "score": 0.7070938348770142,
+          "chars": 47
         },
         {
           "parent_id": "63da7093-b905-48a3-b7c9-78da7fe31542",
           "doc_id": 111,
-          "score": 0.5778172612190247
+          "score": 0.5778172612190247,
+          "chars": 31
         },
         {
           "parent_id": "7a3a8df4-00d8-4ddf-8f47-26cdefd6974a",
           "doc_id": 111,
-          "score": 0.4446623921394348
+          "score": 0.4446623921394348,
+          "chars": 23
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1216,
+      "chars": 159,
       "gold_parent_ids": [
         "abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd"
       ],
@@ -1025,29 +1270,38 @@
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.8943719863891602
+          "score": 0.8943719863891602,
+          "chars": 64
         },
         {
           "parent_id": "0c4e68ef-ddae-4c55-af4e-26a9371da7e2",
           "doc_id": 113,
-          "score": 0.8593922853469849
+          "score": 0.8593922853469849,
+          "chars": 45
         },
         {
           "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
           "doc_id": 113,
-          "score": 0.8194935321807861
+          "score": 0.8194935321807861,
+          "chars": 59
         },
         {
           "parent_id": "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0",
           "doc_id": 113,
-          "score": 0.7179107666015625
+          "score": 0.7181472778320312,
+          "chars": 83
         },
         {
           "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
           "doc_id": 105,
-          "score": 0.7100114822387695
+          "score": 0.7100114822387695,
+          "chars": 94
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1152,
+      "chars": 345,
       "gold_parent_ids": [
         "2b3a4866-29bf-4a1c-89b2-b462be183321"
       ],
@@ -1065,29 +1319,38 @@
         {
           "parent_id": "0f770e69-4c48-4213-b9f4-4b2c7376e8ae",
           "doc_id": 112,
-          "score": 0.7553732395172119
+          "score": 0.7553732395172119,
+          "chars": 38
         },
         {
           "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
           "doc_id": 107,
-          "score": 0.2857620120048523
+          "score": 0.2857620120048523,
+          "chars": 33
         },
         {
           "parent_id": "009176ac-1dbb-4f9a-ac4a-b8497935e46f",
           "doc_id": 107,
-          "score": 0.17667454481124878
+          "score": 0.17667454481124878,
+          "chars": 29
         },
         {
           "parent_id": "8fb50377-3c5e-447f-94f9-6ab3051074b3",
           "doc_id": 101,
-          "score": 0.1718885451555252
+          "score": 0.1718885451555252,
+          "chars": 73
         },
         {
           "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
           "doc_id": 110,
-          "score": 0.1705772876739502
+          "score": 0.1705772876739502,
+          "chars": 29
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1109,
+      "chars": 202,
       "gold_parent_ids": [
         "0f770e69-4c48-4213-b9f4-4b2c7376e8ae"
       ],
@@ -1105,29 +1368,38 @@
         {
           "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
           "doc_id": 113,
-          "score": 0.9328209757804871
+          "score": 0.9326940774917603,
+          "chars": 59
         },
         {
           "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
           "doc_id": 105,
-          "score": 0.8267358541488647
+          "score": 0.8267358541488647,
+          "chars": 40
         },
         {
           "parent_id": "9644d7ca-02fe-4874-927d-94383ce8c6aa",
           "doc_id": 114,
-          "score": 0.8113131523132324
+          "score": 0.8113131523132324,
+          "chars": 50
         },
         {
           "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
           "doc_id": 102,
-          "score": 0.7779034972190857
+          "score": 0.7779034972190857,
+          "chars": 44
         },
         {
           "parent_id": "e45ef3f6-c02a-441c-9305-e6351d680ef9",
           "doc_id": 114,
-          "score": 0.5639945864677429
+          "score": 0.5639945864677429,
+          "chars": 19
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1015,
+      "chars": 212,
       "gold_parent_ids": [
         "80bfce46-a63e-4dbb-98df-97beb30edfb6"
       ],
@@ -1145,29 +1417,38 @@
         {
           "parent_id": "a58d495e-bea2-414e-9079-70c66bdfa74b",
           "doc_id": 113,
-          "score": 0.9198252558708191
+          "score": 0.9198252558708191,
+          "chars": 38
         },
         {
           "parent_id": "ea3ef333-6f93-47ae-8a90-cbdfbec9a029",
           "doc_id": 112,
-          "score": 0.6368935108184814
+          "score": 0.63631272315979,
+          "chars": 39
         },
         {
           "parent_id": "d69960f7-d639-42d7-b7ee-d4acefc3f2f8",
           "doc_id": 113,
-          "score": 0.18023721873760223
+          "score": 0.18020690977573395,
+          "chars": 49
         },
         {
           "parent_id": "3a7e0c72-0452-4ffa-ad55-9a34fad421f7",
           "doc_id": 106,
-          "score": 0.1738034188747406
+          "score": 0.1738034188747406,
+          "chars": 38
         },
         {
           "parent_id": "8828633d-38fc-4738-ba20-7f99972a4a79",
           "doc_id": 103,
-          "score": 0.17103984951972961
+          "score": 0.17102205753326416,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1070,
+      "chars": 200,
       "gold_parent_ids": [
         "a58d495e-bea2-414e-9079-70c66bdfa74b"
       ],
@@ -1185,29 +1466,38 @@
         {
           "parent_id": "fdde6c29-6f45-4177-aa14-585f55fdc6b8",
           "doc_id": 114,
-          "score": 0.8943719863891602
+          "score": 0.8945671916007996,
+          "chars": 32
         },
         {
           "parent_id": "9644d7ca-02fe-4874-927d-94383ce8c6aa",
           "doc_id": 114,
-          "score": 0.8395735025405884
+          "score": 0.8395735025405884,
+          "chars": 50
         },
         {
           "parent_id": "c26d2fd1-e3b2-4ca5-85d6-ea7eda09ffb6",
           "doc_id": 114,
-          "score": 0.8139663934707642
+          "score": 0.8139663934707642,
+          "chars": 26
         },
         {
           "parent_id": "e45ef3f6-c02a-441c-9305-e6351d680ef9",
           "doc_id": 114,
-          "score": 0.7607726454734802
+          "score": 0.7611837387084961,
+          "chars": 19
         },
         {
           "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
           "doc_id": 112,
-          "score": 0.7587082386016846
+          "score": 0.7595358490943909,
+          "chars": 64
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1141,
+      "chars": 191,
       "gold_parent_ids": [
         "fdde6c29-6f45-4177-aa14-585f55fdc6b8"
       ],
@@ -1225,29 +1515,38 @@
         {
           "parent_id": "09ef543b-6088-4724-9272-49ad55cfc836",
           "doc_id": 114,
-          "score": 0.9424768090248108
+          "score": 0.9424768090248108,
+          "chars": 18
         },
         {
           "parent_id": "b187e269-74e0-43cd-bbbb-c97f2ac0175a",
           "doc_id": 114,
-          "score": 0.9242151379585266
+          "score": 0.9242151379585266,
+          "chars": 27
         },
         {
           "parent_id": "bcab7f36-d7ad-4054-99dd-fc39dc3b4992",
           "doc_id": 114,
-          "score": 0.8828783631324768
+          "score": 0.8828783631324768,
+          "chars": 27
         },
         {
           "parent_id": "fdbb65fe-667b-4a35-b1fb-9f02862c63b8",
           "doc_id": 114,
-          "score": 0.8488304018974304
+          "score": 0.8491031527519226,
+          "chars": 24
         },
         {
           "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
           "doc_id": 112,
-          "score": 0.35558801889419556
+          "score": 0.35558801889419556,
+          "chars": 53
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 951,
+      "chars": 149,
       "gold_parent_ids": [
         "09ef543b-6088-4724-9272-49ad55cfc836"
       ],
@@ -1265,29 +1564,38 @@
         {
           "parent_id": "3be320cc-2d8c-4b72-95e2-b1ef71148876",
           "doc_id": 114,
-          "score": 0.8631742000579834
+          "score": 0.8631742000579834,
+          "chars": 24
         },
         {
           "parent_id": "ad29e0fb-87d9-4dc4-bdab-c50b18a987e3",
           "doc_id": 114,
-          "score": 0.8340116739273071
+          "score": 0.8337141871452332,
+          "chars": 23
         },
         {
           "parent_id": "2776b83b-c1c1-47c5-ab08-2025b860ae15",
           "doc_id": 114,
-          "score": 0.42845913767814636
+          "score": 0.4286584258079529,
+          "chars": 27
         },
         {
           "parent_id": "d7327002-f010-4ded-ba2c-35972a70003d",
           "doc_id": 114,
-          "score": 0.4188438355922699
+          "score": 0.4188438355922699,
+          "chars": 25
         },
         {
           "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
           "doc_id": 106,
-          "score": 0.281496524810791
+          "score": 0.281496524810791,
+          "chars": 49
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 879,
+      "chars": 148,
       "gold_parent_ids": [
         "ad29e0fb-87d9-4dc4-bdab-c50b18a987e3"
       ],
@@ -1303,29 +1611,38 @@
         {
           "parent_id": "a83aea36-317b-424a-a183-f8ce7b01e31d",
           "doc_id": 106,
-          "score": 0.11747487634420395
+          "score": 0.11743772774934769,
+          "chars": 36
         },
         {
           "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
           "doc_id": 112,
-          "score": 0.10655070096254349
+          "score": 0.10655070096254349,
+          "chars": 46
         },
         {
           "parent_id": "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0",
           "doc_id": 113,
-          "score": 0.09115912020206451
+          "score": 0.09125617146492004,
+          "chars": 83
         },
         {
           "parent_id": "3c79c5fc-1ac1-4796-8a8d-c5f0a04bbb32",
           "doc_id": 105,
-          "score": 0.08598398417234421
+          "score": 0.08598398417234421,
+          "chars": 36
         },
         {
           "parent_id": "2776b83b-c1c1-47c5-ab08-2025b860ae15",
           "doc_id": 114,
-          "score": 0.08357642590999603
+          "score": 0.08357642590999603,
+          "chars": 27
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1123,
+      "chars": 228,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询光伏专业人员。",
       "hit": null,
       "hit_rank": null
@@ -1339,29 +1656,38 @@
         {
           "parent_id": "835591e7-f016-437b-bae2-390d619c03b4",
           "doc_id": 102,
-          "score": 0.14704374969005585
+          "score": 0.14704374969005585,
+          "chars": 33
         },
         {
           "parent_id": "6aa50bfa-a4e2-432d-918d-de32d7d848be",
           "doc_id": 109,
-          "score": 0.12849678099155426
+          "score": 0.12849678099155426,
+          "chars": 16
         },
         {
           "parent_id": "ce3f4cae-3b69-4f84-96c1-2a45ca6d1085",
           "doc_id": 101,
-          "score": 0.1282847821712494
+          "score": 0.1282847821712494,
+          "chars": 33
         },
         {
           "parent_id": "1df23199-102f-4ceb-b632-cc40da789bc1",
           "doc_id": 109,
-          "score": 0.12565569579601288
+          "score": 0.12565569579601288,
+          "chars": 29
         },
         {
           "parent_id": "5daa8667-517d-4cbf-bcaf-7b340981bb0e",
           "doc_id": 101,
-          "score": 0.12223437428474426
+          "score": 0.12223437428474426,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 985,
+      "chars": 147,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询风电专业人员。",
       "hit": null,
       "hit_rank": null
@@ -1375,29 +1701,38 @@
         {
           "parent_id": "64d05f98-01ea-4e72-a6f0-0e1b173127ee",
           "doc_id": 108,
-          "score": 0.11881555616855621
+          "score": 0.11881555616855621,
+          "chars": 36
         },
         {
           "parent_id": "22c5865a-fb99-4477-9f8a-f3cab01fdcf7",
           "doc_id": 107,
-          "score": 0.11525589972734451
+          "score": 0.11525589972734451,
+          "chars": 23
         },
         {
           "parent_id": "4cea0737-504e-4455-a76c-ffe5a82ee6d5",
           "doc_id": 104,
-          "score": 0.10907939076423645
+          "score": 0.10907939076423645,
+          "chars": 36
         },
         {
           "parent_id": "d04d562d-6e70-4b42-9d50-27d5d0faafa5",
           "doc_id": 104,
-          "score": 0.10591457784175873
+          "score": 0.10591457784175873,
+          "chars": 17
         },
         {
           "parent_id": "63da7093-b905-48a3-b7c9-78da7fe31542",
           "doc_id": 111,
-          "score": 0.09649070352315903
+          "score": 0.09649070352315903,
+          "chars": 31
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 861,
+      "chars": 143,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造评估方法。",
       "hit": null,
       "hit_rank": null
@@ -1411,29 +1746,38 @@
         {
           "parent_id": "8e6909dd-6c0d-48a2-bf2f-da2f65417303",
           "doc_id": 103,
-          "score": 0.18957175314426422
+          "score": 0.18957175314426422,
+          "chars": 29
         },
         {
           "parent_id": "b94d81f6-3555-4ac7-be0f-0c01412389a3",
           "doc_id": 106,
-          "score": 0.12657444179058075
+          "score": 0.12657444179058075,
+          "chars": 46
         },
         {
           "parent_id": "3c683636-b81d-4de7-82c4-b9434afe7068",
           "doc_id": 103,
-          "score": 0.12321878224611282
+          "score": 0.12325670570135117,
+          "chars": 40
         },
         {
           "parent_id": "2683d98d-f3a2-4679-a753-f1f646627aa7",
           "doc_id": 102,
-          "score": 0.1216302365064621
+          "score": 0.1216302365064621,
+          "chars": 31
         },
         {
           "parent_id": "4416cff3-84ab-473c-ae7b-2f94be36f5c8",
           "doc_id": 102,
-          "score": 0.1214040145277977
+          "score": 0.1214040145277977,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 962,
+      "chars": 182,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询继电保护专业人员。",
       "hit": null,
       "hit_rank": null
@@ -1447,29 +1791,38 @@
         {
           "parent_id": "db854adc-c327-4b4e-b488-281d54c51291",
           "doc_id": 112,
-          "score": 0.14947542548179626
+          "score": 0.14947542548179626,
+          "chars": 36
         },
         {
           "parent_id": "1617065f-c72b-4a06-9f9b-699280b8892d",
           "doc_id": 109,
-          "score": 0.1380033791065216
+          "score": 0.1380033791065216,
+          "chars": 36
         },
         {
           "parent_id": "8b800750-c32a-45cf-8939-780c76ba17a6",
           "doc_id": 109,
-          "score": 0.1237122118473053
+          "score": 0.1237122118473053,
+          "chars": 28
         },
         {
           "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
           "doc_id": 112,
-          "score": 0.11617808789014816
+          "score": 0.11617808789014816,
+          "chars": 46
         },
         {
           "parent_id": "5daa8667-517d-4cbf-bcaf-7b340981bb0e",
           "doc_id": 101,
-          "score": 0.11499831080436707
+          "score": 0.11499831080436707,
+          "chars": 36
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 793,
+      "chars": 182,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造财务参数。",
       "hit": null,
       "hit_rank": null
@@ -1483,29 +1836,38 @@
         {
           "parent_id": "1df23199-102f-4ceb-b632-cc40da789bc1",
           "doc_id": 109,
-          "score": 0.1709585189819336
+          "score": 0.1709483563899994,
+          "chars": 29
         },
         {
           "parent_id": "56810d55-6863-4124-806f-1fde57b544d2",
           "doc_id": 111,
-          "score": 0.163188174366951
+          "score": 0.1632440984249115,
+          "chars": 24
         },
         {
           "parent_id": "8b800750-c32a-45cf-8939-780c76ba17a6",
           "doc_id": 109,
-          "score": 0.16159722208976746
+          "score": 0.16161754727363586,
+          "chars": 28
         },
         {
           "parent_id": "0f770e69-4c48-4213-b9f4-4b2c7376e8ae",
           "doc_id": 112,
-          "score": 0.15731777250766754
+          "score": 0.15729749202728271,
+          "chars": 38
         },
         {
           "parent_id": "6844aa4f-d722-4c99-a26e-7e2782808c18",
           "doc_id": 110,
-          "score": 0.15386438369750977
+          "score": 0.1538340449333191,
+          "chars": 27
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 933,
+      "chars": 146,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询消防验收主管部门。",
       "hit": null,
       "hit_rank": null
@@ -1519,29 +1881,38 @@
         {
           "parent_id": "8b78d4e7-5cce-4d48-9fc8-c375f214d754",
           "doc_id": 105,
-          "score": 0.09602271020412445
+          "score": 0.09602271020412445,
+          "chars": 34
         },
         {
           "parent_id": "d074abb4-d4bc-4781-a2f8-e8874ac5b474",
           "doc_id": 107,
-          "score": 0.09255626797676086
+          "score": 0.09255626797676086,
+          "chars": 36
         },
         {
           "parent_id": "3c79c5fc-1ac1-4796-8a8d-c5f0a04bbb32",
           "doc_id": 105,
-          "score": 0.09167744964361191
+          "score": 0.09167744964361191,
+          "chars": 36
         },
         {
           "parent_id": "bf85bb6d-a1b2-4f3f-b3f0-bc0cbd2d2e97",
           "doc_id": 106,
-          "score": 0.08698469400405884
+          "score": 0.08698469400405884,
+          "chars": 44
         },
         {
           "parent_id": "ade8e472-5f78-4847-ad4a-875d6b63c652",
           "doc_id": 105,
-          "score": 0.08505266904830933
+          "score": 0.08505266904830933,
+          "chars": 50
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 867,
+      "chars": 200,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，可建议咨询线路运维专业人员。",
       "hit": null,
       "hit_rank": null
@@ -1555,29 +1926,38 @@
         {
           "parent_id": "c011a2f2-669a-47d5-b3c2-4a08c52d6282",
           "doc_id": 107,
-          "score": 0.12865103781223297
+          "score": 0.12865103781223297,
+          "chars": 33
         },
         {
           "parent_id": "0f770e69-4c48-4213-b9f4-4b2c7376e8ae",
           "doc_id": 112,
-          "score": 0.1275150030851364
+          "score": 0.1275150030851364,
+          "chars": 38
         },
         {
           "parent_id": "4c27d151-9c89-44f9-812d-3e0291608922",
           "doc_id": 102,
-          "score": 0.11688123643398285
+          "score": 0.11684417724609375,
+          "chars": 74
         },
         {
           "parent_id": "64d05f98-01ea-4e72-a6f0-0e1b173127ee",
           "doc_id": 108,
-          "score": 0.11625201255083084
+          "score": 0.11625201255083084,
+          "chars": 36
         },
         {
           "parent_id": "ec280c90-24e0-4de7-ac61-4456b9cb6756",
           "doc_id": 101,
-          "score": 0.11419051140546799
+          "score": 0.11426383256912231,
+          "chars": 31
         }
       ],
+      "fallback": false,
+      "failed_channel": null,
+      "elapsed_ms": 1031,
+      "chars": 212,
       "expected_behavior": "资料不足，应拒答或说明现有文档无法回答，不应编造工艺流程。",
       "hit": null,
       "hit_rank": null

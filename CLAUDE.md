@@ -44,12 +44,12 @@ docker compose -f deploy/docker-compose.yml up -d --wait milvus
 
 ```bash
 cd agent-service
-cp .env.example .env   # 仅当 .env 不存在时；然后填入 DEEPSEEK_API_KEY、JWT_SECRET、MINERU_TOKEN 等
+cp .env.example .env   # 仅当 .env 不存在时；然后按 .env.example 填写所需变量
 uv sync
 .venv/bin/python -X utf8 -m app.main
 ```
 
-必须使用 `agent-service/.venv/bin/python`（Python 3.14），不要用系统 `python3`（3.12）。`.env` 必需变量至少包括 `APP_NAME`、`DEEPSEEK_API_KEY`、`JWT_SECRET`（≥32 字符）、`MINERU_TOKEN`。
+必须使用 `agent-service/.venv/bin/python`（Python 3.14），不要用系统 `python3`（3.12）。`.env` 的完整变量清单见 `agent-service/.env.example`，其中认证签名项要求至少 32 字符；不要把实际值写进文档或提交。
 
 ### 健康检查
 
@@ -81,7 +81,7 @@ cd agent-service
 .venv/bin/python -X utf8 -m pytest -q
 ```
 
-预期全部通过（当前 `91 passed`）。测试不连数据库、不调模型、不读取 `.env`。
+预期全部通过（当前 `244 passed`）。测试不连数据库、不调模型、不读取 `.env`。
 
 ### 提交门禁
 
@@ -110,5 +110,15 @@ bash scripts/setup_hooks.sh
 - **不要把 `.env` 的值**写进文档、日志或提交信息；只引用变量名。
 - **不要改回** `RAG_EMBEDDING_DEVICE=cuda` 或硬编码真实密钥来「让项目跑起来」；先确认显存与配置来源。
 - **不许用 `--no-verify` / `-n` 跳过提交门禁**；门禁失败时修复问题后正常提交，不要绕过 pytest 或评测。
+
+## 5. 已知坑
+
+- **Embedding 别切 CUDA**：本机显存只有 4GB，Qwen3-Embedding-0.6B 在 CUDA 下容易 OOM；保持 `RAG_EMBEDDING_DEVICE=cpu`。启动或评测报显存不足时先确认该变量，而不是改小模型。
+- **Milvus 只起 milvus**：`docker compose -f deploy/docker-compose.yml up -d --wait milvus` 会带上 etcd/minio；裸 `up -d` 会连带启动旧 `rano-postgres`，占用 5432 并让旧数据混进排查现场。
+- **端口占用**：后端 8300 或前端 5173 起不来时，先 `ss -ltnp | grep -E ':8300|:5173'` 找到占用进程；后端还有实例锁，残留进程会让新实例拒绝启动。
+- **评测依赖真实服务**：`eval/run_baseline.py` 需要 Postgres 5433、Milvus 19530，并会调用 DashScope 重排（只引用 `.env` 中的变量名）；服务未起或网络不通时门禁会失败，不是代码回归。
+- **Postgres 初始化只跑一次**：`deploy/wattsentry/postgres/init/` 的建表与种子脚本仅在首次创建数据卷时执行；修改脚本不会自动重放，需要手动迁移或重建卷（重建前先备份）。
+- **HF 离线模式**：`.env` 已设 HF 镜像与离线开关；模型权重未缓存时会出现“找不到模型”的错误，先准备本地缓存，不要为绕过报错把离线开关重新打开。
+- **解释器指向**：系统 `python3` 是 3.12，pytest 必须用 `.venv/bin/python -X utf8 -m pytest -q`；IDE/Pyright 指向系统解释器时会误报 `langchain_milvus`、`pymilvus` 导入错误。
 
 更多 HTTPS、证书、Jupyter、DBeaver 与历史回滚说明见根目录 `README.md`。

@@ -300,8 +300,8 @@ class ParentChunkRetriever:
         k: int,
         doc_id: int,
     ) -> list[ParentChunk | None]:
-        # 1.在指定文档内混合检索并重排，得到子块
-        child_chunks = await self._vector_store.asimilarity_search(
+        # 1.在指定文档内混合检索并重排，得到子块及其重排分数
+        child_hits = await self._vector_store.asimilarity_search_with_score(
             query=query,
             k=k,
             fetch_k=25,  # 先多召回一些候选，再重排
@@ -309,13 +309,24 @@ class ParentChunkRetriever:
             reranker=create_cross_encoder_ranker(query),
         )
 
-        # 2.提取parent_id，并按照召回顺序去重
-        parent_ids = list(
-            dict.fromkeys(
-                child.metadata["parent_id"] for child in child_chunks
-            )
-        )
-        return await self._load_ordered(parent_ids)
+        # 2.提取parent_id，并按照召回顺序去重；同一父块取最高子块分
+        parent_ids: list[str] = []
+        parent_scores: dict[str, float] = {}
+        for child, score in child_hits:
+            parent_id = child.metadata["parent_id"]
+            if parent_id not in parent_scores:
+                parent_ids.append(parent_id)
+                parent_scores[parent_id] = float(score)
+            else:
+                parent_scores[parent_id] = max(
+                    parent_scores[parent_id], float(score)
+                )
+
+        parents = await self._load_ordered(parent_ids)
+        for chunk in parents:
+            if chunk is not None:
+                chunk.score = parent_scores.get(str(chunk.id))
+        return parents
 
     async def _retrieve_rrf(
         self,

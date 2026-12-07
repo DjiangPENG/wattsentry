@@ -212,9 +212,13 @@ def parents_from_chunks(chunks) -> list[dict]:
     for chunk in chunks:
         if chunk is None:
             continue
+        score = getattr(chunk, "rrf_score", None)
+        if score is None:
+            score = getattr(chunk, "score", None)
         item = {
             "parent_id": str(chunk.id),
             "doc_id": chunk.doc_id,
+            "score": float(score) if score is not None else None,
             "chars": len(chunk.content or ""),
         }
         channels = getattr(chunk, "rrf_channels", None)

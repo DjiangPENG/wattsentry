@@ -77,8 +77,8 @@ class FakeStore:
         self.embedding_func = FakeEmbedding()
         self._documents = documents or []
 
-    async def asimilarity_search(self, **kwargs):
-        return self._documents
+    async def asimilarity_search_with_score(self, **kwargs):
+        return [(document, 0.0) for document in self._documents]
 
 
 def hit(doc_id: int, parent_id: str, rank: int, text: str = "正文") -> ChannelHit:

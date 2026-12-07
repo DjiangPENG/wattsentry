@@ -51,7 +51,7 @@ from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.models import User
 from fastapi.responses import JSONResponse
 from fastapi import  Request
-from app.agents.advisor import init_advisor
+from app.agents.orchestrator import init_orchestrator
 
 # 初始化日志系统：按 .env 里的 LOGGING_LEVEL 决定日志级别
 configure_logging(settings.logging.level)
@@ -72,7 +72,7 @@ async def lifespan(app: FastAPI):
         # 3.校验邮件提供方配置（生产缺少配置时启动即失败）
         get_email_service()
         # 4.初始化网管助手Agent
-        app.state.agent = await init_advisor(checkpointer)
+        app.state.agent = await init_orchestrator(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")

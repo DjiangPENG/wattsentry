@@ -2,6 +2,7 @@ import type {
   ChatHistory,
   ChatThread,
   DocType,
+  InterruptPayload,
   KnowledgeDocument,
   ProfileSummary,
   SourceMap,
@@ -248,7 +249,7 @@ export async function streamChat(
     onSources?: (sources: SourceMap) => void;
     onError?: (message: string) => void;
     onDone?: () => void;
-    onInterrupt?: (payload: string) => void;
+    onInterrupt?: (payload: InterruptPayload) => void;
   },
   decision?: Record<string, unknown>,
 ): Promise<void> {
@@ -307,7 +308,7 @@ function handleSseEvent(
     onSources?: (sources: SourceMap) => void;
     onError?: (message: string) => void;
     onDone?: () => void;
-    onInterrupt?: (payload: string) => void;
+    onInterrupt?: (payload: InterruptPayload) => void;
   },
 ): boolean {
   const lines = eventText.split(/\r?\n/);
@@ -338,8 +339,12 @@ function handleSseEvent(
     return false;
   }
   if (event === 'interrupt') {
-    handlers.onInterrupt?.(parseSseMessage(data));
-    return true;
+    const payload = parseSseObject<InterruptPayload>(data);
+    if (payload && typeof payload.id === 'string' && 'value' in payload) {
+      handlers.onInterrupt?.(payload);
+      return true;
+    }
+    return false;
   }
   if (event === 'error') {
     const envelope = parseSseObject<ErrorEnvelope>(data);

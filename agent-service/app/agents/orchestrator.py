@@ -6,7 +6,8 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 from app.agents.advisor import init_advisor
-from app.agents.schemas import AgentState, Intent, AgentContext
+from app.agents.clarify import clarify_node, needs_clarification
+from app.agents.schemas import AgentState, AgentContext
 from .intent_router import get_router
 from app.agents.chitchat import init_chitchat_agent
 
@@ -47,17 +48,18 @@ def _emit_intent_trace(intent: str, reason: str, duration_ms: int) -> None:
 
 def route_node(
     state: AgentState,
-) -> Command[Intent]:
+) -> Command:
     """意图识别节点，后续再完善"""
     # 1.获取active_workflow，也就是上一轮会话的工作流
     previous_workflow = state.get("active_workflow", "")
     # 2.获取上轮AI消息
     previous_ai_message = find_previous_ai_message(state['messages'])
+    message_text = state['messages'][-1].text or ""
     # 3.拼接上下文
     context = f"上轮对话工作流:{previous_workflow}\n上轮对话AI回复:{previous_ai_message}"
     # 4.意图识别
     started = time.monotonic()
-    result = get_router().route(state['messages'][-1].text, context)
+    result = get_router().route(message_text, context)
     duration_ms = int((time.monotonic() - started) * 1000)
 
     # 4.1.返回str，说明是寒暄，直接返回固定回复，跳至END
@@ -78,12 +80,18 @@ def route_node(
 
     # 4.2.返回RouteResult，记录上轮工作流、本轮工作流
     _emit_intent_trace(result.intent, result.reason, duration_ms)
+    target = result.intent
+    if result.intent == "recommendation_plan" and needs_clarification(
+        message_text,
+        state,
+    ):
+        target = "clarify"
     return Command(
         update={
             "previous_workflow": previous_workflow,
             "active_workflow": result.intent
         },
-        goto=result.intent,
+        goto=target,
     )
 
 def find_previous_ai_message(messages: list[BaseMessage]) -> str:
@@ -136,6 +144,7 @@ async def init_orchestrator(
         context_schema=AgentContext,
     )
     builder.add_node("route", route_node)
+    builder.add_node("clarify", clarify_node)
     builder.add_node("chitchat", init_chitchat_agent())
     builder.add_node("recommendation_plan", await init_advisor())
     builder.add_node("ticket", ticket_node)
@@ -143,6 +152,7 @@ async def init_orchestrator(
     builder.add_node("fallback", fallback_node)
 
     builder.add_edge(START, "route")
+    builder.add_edge("clarify", "recommendation_plan")
     builder.add_edge("chitchat", END)
     builder.add_edge("recommendation_plan", END)
     builder.add_edge("ticket", END)

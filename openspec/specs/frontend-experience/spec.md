@@ -117,7 +117,7 @@
 
 ### Requirement: 现有接口契约保持不变
 
-本次改版 SHALL 只使用现有 `/api/v1` 端点。MUST NOT 新增、删除或修改请求与响应字段，前端接口调用层不得因版式调整而改变契约。
+前端 SHALL 只使用现有 `/api/v1` 端点，MUST NOT 新增或删除端点。除中断协议升级外，MUST NOT 修改请求与响应字段；中断响应 SHALL 为 `[{id, value}]`，恢复请求的 `decision` SHALL 为 `{interrupt_id: value}` 映射，其余接口与版式调整均不得改变契约。
 
 #### Scenario: 文档与会话数据来源不变
 
@@ -128,6 +128,11 @@
 
 - **WHEN** 用户从开始页登录并继续提问
 - **THEN** 认证、会话创建和消息发送复用现有登录、会话与聊天接口
+
+#### Scenario: 中断协议按 id 传递
+
+- **WHEN** 前端收到中断或提交中断恢复
+- **THEN** 中断响应包含 `{id, value}`，恢复请求的 `decision` 以中断 id 为键，其他接口字段保持不变
 
 ### Requirement: 与文档图片和引用能力兼容
 

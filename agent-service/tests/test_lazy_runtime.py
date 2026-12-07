@@ -135,8 +135,10 @@ def test_lifespan_does_not_build_rag(monkeypatch):
     async def fake_close_checkpointer():
         return None
 
-    async def fake_init_advisor(checkpointer=None):
-        return object()
+    fake_agent = object()
+
+    async def fake_init_orchestrator(checkpointer=None):
+        return fake_agent
 
     monkeypatch.setattr(runtime_module, "_build_runtime", fake_build)
     monkeypatch.setattr(runtime_module, "_runtime", None)
@@ -144,7 +146,7 @@ def test_lifespan_does_not_build_rag(monkeypatch):
     monkeypatch.setattr(database_module, "close_database", fake_close_database)
     monkeypatch.setattr(main_module, "init_checkpointer", fake_init_checkpointer)
     monkeypatch.setattr(main_module, "close_checkpointer", fake_close_checkpointer)
-    monkeypatch.setattr(main_module, "init_advisor", fake_init_advisor)
+    monkeypatch.setattr(main_module, "init_orchestrator", fake_init_orchestrator)
 
     async def run_lifespan():
         async with main_module.lifespan(main_module.app):
@@ -154,6 +156,7 @@ def test_lifespan_does_not_build_rag(monkeypatch):
 
     assert calls["build"] == 0
     assert runtime_module._runtime is None
+    assert main_module.app.state.agent is fake_agent
 
 
 def test_import_app_main_without_milvus():

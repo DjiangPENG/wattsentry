@@ -10,7 +10,10 @@ class ChatRequest(BaseModel):
     # 一次请求要么带 message（新消息），要么带 decision（回应某个 interrupt）
     thread_id: UUID
     message: str | None = Field(default=None, min_length=1)
-    decision: dict[str, Any] | None = None  # 用户对「确认保存」等中断的选择
+    decision: dict[str, Any] | None = Field(  # {interrupt_id: value}
+        default=None,
+        description="中断恢复映射，键为中断 id，值为该中断的恢复内容",
+    )
 
     @model_validator(mode="after")
     def validate_message_or_decision(self):

@@ -6,6 +6,7 @@ import httpx
 from langchain.tools import ToolRuntime,tool
 from langgraph.config import get_stream_writer
 from fastapi.encoders import jsonable_encoder
+from pydantic import ValidationError
 
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -90,18 +91,39 @@ async def save_ops_plan(
 
     decision = interrupt(  # 中断执行，把方案发给用户看看
         {
+            "kind": "plan",
             "plan": plan.model_dump(mode="json"),  # 要展示给用户的方案内容
             "confirm_info": "是否确认保存这份运维推荐方案？",
-            "action": ["approve", "reject"],  # 前端可回传的两种选择
+            "action": ["approve", "edit", "reject"],  # 前端可回传的三种选择
+            "allow_edit": True,
         }
     )
     # interrupt 会暂停 Graph；用户在前端确认后，Graph 带着 decision 从这里继续执行
-    # 如果用户拒绝，则拒绝向下执行
-    if not isinstance(decision, dict) or decision.get("action") != "approve":
-        reason = decision.get("reject_reason") if isinstance(decision, dict) else None
+    if not isinstance(decision, dict):
+        return {"message": "已取消：恢复值格式错误"}
+
+    action = decision.get("action")
+    if action == "edit":
+        try:
+            plan = OpsPlanCreate.model_validate(decision.get("plan"))
+        except ValidationError:
+            return {"message": "已取消：编辑后的方案格式错误"}
+    elif action != "approve":
+        reason = decision.get("reject_reason")
         return {"message": f"用户取消保存运维方案, 原因:{reason or '未填写'}"}
 
     async with AsyncSessionFactory() as session:
+        if action == "edit":
+            document_service = DocumentService(session)
+            missing_doc_ids = [
+                item.doc_id
+                for item in plan.items
+                if await document_service.get_document(item.doc_id) is None
+            ]
+            if missing_doc_ids:
+                missing = "、".join(str(doc_id) for doc_id in missing_doc_ids)
+                return {"message": f"已取消：引用的文档不存在（{missing}）"}
+
         service = OpsPlanService(session)
         plan_id = await service.create_plan(
             user_id=runtime.context.user_id,

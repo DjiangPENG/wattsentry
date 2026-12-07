@@ -74,6 +74,7 @@ class AgentState(MessagesState):
 
     active_workflow: Intent     # 本轮对话激活的工作流
     previous_workflow: Intent   # 上一轮对话激活的工作流
+    clarify_answers: dict[str, str]  # 方案澄清回答，按问题 id 保存
     additional_info: Annotated[ # 记录AI回答中的引用来源信息
         dict[str, AdditionalInfo],
         merge_additional_info

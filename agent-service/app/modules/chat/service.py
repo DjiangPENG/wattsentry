@@ -479,10 +479,13 @@ class ChatService:
                             )
                             return
 
-            # 3.如果 Graph 在中途被 interrupt 暂停，把待确认内容推给前端
+            # 3.如果 Graph 在中途被 interrupt 暂停，把带 id 的待确认内容推给前端
             interrupts = await stream.interrupts()
             for item in interrupts:
-                yield ServerSentEvent(data=item.value, event="interrupt")
+                yield ServerSentEvent(
+                    data={"id": item.id, "value": item.value},
+                    event="interrupt",
+                )
 
             # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示
             state_update: dict[str, Any] = {}

@@ -72,4 +72,4 @@ class ChatHistoryResponse(BaseModel):
 
     thread_id: UUID
     messages: list[ChatMessageResponse]
-    interrupt: dict[str, Any] | None = None
+    interrupt: list[dict[str, Any]] | None = None

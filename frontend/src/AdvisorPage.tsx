@@ -23,6 +23,7 @@ import {
   streamChat,
 } from './api';
 import { BrandMark } from './BrandMark';
+import { InterruptCard } from './InterruptCard';
 import { MarkdownMessage } from './MarkdownMessage';
 import type { SourceReference } from './MarkdownMessage';
 import { SourceDrawer } from './SourceDrawer';
@@ -30,7 +31,7 @@ import type {
   AuthSession,
   ChatMessage,
   ChatThread,
-  PlanInterrupt,
+  InterruptPayload,
   SourceItem,
   SourceMap,
   TraceStep,
@@ -46,21 +47,6 @@ function formatThreadTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
-}
-
-function parseInterrupt(value: unknown): PlanInterrupt | null {
-  let candidate: unknown = value;
-  if (typeof value === 'string') {
-    try {
-      candidate = JSON.parse(value);
-    } catch {
-      return null;
-    }
-  }
-  if (!candidate || typeof candidate !== 'object') return null;
-  const payload = candidate as PlanInterrupt;
-  if (!payload.plan || !Array.isArray(payload.plan.items)) return null;
-  return payload;
 }
 
 const TRACE_STATUS_LABELS: Record<TraceStep['status'], string> = {
@@ -325,7 +311,7 @@ export function AdvisorPage({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<ChatThread | null>(null);
-  const [pendingPlan, setPendingPlan] = useState<PlanInterrupt | null>(null);
+  const [pendingInterrupts, setPendingInterrupts] = useState<InterruptPayload[]>([]);
   const [activeSource, setActiveSource] = useState<SourceItem | null>(null);
   const [renameTitle, setRenameTitle] = useState('');
   const [renamingSaving, setRenamingSaving] = useState(false);
@@ -380,7 +366,7 @@ export function AdvisorPage({
     try {
       const history = await getChatHistory(threadId);
       setMessages(history.messages);
-      setPendingPlan(parseInterrupt(history.interrupt));
+      setPendingInterrupts(history.interrupt ?? []);
     } catch (reason) {
       handleError(reason);
     } finally {
@@ -394,7 +380,7 @@ export function AdvisorPage({
       setThreads((current) => [thread, ...current]);
       setActiveId(thread.id);
       setMessages([]);
-      setPendingPlan(null);
+      setPendingInterrupts([]);
       setActiveSource(null);
     } catch (reason) {
       handleError(reason);
@@ -416,7 +402,7 @@ export function AdvisorPage({
           if (activeId === thread.id) {
             setActiveId(next[0]?.id ?? null);
             setMessages([]);
-            setPendingPlan(null);
+            setPendingInterrupts([]);
             if (next[0]) await openThread(next[0].id);
           }
         } catch (reason) {
@@ -496,19 +482,25 @@ export function AdvisorPage({
     if (source) setActiveSource(source);
   }
 
-  function receiveInterrupt(payload: string) {
-    setSending(false);
-    const plan = parseInterrupt(payload);
-    if (plan) {
-      setPendingPlan(plan);
-    } else {
-      setError('收到方案确认请求，但内容无法解析。');
-    }
+  function mergeInterrupts(
+    current: InterruptPayload[],
+    incoming: InterruptPayload[],
+  ): InterruptPayload[] {
+    const byId = new Map(current.map((item) => [item.id, item]));
+    for (const item of incoming) byId.set(item.id, item);
+    return [...byId.values()];
   }
 
-  async function decidePlan(action: 'approve' | 'reject') {
-    if (!pendingPlan || !activeId || sending) return;
-    setPendingPlan(null);
+  function receiveInterrupt(payload: InterruptPayload) {
+    setSending(false);
+    setPendingInterrupts((current) => mergeInterrupts(current, [payload]));
+  }
+
+  async function respondToInterrupt(interrupt: InterruptPayload, value: unknown) {
+    if (!activeId || sending) return;
+    setPendingInterrupts((current) =>
+      current.filter((item) => item.id !== interrupt.id),
+    );
     setSending(true);
     setError(null);
     setMessages((current) => [
@@ -528,9 +520,10 @@ export function AdvisorPage({
           onDone: () => setSending(false),
           onInterrupt: receiveInterrupt,
         },
-        { action },
+        { [interrupt.id]: value },
       );
     } catch (reason) {
+      setPendingInterrupts((current) => mergeInterrupts(current, [interrupt]));
       handleError(reason);
     } finally {
       setSending(false);
@@ -604,7 +597,7 @@ export function AdvisorPage({
         setThreads((current) => [thread, ...current]);
         setActiveId(thread.id);
         setMessages([]);
-        setPendingPlan(null);
+        setPendingInterrupts([]);
         setActiveSource(null);
         threadId = thread.id;
       } catch (reason) {
@@ -817,38 +810,23 @@ export function AdvisorPage({
       </section>
 
       <Modal
-        open={pendingPlan !== null}
-        title="确认保存处置方案"
-        okText="确认保存"
-        cancelText="取消"
-        confirmLoading={sending}
-        onOk={() => decidePlan('approve')}
-        onCancel={() => decidePlan('reject')}
-        width={720}
+        open={pendingInterrupts.length > 0}
+        title="待确认事项"
+        footer={null}
+        closable={false}
+        maskClosable={false}
+        width={760}
       >
-        {pendingPlan ? (
-          <div className="plan-confirm">
-            <p className="plan-confirm__name">{pendingPlan.plan.plan_name}</p>
-            {pendingPlan.plan.scenario ? (
-              <p className="plan-confirm__meta">场景：{pendingPlan.plan.scenario}</p>
-            ) : null}
-            {pendingPlan.confirm_info ? (
-              <p className="plan-confirm__hint">{pendingPlan.confirm_info}</p>
-            ) : null}
-            <ol className="plan-confirm__items">
-              {pendingPlan.plan.items.map((item) => (
-                <li key={`${item.priority}-${item.doc_id}`}>
-                  <strong>
-                    {item.priority}. {item.doc_name}
-                  </strong>
-                  {item.recommendation_reason ? <p>推荐理由：{item.recommendation_reason}</p> : null}
-                  {item.action ? <p>建议动作：{item.action}</p> : null}
-                  {item.expected_effect ? <p>预期效果：{item.expected_effect}</p> : null}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {pendingInterrupts.map((item) => (
+            <InterruptCard
+              key={item.id}
+              interrupt={item}
+              submitting={sending}
+              onRespond={(value) => respondToInterrupt(item, value)}
+            />
+          ))}
+        </div>
       </Modal>
 
       <Modal

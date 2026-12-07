@@ -112,19 +112,23 @@ class ChatThreadService:
                     )
                 )
 
-        # 5.处理interrupt
-        interrupts = None
-        if hasattr(snapshot, 'interrupts') and snapshot.interrupts:
-            interrupts = snapshot.interrupts
-        elif hasattr(snapshot, 'tasks') and snapshot.tasks:
-            for task in snapshot.tasks:
-                if hasattr(task, 'interrupts') and task.interrupts:
-                    interrupts = task.interrupts
-                    break
+        # 5.处理interrupt：快照与各任务的都要收，按 id 去重
+        interrupt_items = []
+        seen_ids = set()
 
+        def collect(items):
+            for item in items or []:
+                if item.id in seen_ids:
+                    continue
+                seen_ids.add(item.id)
+                interrupt_items.append({"id": item.id, "value": item.value})
+
+        collect(getattr(snapshot, "interrupts", None))
+        for task in getattr(snapshot, "tasks", None) or []:
+            collect(getattr(task, "interrupts", None))
 
         return ChatHistoryResponse(
             thread_id=thread_id,
             messages=messages,
-            interrupt = interrupts[0].value if interrupts else None
+            interrupt=interrupt_items or None,
         )

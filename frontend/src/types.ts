@@ -103,14 +103,43 @@ export interface PlanDraft {
   items: PlanItemDraft[];
 }
 
-export interface PlanInterrupt {
+export interface ClarifyQuestion {
+  id: string;
+  text: string;
+  options?: string[];
+  allow_text?: boolean;
+}
+
+export interface ClarifyValue {
+  kind: 'clarify';
+  questions: ClarifyQuestion[];
+}
+
+export interface PlanValue {
+  kind: 'plan';
   plan: PlanDraft;
   confirm_info?: string;
   action?: string[];
+  allow_edit?: boolean;
+}
+
+export interface GenericValue {
+  kind?: string;
+  [key: string]: unknown;
+}
+
+export type InterruptValue =
+  | ClarifyValue
+  | PlanValue
+  | GenericValue;
+
+export interface InterruptPayload {
+  id: string;
+  value: InterruptValue;
 }
 
 export interface ChatHistory {
   thread_id: string;
   messages: ChatMessage[];
-  interrupt?: PlanInterrupt | null;
+  interrupt?: InterruptPayload[] | null;
 }

@@ -1,16 +1,19 @@
 import {
   ArrowLeftOutlined,
   BulbOutlined,
+  CloseOutlined,
   DeleteOutlined,
   EditOutlined,
+  FileTextOutlined,
   MessageOutlined,
   MoreOutlined,
   PlusOutlined,
   RightOutlined,
   SendOutlined,
+  StopFilled,
   ToolOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Input, Modal, Spin, Tooltip } from 'antd';
+import { Button, Dropdown, Input, Modal, Radio, Spin, Tooltip } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
@@ -20,11 +23,13 @@ import {
   deleteChatThread,
   getChatHistory,
   listChatThreads,
+  listDocuments,
   renameChatThread,
   requestSuggestion,
   streamChat,
 } from './api';
 import { BrandMark } from './BrandMark';
+import { formatDocType } from './docTypeLabels';
 import { InterruptCard } from './InterruptCard';
 import { MarkdownMessage } from './MarkdownMessage';
 import type { SourceReference } from './MarkdownMessage';
@@ -34,6 +39,7 @@ import type {
   ChatMessage,
   ChatThread,
   InterruptPayload,
+  KnowledgeDocument,
   SourceItem,
   SourceMap,
   TraceStep,
@@ -48,6 +54,11 @@ const SUGGESTIONS = [
 const SUGGESTION_PREF_KEY = 'wattsentry_suggestion_enabled';
 const COMPOSER_PLACEHOLDER =
   '描述你的储能运维问题，例如：PCS 报 E-021 过温降额，应该怎么排查？';
+const FOLLOWUP_PLACEHOLDER = '继续提问…';
+
+function isAbortError(reason: unknown): boolean {
+  return reason instanceof Error && reason.name === 'AbortError';
+}
 
 function readSuggestionPreference(): boolean {
   try {
@@ -333,12 +344,25 @@ export function AdvisorPage({
   const [suggestionEnabled, setSuggestionEnabled] = useState(
     readSuggestionPreference,
   );
+  const [contextDocument, setContextDocument] = useState<KnowledgeDocument | null>(
+    null,
+  );
+  const [docPickerOpen, setDocPickerOpen] = useState(false);
+  const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
+  const [loadingDocuments, setLoadingDocuments] = useState(false);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
+  const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(
+    null,
+  );
+  const [stopping, setStopping] = useState(false);
+  const [stoppedTurn, setStoppedTurn] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const draftConsumedRef = useRef<string | null>(null);
   const inputRef = useRef('');
   const suggestionEnabledRef = useRef(suggestionEnabled);
   const suggestionAbortRef = useRef<AbortController | null>(null);
   const suggestionSeqRef = useRef(0);
+  const streamAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     loadThreads();
@@ -427,6 +451,121 @@ export function AdvisorPage({
     setSuggestion(null);
   }
 
+  async function openDocumentPicker() {
+    setDocPickerOpen(true);
+    setSelectedDocumentId(contextDocument?.id ?? null);
+    setDocumentsError(null);
+    setLoadingDocuments(true);
+    try {
+      const list = await listDocuments('all');
+      setDocuments(list);
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) {
+        onSessionExpired();
+        return;
+      }
+      setDocumentsError(
+        reason instanceof Error ? reason.message : '文档列表加载失败，请稍后重试',
+      );
+    } finally {
+      setLoadingDocuments(false);
+    }
+  }
+
+  function confirmDocumentPicker() {
+    const picked =
+      documents.find((doc) => doc.id === selectedDocumentId) ?? null;
+    if (picked) setContextDocument(picked);
+    setDocPickerOpen(false);
+  }
+
+  function composeOutgoing(content: string): string {
+    if (!contextDocument) return content;
+    return `（本条提问限定文档《${contextDocument.name}》，文档 ID ${contextDocument.id}）\n\n${content}`;
+  }
+
+  function stopGeneration() {
+    if (!sending || stopping) return;
+    setStopping(true);
+    streamAbortRef.current?.abort();
+  }
+
+  async function continueGeneration() {
+    if (!activeId || sending || !stoppedTurn) return;
+    const targetId = activeId;
+    clearSuggestion();
+    setStoppedTurn(false);
+    setSending(true);
+    setStopping(false);
+    setError(null);
+
+    const last = messages[messages.length - 1];
+    const appendToExisting =
+      last?.role === 'assistant' && Boolean(last.content);
+    if (!appendToExisting) {
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', content: '', trace: [], additional_info: {} },
+      ]);
+    }
+
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
+
+    let completed = false;
+    let interrupted = false;
+    let failed = false;
+    let stopped = false;
+
+    try {
+      await streamChat(
+        targetId,
+        undefined,
+        {
+          onMessage: appendAssistantChunk,
+          onTrace: upsertTraceStep,
+          onSources: mergeSources,
+          onError: (message) => {
+            failed = true;
+            setError(message);
+          },
+          onDone: () => {
+            if (!interrupted && !failed) completed = true;
+            setSending(false);
+          },
+          onInterrupt: (payload) => {
+            interrupted = true;
+            receiveInterrupt(payload);
+          },
+        },
+        undefined,
+        controller.signal,
+        true,
+      );
+    } catch (reason) {
+      if (isAbortError(reason)) {
+        stopped = true;
+      } else {
+        failed = true;
+        handleError(reason);
+      }
+    } finally {
+      if (streamAbortRef.current === controller) streamAbortRef.current = null;
+      setSending(false);
+      setStopping(false);
+      setStoppedTurn(stopped);
+      setMessages((current) => {
+        const latest = current[current.length - 1];
+        return latest?.role === 'assistant' && latest.content === ''
+          ? current.slice(0, -1)
+          : current;
+      });
+      if (completed && !interrupted && !failed) {
+        void requestSuggestionFor(targetId);
+      }
+    }
+  }
+
   async function loadThreads() {
     setLoadingThreads(true);
     try {
@@ -453,6 +592,8 @@ export function AdvisorPage({
     clearSuggestion();
     setActiveId(threadId);
     setActiveSource(null);
+    setContextDocument(null);
+    setStoppedTurn(false);
     setLoadingHistory(true);
     setError(null);
     try {
@@ -475,6 +616,8 @@ export function AdvisorPage({
       setMessages([]);
       setPendingInterrupts([]);
       setActiveSource(null);
+      setContextDocument(null);
+      setStoppedTurn(false);
     } catch (reason) {
       handleError(reason);
     }
@@ -496,6 +639,8 @@ export function AdvisorPage({
             setActiveId(next[0]?.id ?? null);
             setMessages([]);
             setPendingInterrupts([]);
+            setContextDocument(null);
+            setStoppedTurn(false);
             if (next[0]) await openThread(next[0].id);
           }
         } catch (reason) {
@@ -562,10 +707,17 @@ export function AdvisorPage({
       const next = [...current];
       const last = next[next.length - 1];
       if (last?.role !== 'assistant') return current;
-      next[next.length - 1] = {
-        ...last,
-        additional_info: { ...(last.additional_info ?? {}), ...sources },
-      };
+      const existing = last.additional_info ?? {};
+      let number = Math.max(
+        0,
+        ...Object.values(existing).map((item) => item?.number ?? 0),
+      );
+      const merged: SourceMap = { ...existing };
+      for (const [key, item] of Object.entries(sources)) {
+        number += 1;
+        merged[key] = { ...item, number };
+      }
+      next[next.length - 1] = { ...last, additional_info: merged };
       return next;
     });
   }
@@ -587,6 +739,7 @@ export function AdvisorPage({
   function receiveInterrupt(payload: InterruptPayload) {
     clearSuggestion();
     setSending(false);
+    setStoppedTurn(false);
     setPendingInterrupts((current) => mergeInterrupts(current, [payload]));
   }
 
@@ -597,11 +750,16 @@ export function AdvisorPage({
       current.filter((item) => item.id !== interrupt.id),
     );
     setSending(true);
+    setStopping(false);
+    setStoppedTurn(false);
     setError(null);
     setMessages((current) => [
       ...current,
       { role: 'assistant', content: '', trace: [], additional_info: {} },
     ]);
+
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
 
     let completed = false;
     let interrupted = false;
@@ -629,18 +787,28 @@ export function AdvisorPage({
           },
         },
         { [interrupt.id]: value },
+        controller.signal,
       );
     } catch (reason) {
-      failed = true;
-      if (reason instanceof ApiError && reason.code === 'INTERRUPT_CONSUMED') {
-        // 该确认已被处理，不再把卡片放回待确认列表
-        handleError(reason);
-      } else {
+      if (isAbortError(reason)) {
+        // 用户主动停止：保留已生成的回答，不提示错误
         setPendingInterrupts((current) => mergeInterrupts(current, [interrupt]));
-        handleError(reason);
+      } else {
+        failed = true;
+        if (reason instanceof ApiError && reason.code === 'INTERRUPT_CONSUMED') {
+          // 该确认已被处理，不再把卡片放回待确认列表
+          handleError(reason);
+        } else {
+          setPendingInterrupts((current) =>
+            mergeInterrupts(current, [interrupt]),
+          );
+          handleError(reason);
+        }
       }
     } finally {
+      if (streamAbortRef.current === controller) streamAbortRef.current = null;
       setSending(false);
+      setStopping(false);
       setMessages((current) => {
         const last = current[current.length - 1];
         return last?.role === 'assistant' && last.content === ''
@@ -653,54 +821,79 @@ export function AdvisorPage({
     }
   }
 
-  async function sendMessage(content: string, threadId: string) {
+  async function sendMessage(
+    content: string,
+    threadId: string,
+    original = content,
+  ) {
     clearSuggestion();
     setSending(true);
+    setStopping(false);
+    setStoppedTurn(false);
     setError(null);
     setMessages((current) => [
       ...current,
       { role: 'user', content },
       { role: 'assistant', content: '', trace: [], additional_info: {} },
     ]);
+    setThreads((current) =>
+      current.map((thread) =>
+        thread.id === threadId && thread.title === '储能运维咨询'
+          ? { ...thread, title: original.slice(0, 20) }
+          : thread,
+      ),
+    );
+
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
 
     let completed = false;
     let interrupted = false;
     let failed = false;
+    let stopped = false;
 
     try {
-      await streamChat(threadId, content, {
-        onMessage: appendAssistantChunk,
-        onTrace: upsertTraceStep,
-        onSources: mergeSources,
-        onError: (message) => {
-          failed = true;
-          setError(message);
+      await streamChat(
+        threadId,
+        content,
+        {
+          onMessage: appendAssistantChunk,
+          onTrace: upsertTraceStep,
+          onSources: mergeSources,
+          onError: (message) => {
+            failed = true;
+            setError(message);
+          },
+          onDone: () => {
+            if (!interrupted && !failed) completed = true;
+            setSending(false);
+          },
+          onInterrupt: (payload) => {
+            interrupted = true;
+            receiveInterrupt(payload);
+          },
         },
-        onDone: () => {
-          if (!interrupted && !failed) completed = true;
-          setSending(false);
-        },
-        onInterrupt: (payload) => {
-          interrupted = true;
-          receiveInterrupt(payload);
-        },
-      });
-      setThreads((current) =>
-        current.map((thread) =>
-          thread.id === threadId && thread.title === '储能运维咨询'
-            ? { ...thread, title: content.slice(0, 20) }
-            : thread,
-        ),
+        undefined,
+        controller.signal,
       );
     } catch (reason) {
-      failed = true;
-      if (reason instanceof ApiError && reason.code === 'CHAT_BUSY') {
-        // 发送时已清空输入框，会话忙时把内容放回去，避免用户重输
-        setInput(content);
+      if (isAbortError(reason)) {
+        // 用户主动停止：保留已生成的回答，不提示错误，并允许继续生成
+        stopped = true;
+      } else {
+        failed = true;
+        if (reason instanceof ApiError && reason.code === 'CHAT_BUSY') {
+          // 发送时已清空输入框，会话忙时把内容放回去，避免用户重输
+          setInput(original);
+          inputRef.current = original;
+        }
+        handleError(reason);
       }
-      handleError(reason);
     } finally {
+      if (streamAbortRef.current === controller) streamAbortRef.current = null;
       setSending(false);
+      setStopping(false);
+      setStoppedTurn(stopped);
       // 流结束/失败时清掉没有内容的助手气泡
       setMessages((current) => {
         const last = current[current.length - 1];
@@ -722,10 +915,12 @@ export function AdvisorPage({
       return;
     }
 
+    const outgoing = composeOutgoing(content);
     setInput('');
     inputRef.current = '';
+    setContextDocument(null);
     clearSuggestion();
-    await sendMessage(content, activeId);
+    await sendMessage(outgoing, activeId, content);
   }
 
   async function sendDraft(draft: string) {
@@ -740,6 +935,8 @@ export function AdvisorPage({
         setMessages([]);
         setPendingInterrupts([]);
         setActiveSource(null);
+        setContextDocument(null);
+        setStoppedTurn(false);
         threadId = thread.id;
       } catch (reason) {
         handleError(reason);
@@ -927,62 +1124,139 @@ export function AdvisorPage({
                 </div>
               </div>
             )}
+            {stoppedTurn && !sending && messages.length > 0 ? (
+              <div className="chat-continue">
+                <button
+                  type="button"
+                  className="continue-btn"
+                  onClick={() => void continueGeneration()}
+                  aria-label="继续生成"
+                >
+                  <RightOutlined />
+                  继续生成
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
 
         <div className="composer-dock">
           <div className="chat-composer">
-            <Input.TextArea
-              value={input}
-              onChange={(event) => {
-                const value = event.target.value;
-                setInput(value);
-                inputRef.current = value;
-                if (value) clearSuggestion();
-              }}
-              placeholder={suggestion && !input ? '' : COMPOSER_PLACEHOLDER}
-              autoSize={{ minRows: 1, maxRows: 4 }}
-              onKeyDown={acceptSuggestion}
-              onPressEnter={(event) => {
-                if (!event.shiftKey) {
-                  event.preventDefault();
-                  send();
-                }
-              }}
-            />
-            {suggestion && !input ? (
-              <span className="composer-suggestion" aria-hidden="true">
-                {suggestion}
-              </span>
+            {contextDocument ? (
+              <div className="composer-chips">
+                <span className="composer-chip">
+                  <FileTextOutlined />
+                  <span className="composer-chip__name" title={contextDocument.name}>
+                    {contextDocument.name}
+                  </span>
+                  <button
+                    type="button"
+                    className="composer-chip__remove"
+                    onClick={() => setContextDocument(null)}
+                    aria-label={`移除文档 ${contextDocument.name}`}
+                  >
+                    <CloseOutlined />
+                  </button>
+                </span>
+              </div>
             ) : null}
-            <Tooltip
-              title={
-                suggestionEnabled
-                  ? '追问建议已开启，点击关闭'
-                  : '追问建议已关闭，点击开启'
-              }
-            >
-              <button
-                type="button"
-                className="composer-icon-btn"
-                data-on={suggestionEnabled || undefined}
-                onClick={toggleSuggestion}
-                aria-pressed={suggestionEnabled}
-                aria-label="追问建议"
+            <div className="composer-row">
+              <Dropdown
+                trigger={['click']}
+                placement="topLeft"
+                menu={{
+                  items: [
+                    {
+                      key: 'document',
+                      icon: <FileTextOutlined />,
+                      label: '从文档库添加',
+                    },
+                  ],
+                  onClick: ({ key }) => {
+                    if (key === 'document') void openDocumentPicker();
+                  },
+                }}
               >
-                <BulbOutlined />
-              </button>
-            </Tooltip>
-            <Button
-              className="send-btn"
-              type="primary"
-              shape="circle"
-              icon={<SendOutlined />}
-              loading={sending}
-              onClick={send}
-              disabled={!input.trim() || !activeId}
-              aria-label="发送"
-            />
+                <button
+                  type="button"
+                  className="composer-icon-btn composer-add-btn"
+                  aria-label="添加上下文"
+                  aria-haspopup="menu"
+                >
+                  <PlusOutlined />
+                </button>
+              </Dropdown>
+              <div className="composer-field">
+                <Input.TextArea
+                  value={input}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setInput(value);
+                    inputRef.current = value;
+                    if (value) clearSuggestion();
+                  }}
+                  placeholder={
+                    suggestion && !input
+                      ? ''
+                      : messages.length > 0 || loadingHistory
+                        ? FOLLOWUP_PLACEHOLDER
+                        : COMPOSER_PLACEHOLDER
+                  }
+                  autoSize={{ minRows: 1, maxRows: 4 }}
+                  onKeyDown={acceptSuggestion}
+                  onPressEnter={(event) => {
+                    if (!event.shiftKey) {
+                      event.preventDefault();
+                      send();
+                    }
+                  }}
+                />
+                {suggestion && !input ? (
+                  <span className="composer-suggestion" aria-hidden="true">
+                    {suggestion}
+                  </span>
+                ) : null}
+              </div>
+              <Tooltip
+                title={
+                  suggestionEnabled
+                    ? '追问建议已开启，点击关闭'
+                    : '追问建议已关闭，点击开启'
+                }
+              >
+                <button
+                  type="button"
+                  className="composer-icon-btn"
+                  data-on={suggestionEnabled || undefined}
+                  onClick={toggleSuggestion}
+                  aria-pressed={suggestionEnabled}
+                  aria-label="追问建议"
+                >
+                  <BulbOutlined />
+                </button>
+              </Tooltip>
+              {sending ? (
+                <Button
+                  className="send-btn send-btn--stop"
+                  type="primary"
+                  shape="circle"
+                  icon={<StopFilled />}
+                  onClick={stopGeneration}
+                  disabled={stopping}
+                  aria-label="停止生成"
+                />
+              ) : (
+                <Button
+                  className="send-btn"
+                  type="primary"
+                  shape="circle"
+                  icon={<SendOutlined />}
+                  onClick={send}
+                  disabled={!input.trim() || !activeId}
+                  aria-label="发送"
+                />
+              )}
+            </div>
           </div>
           <p className="composer-hint">
             {suggestion && !input ? (
@@ -1035,6 +1309,49 @@ export function AdvisorPage({
           placeholder="请输入会话标题"
           autoFocus
         />
+      </Modal>
+
+      <Modal
+        open={docPickerOpen}
+        title="选择文档"
+        okText="添加"
+        cancelText="取消"
+        okButtonProps={{
+          disabled:
+            selectedDocumentId == null ||
+            loadingDocuments ||
+            Boolean(documentsError),
+        }}
+        onOk={confirmDocumentPicker}
+        onCancel={() => setDocPickerOpen(false)}
+        width={560}
+      >
+        {loadingDocuments ? (
+          <div className="chat-loading">
+            <Spin size="small" /> 正在加载文档
+          </div>
+        ) : documentsError ? (
+          <div className="doc-picker__error" role="alert">
+            {documentsError}
+          </div>
+        ) : documents.length === 0 ? (
+          <p className="doc-picker__empty">文档库暂无可选文档。</p>
+        ) : (
+          <Radio.Group
+            className="doc-picker__list"
+            value={selectedDocumentId}
+            onChange={(event) => setSelectedDocumentId(event.target.value)}
+          >
+            {documents.map((document) => (
+              <Radio key={document.id} value={document.id} className="doc-picker__item">
+                <span className="doc-picker__name">{document.name}</span>
+                <span className="doc-picker__type">
+                  {formatDocType(document.doc_type)}
+                </span>
+              </Radio>
+            ))}
+          </Radio.Group>
+        )}
       </Modal>
 
       <SourceDrawer source={activeSource} onClose={() => setActiveSource(null)} />

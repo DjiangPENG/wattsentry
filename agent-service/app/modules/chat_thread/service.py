@@ -12,6 +12,36 @@ from app.modules.chat_thread.schemas import (
     ChatMessageResponse,
 )
 
+
+def _merge_assistant_reply(
+    previous: ChatMessageResponse,
+    continuation: ChatMessageResponse,
+) -> ChatMessageResponse:
+    """把续写片段合并回被停止的那条回答，并按出现顺序重新编号来源。"""
+    sources = dict(previous.additional_info or {})
+    next_number = max(
+        (
+            int(item.get("number") or 0)
+            for item in sources.values()
+            if isinstance(item, dict)
+        ),
+        default=0,
+    )
+    for key, item in (continuation.additional_info or {}).items():
+        next_number += 1
+        if isinstance(item, dict):
+            sources[key] = {**item, "number": next_number}
+        else:
+            sources[key] = item
+    trace = [*(previous.trace or []), *(continuation.trace or [])]
+    return ChatMessageResponse(
+        role="assistant",
+        content=previous.content + continuation.content,
+        additional_info=sources or None,
+        trace=trace or None,
+    )
+
+
 class ChatThreadService:
 
     def __init__(self, session: AsyncSession, agent: CompiledStateGraph,):
@@ -91,26 +121,41 @@ class ChatThreadService:
         trace_infos = snapshot.values.get("trace_info", {})
 
         # 4.处理消息历史
-        messages = []
+        messages: list[ChatMessageResponse] = []
+        continuation_pending = False
         for message in snapshot.values.get("messages", []):
-            # 4.1.只保留用户消息和AI消息
+            # 4.1.只保留用户消息和AI消息；续写指令是内部消息，直接跳过
             if isinstance(message, HumanMessage):
+                if message.additional_kwargs.get("continuation"):
+                    continuation_pending = True
+                    continue
                 role = "user"
             elif isinstance(message, AIMessage):
                 role = "assistant"
             else:
                 continue
 
+            if not message.text:
+                continue
+
             # 4.2.组装信息
-            if message.text:
-                messages.append(
-                    ChatMessageResponse(
-                        role=role,
-                        content=message.text,
-                        additional_info=additional_infos.get(message.id),
-                        trace=trace_infos.get(message.id),
-                    )
-                )
+            entry = ChatMessageResponse(
+                role=role,
+                content=message.text,
+                additional_info=additional_infos.get(message.id),
+                trace=trace_infos.get(message.id),
+            )
+            # 4.3.续写片段合并回被停止的那条回答
+            if (
+                continuation_pending
+                and role == "assistant"
+                and messages
+                and messages[-1].role == "assistant"
+            ):
+                messages[-1] = _merge_assistant_reply(messages[-1], entry)
+            else:
+                messages.append(entry)
+            continuation_pending = False
 
         # 5.处理interrupt：快照与各任务的都要收，按 id 去重
         interrupt_items = []

@@ -272,10 +272,13 @@ export async function streamChat(
     onInterrupt?: (payload: InterruptPayload) => void;
   },
   decision?: Record<string, unknown>,
+  signal?: AbortSignal,
+  continuation?: boolean,
 ): Promise<void> {
   const payload: Record<string, unknown> = { thread_id: threadId };
   if (message) payload.message = message;
   if (decision) payload.decision = decision;
+  if (continuation) payload.continuation = true;
 
   const response = await fetch(`${API_BASE}/chat`, {
     method: 'POST',
@@ -285,6 +288,7 @@ export async function streamChat(
       'X-CSRF-Token': await ensureCsrfToken(),
     },
     body: JSON.stringify(payload),
+    signal,
   });
   if (!response.ok || !response.body) {
     const error = (await response.json().catch(() => null)) as ErrorEnvelope | null;

@@ -202,7 +202,7 @@ test('回复以中断结束时不出建议', async ({ page }) => {
 
 test('关闭建议后不请求，刷新保持，重新开启后恢复', async ({ page }) => {
   const counts = { suggestion: 0 };
-  await mockApi(page, [SUGGESTION], counts);
+  await mockApi(page, [SUGGESTION, SUGGESTION], counts);
   await mockChat(page, sseReply());
 
   await page.goto('/advisor?thread=thread-1');
@@ -211,7 +211,9 @@ test('关闭建议后不请求，刷新保持，重新开启后恢复', async ({
   );
   await page.reload();
   await expect(page.locator('.thread-item')).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: '建议：关' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '追问建议' }),
+  ).toHaveAttribute('aria-pressed', 'false');
 
   await sendMessage(page, 'PCS 报过温降额怎么办？');
   await expect(page.getByText(REPLY)).toBeVisible();
@@ -220,17 +222,23 @@ test('关闭建议后不请求，刷新保持，重新开启后恢复', async ({
 
   await page.reload();
   await expect(page.locator('.thread-item')).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: '建议：关' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '追问建议' }),
+  ).toHaveAttribute('aria-pressed', 'false');
   await sendMessage(page, '刷新后再问');
   await expect(page.getByText(REPLY).first()).toBeVisible();
   expect(counts.suggestion).toBe(0);
 
-  await page.getByRole('button', { name: '建议：关' }).click();
-  await expect(page.getByRole('button', { name: '建议：开' })).toBeVisible();
+  await page.getByRole('button', { name: '追问建议' }).click();
+  await expect(
+    page.getByRole('button', { name: '追问建议' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  // 重新开启会立即为当前会话补一条建议
+  await expect(page.locator('.composer-suggestion')).toHaveText(SUGGESTION);
 
   await sendMessage(page, '再问一个排查顺序');
   await expect(page.locator('.composer-suggestion')).toHaveText(SUGGESTION);
-  await expect.poll(() => counts.suggestion).toBe(1);
+  await expect.poll(() => counts.suggestion).toBe(2);
 });
 
 test('切换会话后旧建议消失', async ({ page }) => {
@@ -292,5 +300,7 @@ test('建议在 390px 与 1440px 视口下不遮挡发送按钮', async ({ page 
     });
   }
 
-  await expect(page.getByRole('button', { name: '建议：开' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '追问建议' }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });

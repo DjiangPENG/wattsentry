@@ -1,9 +1,10 @@
+import asyncio
 import json
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from aiostream import stream as astream
 from fastapi.encoders import jsonable_encoder
@@ -34,6 +35,11 @@ logger = get_logger(__name__)
 STREAM_ERROR_MESSAGE = "抱歉，助手暂时无法回复，请稍后重试。"
 LLM_TIMEOUT_MESSAGE = "模型响应超时，请稍后重试。"
 RETRIEVAL_TOOL_NAME = "retrieve_document_chunks"
+# 停止后续写时使用的隐藏指令；不进入历史与追问建议
+CONTINUATION_PROMPT = (
+    "用户希望你继续上一条被中断的回答。请从中断处继续输出，不要重复已经给出的内容；"
+    "如果上一条回答还没有开始，就直接回答用户最后提出的问题。"
+)
 
 _ERROR_HINTS = ("失败", "超时", "不可用", "错误")
 _MAX_TRACE_OUTPUT = 12000
@@ -329,6 +335,15 @@ class ChatService:
         config = {"configurable": {"thread_id": str(thread_id)}}
         snapshot = await self.agent.aget_state(config)
         messages = (snapshot.values or {}).get("messages", []) if snapshot else []
+        # 续写指令是内部消息，不参与建议生成
+        messages = [
+            message
+            for message in messages
+            if not (
+                isinstance(message, HumanMessage)
+                and message.additional_kwargs.get("continuation")
+            )
+        ]
         return await generate_suggestion(messages)
 
     async def _drop_orphan_tool_calls(
@@ -374,6 +389,32 @@ class ChatService:
             config,
             {"messages": [RemoveMessage(id=message.id) for message in orphans]},
         )
+
+    async def _persist_partial_reply(
+        self,
+        config: dict,
+        content: str,
+        message_id: str,
+        sources: dict[str, Any],
+        trace_steps: list[TraceStep],
+    ) -> None:
+        """客户端停止生成时，把已流式输出的回答、来源与思考过程补写进会话状态。"""
+        if not content.strip():
+            return
+        update: dict[str, Any] = {
+            "messages": [AIMessage(content=content, id=message_id)],
+        }
+        if sources:
+            update["additional_info"] = {message_id: sources}
+        if trace_steps:
+            update["trace_info"] = {message_id: trace_steps}
+        try:
+            # shield：落盘期间即使再次收到取消信号，也尽量写完这半条回答
+            await asyncio.shield(self.agent.aupdate_state(config, update))
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("保存已停止的部分回答失败")
 
     @staticmethod
     def _trace_from_tool_event(
@@ -478,6 +519,16 @@ class ChatService:
         if preflight.resume is not None:
             # 用户在确认框里做了选择：用 Command(resume=...) 从上次中断处继续
             _input = Command(resume=preflight.resume)
+        elif request.continuation:
+            # 停止后的续写：用隐藏指令驱动模型，历史接口会过滤这条消息
+            _input = {
+                "messages": [
+                    HumanMessage(
+                        content=CONTINUATION_PROMPT,
+                        additional_kwargs={"continuation": True},
+                    )
+                ]
+            }
         else:
             # 普通新消息
             _input = {"messages": [HumanMessage(content=request.message or "")]}
@@ -490,6 +541,11 @@ class ChatService:
         usage_found = False
         streamed_chars = 0
         full_chars = 0
+        partial_parts: list[str] = []
+        full_message_seen = False
+        final_message_id: str | None = None
+        merged_sources: dict[str, dict[str, Any]] = {}
+        trace_steps: list[TraceStep] = []
 
         # 2.2.使用v3协议获取异步事件流
         try:
@@ -502,10 +558,7 @@ class ChatService:
                 context=context,
             )
 
-            # 2.2.1.记录AIMessage的ID、合并后的来源和思考步骤
-            final_message_id: str | None = None
-            merged_sources: dict[str, dict[str, Any]] = {}
-            trace_steps: list[TraceStep] = []
+            # 2.2.1.记录工具调用的开始时间
             tool_started: dict[str, tuple[float, str]] = {}
 
             async for event in stream:
@@ -514,7 +567,9 @@ class ChatService:
                 if method == 'messages':
                     data = event['params']['data'][0]
                     if isinstance(data, AIMessage):
-                        # 完整的 AI 消息
+                        # 完整的 AI 消息；带 tool_calls 的是中间消息，不算最终回答
+                        if not data.tool_calls:
+                            full_message_seen = True
                         if data.id:
                             final_message_id = data.id
                         metadata = getattr(data, "usage_metadata", None)
@@ -534,6 +589,7 @@ class ChatService:
                         if delta.get("text"):
                             # 流式增量片段：边生成边推给前端
                             streamed_chars += len(delta["text"])
+                            partial_parts.append(delta["text"])
                             yield ServerSentEvent(data=delta["text"], event="message")
                         if data.get("event") == "message-start":
                             # v3 协议用 message_id 标识一条新的模型消息
@@ -593,6 +649,17 @@ class ChatService:
                 state_update["trace_info"] = {final_message_id: trace_steps}
             if state_update:
                 await self.agent.aupdate_state(config, state_update)
+        except asyncio.CancelledError:
+            # 客户端停止生成或断开连接：把已流出的内容补写进会话，避免刷新后丢失
+            if partial_parts and not full_message_seen:
+                await self._persist_partial_reply(
+                    config,
+                    "".join(partial_parts),
+                    final_message_id or str(uuid4()),
+                    merged_sources,
+                    trace_steps,
+                )
+            raise
         except (APITimeoutError, TimeoutError):
             logger.warning("流式对话模型响应超时")
             yield ServerSentEvent(

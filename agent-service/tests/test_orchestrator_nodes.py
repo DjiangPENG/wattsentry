@@ -218,3 +218,28 @@ def test_route_node_builds_context_from_previous_turn(monkeypatch):
     assert captured["message"] == "本轮问题"
     assert "上轮对话工作流:recommendation_plan" in captured["context"]
     assert "上轮对话AI回复:上轮回答" in captured["context"]
+
+
+def test_orchestrator_requests_tool_stream(monkeypatch):
+    """父图必须在编译时注册 ToolCallTransformer，否则 v3 流拿不到工具 trace。"""
+    from langgraph.graph import END, START, StateGraph
+    from langgraph.prebuilt import ToolCallTransformer
+
+    from app.agents.schemas import AgentState
+
+    def make_stub():
+        builder = StateGraph(AgentState)
+        builder.add_node("noop", lambda state: {})
+        builder.add_edge(START, "noop")
+        builder.add_edge("noop", END)
+        return builder.compile()
+
+    async def fake_init_advisor():
+        return make_stub()
+
+    monkeypatch.setattr(orchestrator, "init_advisor", fake_init_advisor)
+    monkeypatch.setattr(orchestrator, "init_chitchat_agent", make_stub)
+
+    graph = asyncio.run(orchestrator.init_orchestrator(None))
+
+    assert ToolCallTransformer in graph.stream_transformers

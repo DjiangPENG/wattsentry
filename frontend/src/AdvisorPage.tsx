@@ -10,7 +10,7 @@ import {
   SendOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Input, Modal, Spin } from 'antd';
+import { Button, Dropdown, Input, Modal, Spin, Tooltip } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
@@ -410,7 +410,12 @@ export function AdvisorPage({
     } catch {
       // 存储不可用时只在当前页面生效
     }
-    if (!next) clearSuggestion();
+    if (!next) {
+      clearSuggestion();
+    } else if (activeId) {
+      // 打开后立即为当前会话补一条建议，不必等下一轮对话
+      void requestSuggestionFor(activeId);
+    }
   }
 
   function acceptSuggestion(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -950,6 +955,24 @@ export function AdvisorPage({
                 {suggestion}
               </span>
             ) : null}
+            <Tooltip
+              title={
+                suggestionEnabled
+                  ? '追问建议已开启，点击关闭'
+                  : '追问建议已关闭，点击开启'
+              }
+            >
+              <button
+                type="button"
+                className="composer-icon-btn"
+                data-on={suggestionEnabled || undefined}
+                onClick={toggleSuggestion}
+                aria-pressed={suggestionEnabled}
+                aria-label="追问建议"
+              >
+                <BulbOutlined />
+              </button>
+            </Tooltip>
             <Button
               className="send-btn"
               type="primary"
@@ -968,14 +991,6 @@ export function AdvisorPage({
             <span className="composer-hint__shortcut">
               Enter 发送 · Shift + Enter 换行
             </span>
-            <button
-              type="button"
-              className="composer-hint__toggle"
-              onClick={toggleSuggestion}
-              aria-pressed={suggestionEnabled}
-            >
-              建议：{suggestionEnabled ? '开' : '关'}
-            </button>
           </p>
         </div>
       </section>

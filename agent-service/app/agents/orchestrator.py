@@ -4,6 +4,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolCallTransformer
 from langgraph.types import Command
 from app.agents.advisor import init_advisor
 from app.agents.clarify import clarify_node, needs_clarification
@@ -159,4 +160,9 @@ async def init_orchestrator(
     builder.add_edge("human_handoff", END)
     builder.add_edge("fallback", END)
 
-    return builder.compile(checkpointer=checkpointer)
+    # v3 流的 stream_mode 由顶层 transformers 决定；子图里注册的
+    # ToolCallTransformer 不会让父图请求 tools 通道，工具 trace 会丢失。
+    return builder.compile(
+        checkpointer=checkpointer,
+        transformers=[ToolCallTransformer],
+    )

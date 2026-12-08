@@ -112,6 +112,12 @@ async def save_ops_plan(
         reason = decision.get("reject_reason")
         return {"message": f"用户取消保存运维方案, 原因:{reason or '未填写'}"}
 
+    interrupt_id = decision.get("_interrupt_id")
+    thread_id = str((runtime.config.get("configurable") or {}).get("thread_id") or "")
+    idempotency_key = (
+        f"{thread_id}:{interrupt_id}" if thread_id and interrupt_id else None
+    )
+
     async with AsyncSessionFactory() as session:
         if action == "edit":
             document_service = DocumentService(session)
@@ -128,6 +134,7 @@ async def save_ops_plan(
         plan_id = await service.create_plan(
             user_id=runtime.context.user_id,
             data=plan,
+            idempotency_key=idempotency_key,
         )
 
     return {

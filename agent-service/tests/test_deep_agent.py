@@ -328,7 +328,10 @@ def test_save_ops_plan_interrupt_reject(monkeypatch):
         return {"action": "reject", "reject_reason": "不需要"}
 
     monkeypatch.setattr(tools, "interrupt", fake_interrupt)
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -357,12 +360,15 @@ def test_save_ops_plan_interrupt_approve(monkeypatch):
         def __init__(self, session):
             self.session = session
 
-        async def create_plan(self, user_id, data):
+        async def create_plan(self, user_id, data, *, idempotency_key=None):
             return uuid4()
 
     monkeypatch.setattr(tools, "AsyncSessionFactory", lambda: _Session())
     monkeypatch.setattr(tools, "OpsPlanService", _Service)
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -412,14 +418,17 @@ def test_save_ops_plan_edit_saves_validated_plan(monkeypatch):
         def __init__(self, session):
             self.session = session
 
-        async def create_plan(self, user_id, data):
+        async def create_plan(self, user_id, data, *, idempotency_key=None):
             saved.append((user_id, data))
             return uuid4()
 
     monkeypatch.setattr(tools, "AsyncSessionFactory", lambda: _Session())
     monkeypatch.setattr(tools, "DocumentService", _DocumentService)
     monkeypatch.setattr(tools, "OpsPlanService", _Service)
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -439,7 +448,10 @@ def test_save_ops_plan_edit_invalid_shape_does_not_save(monkeypatch):
         "AsyncSessionFactory",
         lambda: (_ for _ in ()).throw(AssertionError("不应打开数据库会话")),
     )
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -466,14 +478,17 @@ def test_save_ops_plan_edit_missing_doc_does_not_save(monkeypatch):
         def __init__(self, session):
             self.session = session
 
-        async def create_plan(self, user_id, data):
+        async def create_plan(self, user_id, data, *, idempotency_key=None):
             saved.append(data)
             return uuid4()
 
     monkeypatch.setattr(tools, "AsyncSessionFactory", lambda: _Session())
     monkeypatch.setattr(tools, "DocumentService", _DocumentService)
     monkeypatch.setattr(tools, "OpsPlanService", _Service)
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -483,7 +498,10 @@ def test_save_ops_plan_edit_missing_doc_does_not_save(monkeypatch):
 
 def test_save_ops_plan_non_dict_decision_is_rejected(monkeypatch):
     monkeypatch.setattr(tools, "interrupt", lambda payload: "approve")
-    runtime = SimpleNamespace(context=SimpleNamespace(user_id=1))
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+    )
 
     result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
 
@@ -539,11 +557,17 @@ def test_chat_forwards_interrupt_and_resume_decision():
     service_obj.repository = _FakeRepository()
     decision = {"interrupt-1": {"action": "approve"}}
     request = ChatRequest(thread_id=uuid4(), decision=decision)
+    preflight = service.ChatPreflight(
+        config={"configurable": {"thread_id": str(request.thread_id)}},
+        resume=decision,
+        snapshot=None,
+        pending_interrupts={"interrupt-1": {"kind": "plan"}},
+    )
 
     async def collect():
         return [
             event
-            async for event in service_obj.stream_chat(1, request)
+            async for event in service_obj.stream_chat(1, request, preflight)
         ]
 
     events = asyncio.run(collect())

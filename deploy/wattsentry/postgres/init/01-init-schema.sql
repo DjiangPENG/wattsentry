@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS ops_plans (
     user_profile JSONB NOT NULL DEFAULT '{}'::jsonb,
     item_count INTEGER NOT NULL DEFAULT 0,
     status VARCHAR(30) NOT NULL DEFAULT 'draft',
+    idempotency_key VARCHAR(80),
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_ops_plans_status CHECK (status IN ('draft', 'confirmed')),
@@ -110,6 +111,10 @@ CREATE TABLE IF NOT EXISTS ops_plans (
 
 CREATE INDEX IF NOT EXISTS idx_ops_plans_user_updated
     ON ops_plans (user_id, updated_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_ops_plans_idempotency_key
+    ON ops_plans (idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS ops_plan_items (
     id UUID PRIMARY KEY,

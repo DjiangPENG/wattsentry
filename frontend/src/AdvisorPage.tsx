@@ -523,8 +523,13 @@ export function AdvisorPage({
         { [interrupt.id]: value },
       );
     } catch (reason) {
-      setPendingInterrupts((current) => mergeInterrupts(current, [interrupt]));
-      handleError(reason);
+      if (reason instanceof ApiError && reason.code === 'INTERRUPT_CONSUMED') {
+        // 该确认已被处理，不再把卡片放回待确认列表
+        handleError(reason);
+      } else {
+        setPendingInterrupts((current) => mergeInterrupts(current, [interrupt]));
+        handleError(reason);
+      }
     } finally {
       setSending(false);
       setMessages((current) => {
@@ -562,6 +567,10 @@ export function AdvisorPage({
         ),
       );
     } catch (reason) {
+      if (reason instanceof ApiError && reason.code === 'CHAT_BUSY') {
+        // 发送时已清空输入框，会话忙时把内容放回去，避免用户重输
+        setInput(content);
+      }
       handleError(reason);
     } finally {
       setSending(false);
@@ -614,6 +623,14 @@ export function AdvisorPage({
   function handleError(reason: unknown) {
     if (reason instanceof ApiError && reason.status === 401) {
       onSessionExpired();
+      return;
+    }
+    if (reason instanceof ApiError && reason.code === 'CHAT_BUSY') {
+      setError('该会话正在生成回复，请稍后再试');
+      return;
+    }
+    if (reason instanceof ApiError && reason.code === 'INTERRUPT_CONSUMED') {
+      setError('该确认已处理，请刷新会话');
       return;
     }
     setError(reason instanceof Error ? reason.message : '请求失败，请稍后重试');

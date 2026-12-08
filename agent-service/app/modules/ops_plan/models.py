@@ -1,7 +1,7 @@
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import BigInteger, ForeignKey, Integer, String, Text, text
+from sqlalchemy import BigInteger, ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,6 +12,15 @@ class OpsPlan(Base, CreateAtMixin, UpdateAtMixin):
     """网优方案"""
 
     __tablename__ = "ops_plans"
+    __table_args__ = (
+        # 空值不参与唯一约束，手工创建的方案不受影响
+        Index(
+            "uk_ops_plans_idempotency_key",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -37,6 +46,7 @@ class OpsPlan(Base, CreateAtMixin, UpdateAtMixin):
         default="draft",  # draft 草稿，后续可扩展为已确认等状态
         server_default="draft",
     )
+    idempotency_key: Mapped[str | None] = mapped_column(String(80))
 
 
 class OpsPlanItem(Base, CreateAtMixin, UpdateAtMixin):

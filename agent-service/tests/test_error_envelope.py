@@ -104,12 +104,26 @@ def _chat_request() -> ChatRequest:
     return ChatRequest(thread_id=uuid4(), message="你好")
 
 
+def _preflight(request: ChatRequest):
+    return service.ChatPreflight(
+        config={"configurable": {"thread_id": str(request.thread_id)}},
+        resume=None,
+        snapshot=None,
+        pending_interrupts={},
+    )
+
+
 def _collect_events(agent, request: ChatRequest):
     service_obj = service.ChatService(object(), agent)
     service_obj.repository = _FakeRepository()
 
     async def run():
-        return [event async for event in service_obj.stream_chat(1, request)]
+        return [
+            event
+            async for event in service_obj.stream_chat(
+                1, request, _preflight(request)
+            )
+        ]
 
     return asyncio.run(run())
 

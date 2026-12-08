@@ -1,8 +1,8 @@
 import json
 import time
 from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from typing import Any
-from uuid import UUID
 
 from aiostream import stream as astream
 from fastapi.encoders import jsonable_encoder
@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ApplicationError, error_envelope
 from app.core.logging import get_logger
+from app.modules.chat.exceptions import InterruptConsumedError
 from app.modules.chat.schemas import ChatRequest
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
 from app.modules.chat_thread.repository import ChatThreadRepository
@@ -30,6 +31,49 @@ RETRIEVAL_TOOL_NAME = "retrieve_document_chunks"
 
 _ERROR_HINTS = ("失败", "超时", "不可用", "错误")
 _MAX_TRACE_OUTPUT = 12000
+
+
+def _collect_pending_interrupts(snapshot: Any) -> dict[str, Any]:
+    """汇总快照与各任务里的待恢复中断，按 id 去重。"""
+    pending: dict[str, Any] = {}
+    for item in getattr(snapshot, "interrupts", None) or []:
+        pending[item.id] = item.value
+    for task in getattr(snapshot, "tasks", None) or []:
+        for item in getattr(task, "interrupts", None) or []:
+            pending.setdefault(item.id, item.value)
+    return pending
+
+
+def _build_resume(
+    decision: dict[str, Any],
+    pending: dict[str, Any],
+) -> dict[str, Any]:
+    """把前端提交的恢复映射转成 Command(resume=...)，并给 plan 中断注入幂等 id。"""
+    resume: dict[str, Any] = {}
+    for interrupt_id, value in decision.items():
+        pending_value = pending.get(interrupt_id)
+        if (
+            isinstance(pending_value, dict)
+            and pending_value.get("kind") == "plan"
+            and isinstance(value, dict)
+        ):
+            value = {**value, "_interrupt_id": interrupt_id}
+        resume[interrupt_id] = value
+    return resume
+
+
+@dataclass
+class ChatPreflight:
+    """流开始前完成的校验结果；数据库连接此时已经归还。"""
+
+    config: dict[str, Any]
+    resume: dict[str, Any] | None
+    snapshot: Any
+    pending_interrupts: dict[str, Any]
+
+    @property
+    def has_pending_interrupt(self) -> bool:
+        return bool(self.pending_interrupts)
 
 # 工具函数名只在后端内部使用，前端展示统一的用户可读名称
 TOOL_LABELS = {
@@ -232,23 +276,55 @@ def _summarize_tool_output(output: Any) -> tuple[str, bool]:
 
 class ChatService:
     def __init__(self, session: AsyncSession, agent: CompiledStateGraph):
+        self.session = session
         self.repository = ChatThreadRepository(session)
         self.agent = agent
 
-    async def ensure_thread_owned(self, user_id: int, thread_id: UUID) -> None:
-        # 在开始流式返回之前校验，这样「会话不存在」还能返回正常的 400
-        thread = await self.repository.find_owned(thread_id, user_id)
+    async def preflight(self, user_id: int, request: ChatRequest) -> ChatPreflight:
+        """流开始前的全部校验：归属、中断幂等、结束只读事务释放连接。"""
+        thread = await self.repository.find_owned(request.thread_id, user_id)
         if thread is None:
             raise ChatThreadNotFoundError
 
-    async def _drop_orphan_tool_calls(self, config: dict) -> None:
+        config = {"configurable": {"thread_id": str(request.thread_id)}}
+        snapshot = await self.agent.aget_state(config)
+        pending = _collect_pending_interrupts(snapshot)
+
+        resume = None
+        if request.decision:
+            missing = [key for key in request.decision if key not in pending]
+            if missing:
+                raise InterruptConsumedError
+            resume = _build_resume(request.decision, pending)
+
+        # 预检查询会开启 autobegin 事务；commit 后连接回到池中，
+        # 后续 SSE 流不再占用业务连接。
+        await self.session.commit()
+
+        return ChatPreflight(
+            config=config,
+            resume=resume,
+            snapshot=snapshot,
+            pending_interrupts=pending,
+        )
+
+    async def _drop_orphan_tool_calls(
+        self,
+        config: dict,
+        snapshot: Any,
+        has_pending_interrupt: bool,
+    ) -> None:
         """清理历史里没有对应 ToolMessage 的 AI 工具调用。
 
         客户端在工具执行期间断开连接时，checkpoint 里会留下「AI 声明了 tool_calls，
         但没有工具结果」的残缺历史，后续请求会被模型以 400 拒绝。这里把这类消息删掉，
         让会话可以继续使用。
+
+        存在待恢复中断时不能清理：此时工具本来就还没返回 ToolMessage。
         """
-        snapshot = await self.agent.aget_state(config)
+        if has_pending_interrupt:
+            return
+
         messages = (snapshot.values or {}).get("messages", []) if snapshot else []
         if not messages:
             return
@@ -361,25 +437,24 @@ class ChatService:
         self,
         user_id: int,
         request: ChatRequest,
+        preflight: ChatPreflight,
     ) -> AsyncIterator[ServerSentEvent]:
-        # 1.校验会话是否属于当前用户
-        thread = await self.repository.find_owned(
-            request.thread_id,
-            user_id,
+        # 会话归属与中断校验已在 preflight 完成，这里直接消费结果
+        config = preflight.config
+        # 上一次流被中断时可能留下孤立 tool_calls，先清理再继续；
+        # 存在待恢复中断时跳过，避免误删正在等待恢复的 tool_call。
+        await self._drop_orphan_tool_calls(
+            config,
+            preflight.snapshot,
+            preflight.has_pending_interrupt,
         )
-        if thread is None:
-            raise ChatThreadNotFoundError
-
-        config = {"configurable": {"thread_id": str(request.thread_id)}}  # 会话记忆的钥匙
-        # 上一次流被中断时可能留下孤立 tool_calls，先清理再继续
-        await self._drop_orphan_tool_calls(config)
 
         # 2.校验通过后，调用Agent
 
-        # 2.1.准备Agent输入
-        if request.decision:
+        # 2.1.准备Agent输入（恢复映射已在预检中校验并注入幂等 id）
+        if preflight.resume is not None:
             # 用户在确认框里做了选择：用 Command(resume=...) 从上次中断处继续
-            _input = Command(resume=request.decision)
+            _input = Command(resume=preflight.resume)
         else:
             # 普通新消息
             _input = {"messages": [HumanMessage(content=request.message or "")]}

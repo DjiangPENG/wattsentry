@@ -81,11 +81,17 @@ def _collect(agent):
     service_obj = service.ChatService(object(), agent)
     service_obj.repository = _FakeRepository()
     request = ChatRequest(thread_id=uuid4(), message="你好")
+    preflight = service.ChatPreflight(
+        config={"configurable": {"thread_id": str(request.thread_id)}},
+        resume=None,
+        snapshot=None,
+        pending_interrupts={},
+    )
 
     async def run():
         return [
             event
-            async for event in service_obj.stream_chat(1, request)
+            async for event in service_obj.stream_chat(1, request, preflight)
         ]
 
     return asyncio.run(run())

@@ -143,3 +143,7 @@ export interface ChatHistory {
   messages: ChatMessage[];
   interrupt?: InterruptPayload[] | null;
 }
+
+export interface SuggestionResponse {
+  suggestion: string | null;
+}

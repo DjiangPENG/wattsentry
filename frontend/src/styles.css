@@ -1959,6 +1959,7 @@ a {
   margin: 0 auto;
   max-width: 860px;
   padding: 8px 8px 8px 18px;
+  position: relative;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -1986,6 +1987,21 @@ a {
 .chat-composer .ant-input:focus {
   border: 0;
   box-shadow: none;
+}
+
+.composer-suggestion {
+  color: var(--muted-2);
+  font-size: 13.5px;
+  left: 18px;
+  line-height: 1.7;
+  overflow: hidden;
+  padding: 9px 0;
+  pointer-events: none;
+  position: absolute;
+  right: 58px;
+  text-overflow: ellipsis;
+  top: 8px;
+  white-space: nowrap;
 }
 
 .send-btn.ant-btn {
@@ -2016,6 +2032,25 @@ a {
   font-size: 11px;
   margin: 8px 0 0;
   text-align: center;
+}
+
+.composer-hint__accept {
+  color: var(--emerald);
+}
+
+.composer-hint__toggle {
+  background: none;
+  border: 0;
+  color: var(--muted-2);
+  cursor: pointer;
+  font-size: 11px;
+  margin-left: 8px;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.composer-hint__toggle:hover {
+  color: var(--ink-2);
 }
 
 /* ---------- Ant Design surfaces ---------- */
@@ -2287,7 +2322,7 @@ a {
     padding: 10px 14px 14px;
   }
 
-  .composer-hint {
+  .composer-hint__shortcut {
     display: none;
   }
 }

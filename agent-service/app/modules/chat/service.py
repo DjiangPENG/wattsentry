@@ -3,6 +3,7 @@ import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
+from uuid import UUID
 
 from aiostream import stream as astream
 from fastapi.encoders import jsonable_encoder
@@ -14,9 +15,14 @@ from langgraph.types import Command
 from openai import APITimeoutError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.suggestion import generate_suggestion
+from app.core.config import settings
 from app.core.exceptions import ApplicationError, error_envelope
 from app.core.logging import get_logger
-from app.modules.chat.exceptions import InterruptConsumedError
+from app.modules.chat.exceptions import (
+    InterruptConsumedError,
+    SuggestionThreadNotFoundError,
+)
 from app.modules.chat.schemas import ChatRequest
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
 from app.modules.chat_thread.repository import ChatThreadRepository
@@ -307,6 +313,23 @@ class ChatService:
             snapshot=snapshot,
             pending_interrupts=pending,
         )
+
+    async def suggest(self, user_id: int, thread_id: UUID) -> str | None:
+        """基于会话最近消息生成一句追问建议；无法生成时返回 None。"""
+        if not settings.llm.suggestion_enabled:
+            return None
+
+        thread = await self.repository.find_owned(thread_id, user_id)
+        if thread is None:
+            raise SuggestionThreadNotFoundError
+
+        # 归属校验后归还业务连接，模型调用期间不占用数据库连接
+        await self.session.commit()
+
+        config = {"configurable": {"thread_id": str(thread_id)}}
+        snapshot = await self.agent.aget_state(config)
+        messages = (snapshot.values or {}).get("messages", []) if snapshot else []
+        return await generate_suggestion(messages)
 
     async def _drop_orphan_tool_calls(
         self,

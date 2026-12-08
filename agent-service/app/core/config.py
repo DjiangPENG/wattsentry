@@ -66,6 +66,7 @@ class LLMSettings(EnvSettings):
         alias="BASE_URL",
         default="https://api.deepseek.com",
     )
+    suggestion_enabled: bool = Field(alias="CHAT_SUGGESTION_ENABLED", default=True)
 
 class LoggingSettings(EnvSettings):
     """日志相关配置"""

@@ -10,7 +10,7 @@ from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.models import User
 
 from .exceptions import ChatBusyError
-from .schemas import ChatRequest
+from .schemas import ChatRequest, SuggestionRequest, SuggestionResponse
 from .service import ChatPreflight, ChatService
 from .thread_lock import thread_locks
 
@@ -58,3 +58,13 @@ async def chat(
     request, user_id, service, preflight = context
     async for sse in service.stream_chat(user_id, request, preflight):
         yield sse
+
+
+@router.post("/suggestion", response_model=SuggestionResponse)
+async def suggest(
+    payload: SuggestionRequest,
+    user: User = Depends(get_current_user),
+    service: ChatService = Depends(get_chat_service),
+):
+    suggestion = await service.suggest(user.id, payload.thread_id)
+    return SuggestionResponse(suggestion=suggestion)

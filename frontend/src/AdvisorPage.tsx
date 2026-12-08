@@ -12,6 +12,7 @@ import {
 } from '@ant-design/icons';
 import { Button, Dropdown, Input, Modal, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 
 import {
   ApiError,
@@ -20,6 +21,7 @@ import {
   getChatHistory,
   listChatThreads,
   renameChatThread,
+  requestSuggestion,
   streamChat,
 } from './api';
 import { BrandMark } from './BrandMark';
@@ -42,6 +44,18 @@ const SUGGESTIONS = [
   '电池簇压差持续偏大，巡检时要重点看哪些项？',
   '并网点功率因数考核不达标，处置流程是什么？',
 ];
+
+const SUGGESTION_PREF_KEY = 'wattsentry_suggestion_enabled';
+const COMPOSER_PLACEHOLDER =
+  '描述你的储能运维问题，例如：PCS 报 E-021 过温降额，应该怎么排查？';
+
+function readSuggestionPreference(): boolean {
+  try {
+    return window.localStorage.getItem(SUGGESTION_PREF_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
 
 function formatThreadTime(value: string): string {
   const date = new Date(value);
@@ -315,8 +329,16 @@ export function AdvisorPage({
   const [activeSource, setActiveSource] = useState<SourceItem | null>(null);
   const [renameTitle, setRenameTitle] = useState('');
   const [renamingSaving, setRenamingSaving] = useState(false);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [suggestionEnabled, setSuggestionEnabled] = useState(
+    readSuggestionPreference,
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const draftConsumedRef = useRef<string | null>(null);
+  const inputRef = useRef('');
+  const suggestionEnabledRef = useRef(suggestionEnabled);
+  const suggestionAbortRef = useRef<AbortController | null>(null);
+  const suggestionSeqRef = useRef(0);
 
   useEffect(() => {
     loadThreads();
@@ -335,6 +357,70 @@ export function AdvisorPage({
     const node = scrollRef.current;
     if (node) node.scrollTop = node.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+
+  useEffect(() => {
+    suggestionEnabledRef.current = suggestionEnabled;
+  }, [suggestionEnabled]);
+
+  useEffect(
+    () => () => {
+      suggestionSeqRef.current += 1;
+      suggestionAbortRef.current?.abort();
+    },
+    [],
+  );
+
+  function clearSuggestion() {
+    suggestionSeqRef.current += 1;
+    suggestionAbortRef.current?.abort();
+    suggestionAbortRef.current = null;
+    setSuggestion(null);
+  }
+
+  async function requestSuggestionFor(threadId: string) {
+    if (!suggestionEnabledRef.current) return;
+
+    clearSuggestion();
+    const seq = suggestionSeqRef.current;
+    const controller = new AbortController();
+    suggestionAbortRef.current = controller;
+
+    try {
+      const text = await requestSuggestion(threadId, controller.signal);
+      if (seq !== suggestionSeqRef.current || !text) return;
+      if (inputRef.current.trim()) return;
+      setSuggestion(text);
+    } finally {
+      if (suggestionAbortRef.current === controller) {
+        suggestionAbortRef.current = null;
+      }
+    }
+  }
+
+  function toggleSuggestion() {
+    const next = !suggestionEnabled;
+    setSuggestionEnabled(next);
+    suggestionEnabledRef.current = next;
+    try {
+      window.localStorage.setItem(SUGGESTION_PREF_KEY, next ? '1' : '0');
+    } catch {
+      // 存储不可用时只在当前页面生效
+    }
+    if (!next) clearSuggestion();
+  }
+
+  function acceptSuggestion(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!suggestion || input || event.nativeEvent.isComposing) return;
+    if (event.key !== 'Tab' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    setInput(suggestion);
+    inputRef.current = suggestion;
+    setSuggestion(null);
+  }
 
   async function loadThreads() {
     setLoadingThreads(true);
@@ -359,6 +445,7 @@ export function AdvisorPage({
   }
 
   async function openThread(threadId: string) {
+    clearSuggestion();
     setActiveId(threadId);
     setActiveSource(null);
     setLoadingHistory(true);
@@ -375,6 +462,7 @@ export function AdvisorPage({
   }
 
   async function newThread() {
+    clearSuggestion();
     try {
       const thread = await createChatThread('储能运维咨询');
       setThreads((current) => [thread, ...current]);
@@ -492,12 +580,14 @@ export function AdvisorPage({
   }
 
   function receiveInterrupt(payload: InterruptPayload) {
+    clearSuggestion();
     setSending(false);
     setPendingInterrupts((current) => mergeInterrupts(current, [payload]));
   }
 
   async function respondToInterrupt(interrupt: InterruptPayload, value: unknown) {
     if (!activeId || sending) return;
+    clearSuggestion();
     setPendingInterrupts((current) =>
       current.filter((item) => item.id !== interrupt.id),
     );
@@ -508,6 +598,10 @@ export function AdvisorPage({
       { role: 'assistant', content: '', trace: [], additional_info: {} },
     ]);
 
+    let completed = false;
+    let interrupted = false;
+    let failed = false;
+
     try {
       await streamChat(
         activeId,
@@ -516,13 +610,23 @@ export function AdvisorPage({
           onMessage: appendAssistantChunk,
           onTrace: upsertTraceStep,
           onSources: mergeSources,
-          onError: (message) => setError(message),
-          onDone: () => setSending(false),
-          onInterrupt: receiveInterrupt,
+          onError: (message) => {
+            failed = true;
+            setError(message);
+          },
+          onDone: () => {
+            if (!interrupted && !failed) completed = true;
+            setSending(false);
+          },
+          onInterrupt: (payload) => {
+            interrupted = true;
+            receiveInterrupt(payload);
+          },
         },
         { [interrupt.id]: value },
       );
     } catch (reason) {
+      failed = true;
       if (reason instanceof ApiError && reason.code === 'INTERRUPT_CONSUMED') {
         // 该确认已被处理，不再把卡片放回待确认列表
         handleError(reason);
@@ -538,10 +642,14 @@ export function AdvisorPage({
           ? current.slice(0, -1)
           : current;
       });
+      if (completed && !interrupted && !failed) {
+        void requestSuggestionFor(activeId);
+      }
     }
   }
 
   async function sendMessage(content: string, threadId: string) {
+    clearSuggestion();
     setSending(true);
     setError(null);
     setMessages((current) => [
@@ -550,14 +658,27 @@ export function AdvisorPage({
       { role: 'assistant', content: '', trace: [], additional_info: {} },
     ]);
 
+    let completed = false;
+    let interrupted = false;
+    let failed = false;
+
     try {
       await streamChat(threadId, content, {
         onMessage: appendAssistantChunk,
         onTrace: upsertTraceStep,
         onSources: mergeSources,
-        onError: (message) => setError(message),
-        onDone: () => setSending(false),
-        onInterrupt: receiveInterrupt,
+        onError: (message) => {
+          failed = true;
+          setError(message);
+        },
+        onDone: () => {
+          if (!interrupted && !failed) completed = true;
+          setSending(false);
+        },
+        onInterrupt: (payload) => {
+          interrupted = true;
+          receiveInterrupt(payload);
+        },
       });
       setThreads((current) =>
         current.map((thread) =>
@@ -567,6 +688,7 @@ export function AdvisorPage({
         ),
       );
     } catch (reason) {
+      failed = true;
       if (reason instanceof ApiError && reason.code === 'CHAT_BUSY') {
         // 发送时已清空输入框，会话忙时把内容放回去，避免用户重输
         setInput(content);
@@ -581,6 +703,9 @@ export function AdvisorPage({
           ? current.slice(0, -1)
           : current;
       });
+      if (completed && !interrupted && !failed) {
+        void requestSuggestionFor(threadId);
+      }
     }
   }
 
@@ -593,6 +718,8 @@ export function AdvisorPage({
     }
 
     setInput('');
+    inputRef.current = '';
+    clearSuggestion();
     await sendMessage(content, activeId);
   }
 
@@ -621,6 +748,7 @@ export function AdvisorPage({
   }
 
   function handleError(reason: unknown) {
+    clearSuggestion();
     if (reason instanceof ApiError && reason.status === 401) {
       onSessionExpired();
       return;
@@ -801,9 +929,15 @@ export function AdvisorPage({
           <div className="chat-composer">
             <Input.TextArea
               value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="描述你的储能运维问题，例如：PCS 报 E-021 过温降额，应该怎么排查？"
+              onChange={(event) => {
+                const value = event.target.value;
+                setInput(value);
+                inputRef.current = value;
+                if (value) clearSuggestion();
+              }}
+              placeholder={suggestion && !input ? '' : COMPOSER_PLACEHOLDER}
               autoSize={{ minRows: 1, maxRows: 4 }}
+              onKeyDown={acceptSuggestion}
               onPressEnter={(event) => {
                 if (!event.shiftKey) {
                   event.preventDefault();
@@ -811,6 +945,11 @@ export function AdvisorPage({
                 }
               }}
             />
+            {suggestion && !input ? (
+              <span className="composer-suggestion" aria-hidden="true">
+                {suggestion}
+              </span>
+            ) : null}
             <Button
               className="send-btn"
               type="primary"
@@ -822,7 +961,22 @@ export function AdvisorPage({
               aria-label="发送"
             />
           </div>
-          <p className="composer-hint">Enter 发送 · Shift + Enter 换行</p>
+          <p className="composer-hint">
+            {suggestion && !input ? (
+              <span className="composer-hint__accept">Tab 采纳建议 · </span>
+            ) : null}
+            <span className="composer-hint__shortcut">
+              Enter 发送 · Shift + Enter 换行
+            </span>
+            <button
+              type="button"
+              className="composer-hint__toggle"
+              onClick={toggleSuggestion}
+              aria-pressed={suggestionEnabled}
+            >
+              建议：{suggestionEnabled ? '开' : '关'}
+            </button>
+          </p>
         </div>
       </section>
 

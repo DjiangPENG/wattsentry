@@ -21,3 +21,15 @@ class ChatRequest(BaseModel):
             raise ValueError("message 和 decision 至少提供一个")
         return self
 
+
+class SuggestionRequest(BaseModel):
+    """对话建议请求"""
+
+    thread_id: UUID
+
+
+class SuggestionResponse(BaseModel):
+    """对话建议响应；null 表示当前没有可展示的建议"""
+
+    suggestion: str | None = None
+

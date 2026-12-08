@@ -6,6 +6,7 @@ import type {
   KnowledgeDocument,
   ProfileSummary,
   SourceMap,
+  SuggestionResponse,
   TraceStep,
   UserSummary,
 } from './types';
@@ -238,6 +239,25 @@ export function renameChatThread(threadId: string, title: string): Promise<ChatT
 
 export async function deleteChatThread(threadId: string): Promise<void> {
   await request<void>(`/chat-threads/${threadId}`, { method: 'DELETE' });
+}
+
+export async function requestSuggestion(
+  threadId: string,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  try {
+    const data = await request<SuggestionResponse>('/chat/suggestion', {
+      method: 'POST',
+      body: JSON.stringify({ thread_id: threadId }),
+      signal,
+    });
+    return typeof data?.suggestion === 'string' && data.suggestion
+      ? data.suggestion
+      : null;
+  } catch {
+    // 建议是增强体验，失败或取消时不打断用户
+    return null;
+  }
 }
 
 export async function streamChat(

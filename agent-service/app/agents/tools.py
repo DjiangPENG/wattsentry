@@ -164,9 +164,11 @@ async def retrieve_document_chunks(
     # 每次检索生成独立前缀，避免同一轮多次检索的局部编号互相覆盖
     ref_prefix = f"ref-{uuid4().hex[:6]}"
     try:
+        # 首次加载模型可能耗时；放到工作线程，避免阻塞事件循环
+        runtime = await asyncio.to_thread(get_rag)
         # 检索依赖 Ollama/Milvus，外部服务不可用时会一直挂着，必须设超时
         result = await asyncio.wait_for(
-            get_rag().retriever.retrieve_assembled(
+            runtime.retriever.retrieve_assembled(
                 query,
                 k,
                 doc_id,

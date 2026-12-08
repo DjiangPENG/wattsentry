@@ -46,7 +46,7 @@ def _emit_intent_trace(intent: str, reason: str, duration_ms: int) -> None:
     )
 
 
-def route_node(
+async def route_node(
     state: AgentState,
 ) -> Command:
     """意图识别节点，后续再完善"""
@@ -57,9 +57,9 @@ def route_node(
     message_text = state['messages'][-1].text or ""
     # 3.拼接上下文
     context = f"上轮对话工作流:{previous_workflow}\n上轮对话AI回复:{previous_ai_message}"
-    # 4.意图识别
+    # 4.意图识别（异步调用，避免占用检索共用的默认线程池）
     started = time.monotonic()
-    result = get_router().route(message_text, context)
+    result = await get_router().aroute(message_text, context)
     duration_ms = int((time.monotonic() - started) * 1000)
 
     # 4.1.返回str，说明是寒暄，直接返回固定回复，跳至END

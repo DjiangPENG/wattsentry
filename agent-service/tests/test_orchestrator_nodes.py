@@ -139,18 +139,20 @@ def test_route_node_string_result_ends_graph(monkeypatch):
     events = _capture_traces(monkeypatch)
     calls = []
 
-    def fake_route(message, context):
+    async def fake_route(message, context):
         calls.append((message, context))
         return "您好，有什么可以帮您？"
 
     monkeypatch.setattr(
         orchestrator,
         "get_router",
-        lambda: SimpleNamespace(route=fake_route),
+        lambda: SimpleNamespace(aroute=fake_route),
     )
 
-    command = orchestrator.route_node(
-        _state([HumanMessage("你好")], active_workflow="recommendation_plan")
+    command = asyncio.run(
+        orchestrator.route_node(
+            _state([HumanMessage("你好")], active_workflow="recommendation_plan")
+        )
     )
 
     assert command.goto == END
@@ -164,18 +166,18 @@ def test_route_node_string_result_ends_graph(monkeypatch):
 
 def test_route_node_routes_to_detected_intent(monkeypatch):
     events = _capture_traces(monkeypatch)
+    async def fake_aroute(message, context):
+        return RouteResult(intent="ticket", reason="进入ticket流程")
+
     monkeypatch.setattr(
         orchestrator,
         "get_router",
-        lambda: SimpleNamespace(
-            route=lambda message, context: RouteResult(
-                intent="ticket",
-                reason="进入ticket流程",
-            )
-        ),
+        lambda: SimpleNamespace(aroute=fake_aroute),
     )
 
-    command = orchestrator.route_node(_state([HumanMessage("要开工单")]))
+    command = asyncio.run(
+        orchestrator.route_node(_state([HumanMessage("要开工单")]))
+    )
 
     assert command.goto == "ticket"
     assert "messages" not in command.update
@@ -189,7 +191,7 @@ def test_route_node_builds_context_from_previous_turn(monkeypatch):
     _capture_traces(monkeypatch)
     captured = {}
 
-    def fake_route(message, context):
+    async def fake_route(message, context):
         captured["message"] = message
         captured["context"] = context
         return RouteResult(intent="fallback", reason="无法判断")
@@ -197,17 +199,19 @@ def test_route_node_builds_context_from_previous_turn(monkeypatch):
     monkeypatch.setattr(
         orchestrator,
         "get_router",
-        lambda: SimpleNamespace(route=fake_route),
+        lambda: SimpleNamespace(aroute=fake_route),
     )
 
-    orchestrator.route_node(
-        _state(
-            [
-                HumanMessage("上轮问题"),
-                AIMessage("上轮回答"),
-                HumanMessage("本轮问题"),
-            ],
-            active_workflow="recommendation_plan",
+    asyncio.run(
+        orchestrator.route_node(
+            _state(
+                [
+                    HumanMessage("上轮问题"),
+                    AIMessage("上轮回答"),
+                    HumanMessage("本轮问题"),
+                ],
+                active_workflow="recommendation_plan",
+            )
         )
     )
 

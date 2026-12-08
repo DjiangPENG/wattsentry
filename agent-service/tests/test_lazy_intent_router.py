@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from langchain_core.messages import HumanMessage
 from langgraph.graph import END
@@ -12,7 +14,7 @@ class _FakeRouter:
         self.result = result
         self.calls = []
 
-    def route(self, message: str, context: str):
+    async def aroute(self, message: str, context: str):
         self.calls.append((message, context))
         return self.result
 
@@ -50,11 +52,13 @@ def test_route_node_uses_get_router(monkeypatch):
         lambda: (lambda payload: None),
     )
 
-    command = orchestrator.route_node(
-        {
-            "messages": [HumanMessage("帮我查工单")],
-            "active_workflow": "",
-        }
+    command = asyncio.run(
+        orchestrator.route_node(
+            {
+                "messages": [HumanMessage("帮我查工单")],
+                "active_workflow": "",
+            }
+        )
     )
 
     assert router.calls == [("帮我查工单", "上轮对话工作流:\n上轮对话AI回复:")]
@@ -71,11 +75,13 @@ def test_route_node_keeps_social_reply_path(monkeypatch):
         lambda: (lambda payload: None),
     )
 
-    command = orchestrator.route_node(
-        {
-            "messages": [HumanMessage("你好")],
-            "active_workflow": "",
-        }
+    command = asyncio.run(
+        orchestrator.route_node(
+            {
+                "messages": [HumanMessage("你好")],
+                "active_workflow": "",
+            }
+        )
     )
 
     assert command.goto == END

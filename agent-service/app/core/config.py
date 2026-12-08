@@ -146,6 +146,8 @@ class RAGSettings(EnvSettings):
     dashscope_api_key: str | None = Field(alias="DASHSCOPE_API_KEY", default=None)
     max_tokens: int = Field(alias="RAG_MAX_TOKENS", default=32768)
     reserve_tokens: int = Field(alias="RAG_RESERVE_TOKENS", default=2048)
+    query_concurrency: int = Field(alias="RAG_QUERY_CONCURRENCY", default=2)  # 同时编码的 query 数上限
+    warmup_on_startup: bool = Field(alias="RAG_WARMUP_ON_STARTUP", default=False)  # 启动时后台预热
 
     @property
     def recall_k(self) -> dict[str, int]:

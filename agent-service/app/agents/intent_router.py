@@ -1,6 +1,6 @@
 import re
 from threading import Lock
-from typing import Literal
+from typing import Literal, cast
 
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -47,16 +47,13 @@ class IntentRouter:
         # 1.简单寒暄优先使用规则处理
         social_intent = match_social_intent(message)
         if social_intent:
-            return response_by_social_intent(social_intent)
+            response = response_by_social_intent(social_intent)
+            if response is not None:
+                return response
 
         # 2.非寒暄消息，交给模型识别
         try:
-            result = self.route_model.invoke(
-                [
-                    SystemMessage(content=SYSTEM_PROMPT),
-                    HumanMessage(f"历史对话信息：{context}\n用户本轮消息：{message}\n"),
-                ]
-            )
+            result = self.route_model.invoke(self._route_messages(message, context))
             logger.info("模型意图识别完成", route_result=result)
             return result
         except Exception:
@@ -67,12 +64,44 @@ class IntentRouter:
                 reason="模型意图识别失败",
             )
 
+    async def aroute(
+        self,
+        message: str,
+        context: str,
+    ) -> RouteResult | str:
+        # 规则匹配保持同步，模型调用异步执行，避免占用默认线程池
+        social_intent = match_social_intent(message)
+        if social_intent:
+            response = response_by_social_intent(social_intent)
+            if response is not None:
+                return response
+
+        try:
+            result = await self.route_model.ainvoke(
+                self._route_messages(message, context)
+            )
+            logger.info("模型意图识别完成", route_result=result)
+            return result
+        except Exception:
+            logger.exception("模型意图识别失败")
+            return RouteResult(
+                intent="fallback",
+                reason="模型意图识别失败",
+            )
+
+    @staticmethod
+    def _route_messages(message: str, context: str) -> list[SystemMessage | HumanMessage]:
+        return [
+            SystemMessage(content=SYSTEM_PROMPT),
+            HumanMessage(f"历史对话信息：{context}\n用户本轮消息：{message}\n"),
+        ]
+
 # 基于规则的识别是否为寒暄
 
 # 寒暄类型枚举
 SocialIntent = Literal["greeting", "thanks", "goodbye"]
 # 寒暄的匹配规则
-SOCIAL_PATTERNS = {
+SOCIAL_PATTERNS: dict[SocialIntent, tuple[str, ...]] = {
     "greeting": (
         r"(你|您)?好(呀|啊|哦)?",
         r"嗨",
@@ -115,7 +144,7 @@ def match_social_intent(message: str) -> SocialIntent | None:
     for intent, patterns in SOCIAL_PATTERNS.items():
         # fullmatch：整句必须完全匹配某个模式，防止「谢谢你帮我查工单」被误判成寒暄
         if any(re.fullmatch(pattern, normalized) for pattern in patterns):
-            return intent
+            return cast(SocialIntent, intent)
     return None
 
 def response_by_social_intent(intent: SocialIntent):

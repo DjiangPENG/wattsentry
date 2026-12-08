@@ -31,6 +31,11 @@ OUTPUT_FIELDS = ["text", "doc_id", "parent_id"]
 MAX_CANDIDATE_POOL = 40
 
 
+def normalize_query_concurrency(value: int) -> int:
+    """并发上限必须至少为 1，避免 0 或负数把检索永久堵死。"""
+    return max(1, value)
+
+
 def create_cross_encoder_ranker(query: str) -> Function:
     """milvus的reranker function，这里采用ali的重排模型"""
     # 把用户问题作为重排依据，让 Milvus 在召回后按相关性重新排序
@@ -57,8 +62,20 @@ async def load_parent_chunks(parent_ids: list[str]) -> list[ParentChunk]:
 
 class ParentChunkRetriever:
 
-    def __init__(self, vector_store: Milvus):
+    def __init__(
+        self,
+        vector_store: Milvus,
+        query_concurrency: int | None = None,
+    ):
         self._vector_store = vector_store
+        concurrency = (
+            settings.rag.query_concurrency
+            if query_concurrency is None
+            else query_concurrency
+        )
+        self._query_semaphore = asyncio.Semaphore(
+            normalize_query_concurrency(concurrency)
+        )
         logger.info("RAG Retriever 初始化完成✅️")
 
     async def retrieve(
@@ -301,13 +318,15 @@ class ParentChunkRetriever:
         doc_id: int,
     ) -> list[ParentChunk | None]:
         # 1.在指定文档内混合检索并重排，得到子块及其重排分数
-        child_hits = await self._vector_store.asimilarity_search_with_score(
-            query=query,
-            k=k,
-            fetch_k=25,  # 先多召回一些候选，再重排
-            expr=f"doc_id == {doc_id}" if doc_id else "",  # 只在这份文档内检索
-            reranker=create_cross_encoder_ranker(query),
-        )
+        # 该调用内部会执行 query embedding，信号量在这里限制并发编码数
+        async with self._query_semaphore:
+            child_hits = await self._vector_store.asimilarity_search_with_score(
+                query=query,
+                k=k,
+                fetch_k=25,  # 先多召回一些候选，再重排
+                expr=f"doc_id == {doc_id}" if doc_id else "",  # 只在这份文档内检索
+                reranker=create_cross_encoder_ranker(query),
+            )
 
         # 2.提取parent_id，并按照召回顺序去重；同一父块取最高子块分
         parent_ids: list[str] = []
@@ -425,7 +444,8 @@ class ParentChunkRetriever:
         embedding_func = self._vector_store.embedding_func
         if isinstance(embedding_func, list):
             embedding_func = embedding_func[0]
-        vector = await embedding_func.aembed_query(query)
+        async with self._query_semaphore:
+            vector = await embedding_func.aembed_query(query)
         return await self._search_channel(
             DENSE_FIELD,
             vector,

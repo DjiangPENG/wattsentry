@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from threading import Lock
 
@@ -7,9 +8,12 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_milvus import BM25BuiltInFunction, Milvus
 
 from app.core.config import settings
+from app.core.logging import get_logger
 from app.rag.embeddings import build_embeddings
 from app.rag.pipeline import RAGPipeline
 from app.rag.retriever import ParentChunkRetriever
+
+logger = get_logger(__name__)
 
 
 @dataclass
@@ -58,6 +62,16 @@ def get_rag() -> RAGRuntime:
     return _runtime
 
 
+async def warmup_rag() -> bool:
+    """在工作线程构建 runtime；失败只记录，首次检索会重试。"""
+    try:
+        await asyncio.to_thread(get_rag)
+    except Exception:
+        logger.exception("RAG 预热失败，首次检索时会重试")
+        return False
+    return True
+
+
 def close_rag() -> None:
     global _runtime
     with _lock:
@@ -66,4 +80,4 @@ def close_rag() -> None:
         runtime.close()
 
 
-__all__ = ["RAGRuntime", "get_rag", "close_rag"]
+__all__ = ["RAGRuntime", "get_rag", "warmup_rag", "close_rag"]

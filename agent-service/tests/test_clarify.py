@@ -71,15 +71,17 @@ def _capture_traces(monkeypatch):
 
 def _route_node(monkeypatch, message: str, state: dict | None = None):
     _capture_traces(monkeypatch)
+
+    async def fake_aroute(_message, _context):
+        return RouteResult(
+            intent="recommendation_plan",
+            reason="推荐方案",
+        )
+
     monkeypatch.setattr(
         orchestrator,
         "get_router",
-        lambda: SimpleNamespace(
-            route=lambda _message, _context: RouteResult(
-                intent="recommendation_plan",
-                reason="推荐方案",
-            )
-        ),
+        lambda: SimpleNamespace(aroute=fake_aroute),
     )
     payload = state or {}
     payload.update(

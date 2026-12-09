@@ -110,7 +110,7 @@ def _build_model():
         model_provider="deepseek",
         api_key=settings.llm.api_key,
         base_url=settings.llm.base_url,
-        timeout=60,
+        timeout=300,
         max_retries=2,
         extra_body={"thinking": {"type": "disabled"}},
         # fractional 摘要阈值需要模型上下文上限；DeepSeek 客户端不内置该 profile

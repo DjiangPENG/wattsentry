@@ -187,7 +187,7 @@ def test_init_advisor_passes_timeout_retries_and_base_url(monkeypatch):
     asyncio.run(deep_ops.init_advisor())
 
     assert captured["base_url"] == settings.llm.base_url
-    assert captured["timeout"] == 60
+    assert captured["timeout"] == 300
     assert captured["max_retries"] == 2
 
 

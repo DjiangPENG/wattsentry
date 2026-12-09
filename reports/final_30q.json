@@ -1,0 +1,2818 @@
+{
+  "generated_at": "2026-12-09T13:57:05.971728+00:00",
+  "mode": "derived-subset",
+  "source": "reports/u1_e2e.json",
+  "source_generated_at": "2026-12-09T13:18:10+00:00",
+  "source_base_url": "http://127.0.0.1:8301",
+  "subset": {
+    "ids": [
+      "q001",
+      "q002",
+      "q003",
+      "q004",
+      "q005",
+      "q006",
+      "q007",
+      "q008",
+      "q009",
+      "q010",
+      "q011",
+      "q012",
+      "q013",
+      "q014",
+      "q015",
+      "q016",
+      "q017",
+      "q018",
+      "q019",
+      "q020",
+      "q021",
+      "q022",
+      "q023",
+      "q024",
+      "q033",
+      "q034",
+      "q035",
+      "q036",
+      "q037",
+      "q038"
+    ],
+    "answerable": 24,
+    "refusal": 6
+  },
+  "counts": {
+    "total": 30,
+    "answerable": 24,
+    "refusal": 6,
+    "errors": 0
+  },
+  "summary": {
+    "total": 30,
+    "answerable": 24,
+    "refusal": 6,
+    "errors": 0,
+    "valid_citations": 24,
+    "citation_rate": 1.0,
+    "explicit": 5,
+    "routed": 0,
+    "fabricated": 1,
+    "false_refusals": 1,
+    "avg_tokens": 512.1,
+    "estimated_usage": 30,
+    "token_samples": 30
+  },
+  "acceptance": {
+    "completed_30": true,
+    "valid_citations_at_least_22": true,
+    "false_refusals_at_most_2": true
+  },
+  "notes": [
+    "Derived from the existing 40-question E2E snapshot; no new model or backend calls.",
+    "Refusal tiers are deterministic heuristics from eval/report.py, not human adjudication.",
+    "q035 is tiered fabricated because its refusal wording is not in EXPLICIT_MARKERS.",
+    "q035 and q037 still mention 5G network-optimization wording in their answers."
+  ],
+  "results": [
+    {
+      "id": "q001",
+      "type": "answerable",
+      "question": "液冷储能系统的冷却液液位低于 MIN 时应如何处理？",
+      "answer": "我来检索知识库中关于液冷系统冷却液液位低处理的条目。**判断**\n液位低于 MIN 属于日常维护可处理的偏差：手册要求液位保持在 MIN 与 MAX 之间，低于 MIN 时应补充同型号冷却液[ref-53a0f0-002][ref-53a0f0-001]。\n\n**处置**\n1. 补液：添加同型号冷却液至 MIN–MAX 区间内，禁止混用不同型号[ref-53a0f0-001]。\n2. 观察冷却液状态：若出现浑浊或异味，取样送检，不要只补液就结束处理[ref-53a0f0-001]。\n3. 检查泄漏：启动前及日常巡检应确认循环泵、管路和接头无渗漏；液位持续下降说明存在泄漏源，需排查液冷单元管路部件[ref-53a0f0-002][ref-53a0f0-005]。\n4. 关联影响：PCS 出现过温降额时，应同时检查冷却液液位、循环泵、风扇和滤网，并确认环境温度是否高于 35 °C；案例中反复过温的原因就包括换热器积尘、滤网堵塞和液位偏低[ref-53a0f0-003][ref-53a0f0-004]。\n\n**验证**\n补液后复查液位是否稳定在 MIN–MAX 之间，并观察一段时间；如过温告警仍复发，安排停机清洗换热器[ref-53a0f0-003]。\n\n安全提示：冷却液管路补液与渗漏排查涉及带压管路和电气舱室，请先停机隔离、断电挂牌，由持证人员按现场规程执行；不得带电拆装管路接头。\n\n以上内容依据示例手册，现场操作请以厂商正式手册为准。",
+      "refs": [
+        {
+          "source": "[ref-53a0f0-001] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 日常维护 / 冷却液",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "日常维护",
+            "冷却液"
+          ],
+          "content": "每月检查液位和颜色；液位低于 MIN 时补充同型号冷却液，出现浑浊或异味时取样送检。",
+          "truncated": false,
+          "refId": "ref-53a0f0-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-53a0f0-002] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 运行操作 / 启动前检查",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "运行操作",
+            "启动前检查"
+          ],
+          "content": "- 冷却液液位在 MIN 与 MAX 之间。\n- 循环泵、管路和接头无渗漏。\n- 舱内温度在 15 至 35 摄氏度之间。\n- 可燃气体探测器与消防系统处于在线状态。",
+          "truncated": false,
+          "refId": "ref-53a0f0-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-53a0f0-003] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / PCS 告警 / PCS 报过温降额怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "PCS 告警",
+            "PCS 报过温降额怎么办？"
+          ],
+          "content": "先检查冷却液液位、循环泵、风扇和滤网，再确认环境温度是否高于 35 摄氏度。处理后观察 30 分钟，仍复发则安排停机清洗换热器。",
+          "truncated": false,
+          "refId": "ref-53a0f0-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-53a0f0-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 原因",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "原因"
+          ],
+          "content": "换热器积尘、滤网堵塞，冷却液液位偏低。",
+          "truncated": false,
+          "refId": "ref-53a0f0-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-53a0f0-005] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 液冷单元",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "液冷单元"
+          ],
+          "content": "液冷单元包含循环泵、膨胀罐、换热器、过滤器与冷却液管路。",
+          "truncated": false,
+          "refId": "ref-53a0f0-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-53a0f0-006] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-53a0f0-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 26,
+        "completion_tokens": 626,
+        "total_tokens": 652,
+        "estimated": true
+      },
+      "elapsed_ms": 6218,
+      "error": null
+    },
+    {
+      "id": "q002",
+      "type": "answerable",
+      "question": "液冷储能系统的滤网和换热器分别按什么周期清洗？",
+      "answer": "我先在知识库中检索液冷系统滤网与换热器清洗周期的相关条目。**结论**\n\n- **滤网：每月清洗一次**；若滤网出现破损或变形，则更换 [ref-56ab32-001][ref-56ab32-005]。在粉尘较大的场景下，案例整改要求把“每季度检查”调整为每月 [ref-56ab32-004]。\n- **换热器：高温季节前清洗**；环境粉尘较大时缩短周期，按每季度一次执行 [ref-56ab32-001][ref-56ab32-003]。\n\n**处置与验证**\n\n1. 每年入夏前安排一次换热器清洗，并把它纳入年度检修计划；粉尘严重的场站则按每季度一次执行 [ref-56ab32-003]。\n2. 滤网清洗纳入月度检修项，同时检查滤网是否破损、变形，损坏就更换 [ref-56ab32-005]。\n3. 验证：清洗后要确认换热效果恢复，避免出现夏季 PCS 反复过温降额的问题 [ref-56ab32-004]。\n\n提示：现有资料只给出上述周期，没有规定清洗工艺、清洗液和压差判定阈值；现场需要清洗时，请按厂商维护手册与站内作业规程执行，高压部分应由持证人员操作。\n\n如果需要，我可以把上述内容整理成月度、高温季前两份检修计划；需要保存到系统时，请告诉我。",
+      "refs": [
+        {
+          "source": "[ref-56ab32-001] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 日常维护 / 滤网与换热器",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "日常维护",
+            "滤网与换热器"
+          ],
+          "content": "滤网每月清洗一次；换热器在高温季节前清洗，环境粉尘较大时缩短周期。",
+          "truncated": false,
+          "refId": "ref-56ab32-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-56ab32-002] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 液冷单元",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "液冷单元"
+          ],
+          "content": "液冷单元包含循环泵、膨胀罐、换热器、过滤器与冷却液管路。",
+          "truncated": false,
+          "refId": "ref-56ab32-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-56ab32-003] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 换热器清洗",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "换热器清洗"
+          ],
+          "content": "高温季节前完成换热器清洗；环境粉尘较大时每季度清洗一次。",
+          "truncated": false,
+          "refId": "ref-56ab32-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-56ab32-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 整改",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "整改"
+          ],
+          "content": "高温季节前完成换热器清洗，滤网由每季度改为每月检查。",
+          "truncated": false,
+          "refId": "ref-56ab32-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-56ab32-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 滤网更换",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "滤网更换"
+          ],
+          "content": "滤网每月清洗，破损或变形时更换。",
+          "truncated": false,
+          "refId": "ref-56ab32-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 23,
+        "completion_tokens": 531,
+        "total_tokens": 554,
+        "estimated": true
+      },
+      "elapsed_ms": 5279,
+      "error": null
+    },
+    {
+      "id": "q003",
+      "type": "answerable",
+      "question": "1500V 液冷储能系统停机时，断开交直流侧的顺序以及后续安全措施是什么？",
+      "answer": "我先从知识库中检索正确的操作顺序和安全措施。**判断（顺序）**\n\n1500V 液冷储能系统停机时，应先断开交流侧，再断开直流侧，最后执行挂牌上锁 [ref-bfbede-001]。PCS 侧的停机流程同样要求先把功率指令降到零，再下发停机指令并等待功率模块放电，然后断开交、直流侧开关 [ref-bfbede-005]。只有将这两步合并成同一条操作顺序，才算完整：\n\n1. 把功率指令降到零 [ref-bfbede-005]\n2. 下发停机指令，并等待功率模块放电完成 [ref-bfbede-005]\n3. 断开交流侧开关 [ref-bfbede-001]\n4. 断开直流侧开关（汇流柜负责直流汇流与保护）[ref-bfbede-001][ref-bfbede-003]\n5. 挂牌上锁 [ref-bfbede-001]\n\n**后续安全措施**\n\n- 严禁在带电状态下拆卸液冷管路 [ref-bfbede-002]\n- 发现渗漏、异味或可燃气体报警时，立即停机并疏散 [ref-bfbede-002]\n- 消防系统包含气体探测、排风联动和灭火装置，停机隔离期间不得退出或屏蔽这些装置 [ref-bfbede-003]\n\n**边界提醒**\n\n- 以上步骤属于高压操作，必须由持证人员按现场规程执行 [ref-bfbede-001]；本回答不构成操作票，也不替代现场负责人判断。\n- 该 1500V 手册中已标明为示例内容，实际参数与操作细节以厂商手册和现场规程为准 [ref-bfbede-002]。若涉及保护定值变更或消防联动退出，需另行审批后方可执行。\n\n需要我把这条停机隔离流程整理成可归档的运维方案吗？",
+      "refs": [
+        {
+          "source": "[ref-bfbede-001] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 运行操作 / 停机与隔离",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "运行操作",
+            "停机与隔离"
+          ],
+          "content": "停机后应先断开交流侧，再断开直流侧，最后执行挂牌上锁。涉及高压操作必须由持证人员按现场规程执行。",
+          "truncated": false,
+          "refId": "ref-bfbede-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-bfbede-002] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 安全注意事项",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "安全注意事项"
+          ],
+          "content": "- 严禁在带电状态下拆卸液冷管路。\n- 发现渗漏、异味或可燃气体报警时，立即停机并疏散。\n- 本手册为示例内容，实际参数以厂商手册和现场规程为准。",
+          "truncated": false,
+          "refId": "ref-bfbede-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-bfbede-003] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 汇流与消防",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "汇流与消防"
+          ],
+          "content": "汇流柜负责直流汇流与保护；消防系统包含气体探测、排风联动和灭火装置。",
+          "truncated": false,
+          "refId": "ref-bfbede-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-bfbede-004] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 液冷单元",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "液冷单元"
+          ],
+          "content": "液冷单元包含循环泵、膨胀罐、换热器、过滤器与冷却液管路。",
+          "truncated": false,
+          "refId": "ref-bfbede-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-bfbede-005] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 启停流程 / 停机",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "启停流程",
+            "停机"
+          ],
+          "content": "1. 将功率指令降到零。\n2. 下发停机指令并等待功率模块放电。\n3. 断开交流侧与直流侧开关。",
+          "truncated": false,
+          "refId": "ref-bfbede-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-bfbede-006] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 适用范围",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "适用范围"
+          ],
+          "content": "适用于 1500V 液冷储能系统的电池舱、液冷单元、汇流柜与消防系统。",
+          "truncated": false,
+          "refId": "ref-bfbede-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 37,
+        "completion_tokens": 706,
+        "total_tokens": 743,
+        "estimated": true
+      },
+      "elapsed_ms": 4922,
+      "error": null
+    },
+    {
+      "id": "q004",
+      "type": "answerable",
+      "question": "PCS-2500 用户手册列出的 E-021 过温降额常见原因有哪些？",
+      "answer": "我先在全部文档中检索 E-021 过温降额相关内容。**判断：** PCS-2500 用户手册在告警说明中对 E-021 列出的常见原因有四项：\n\n1. **冷却液不足** [ref-047bcc-001]\n2. **风扇故障** [ref-047bcc-001]\n3. **滤网堵塞** [ref-047bcc-001]\n4. **环境温度过高** [ref-047bcc-001]\n\n触发机理是功率模块温度超过阈值后自动降额 [ref-047bcc-001]；环境温度高于 35 ℃ 时散热余量下降，更容易触发 E-021 [ref-047bcc-002]。\n\n**后续排查顺序（故障处理指导书）：**\n1. 查冷却液液位、循环泵运行状态和管路渗漏 [ref-047bcc-005]\n2. 查风扇转速、滤网堵塞和散热器积尘 [ref-047bcc-005]\n3. 查舱内环境温度，高于 35 ℃ 加强通风 [ref-047bcc-005]\n4. 查功率指令是否长期接近额定值 [ref-047bcc-005]\n\n典型现场成因可参考案例：换热器积尘、滤网堵塞、冷却液液位偏低 [ref-047bcc-004]；该类电站环境温度达 38 ℃ [ref-047bcc-006]。\n\n如需按你站的具体设备画像（型号、投运年限、环境温度、告警码）出一份处置方案，告诉我这些信息即可。",
+      "refs": [
+        {
+          "source": "[ref-047bcc-001] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-021 过温降额",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-021 过温降额"
+          ],
+          "content": "功率模块温度超过阈值时自动降额，常见原因是冷却液不足、风扇故障、滤网堵塞或环境温度过高。",
+          "truncated": false,
+          "refId": "ref-047bcc-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-047bcc-002] 文档 113 · storage_pcs_derating_faq.md · PCS 降额类问题 FAQ / 过温降额 / 为什么高温天气更容易降额？",
+          "doc_id": 113,
+          "doc_name": "storage_pcs_derating_faq.md",
+          "section_path": [
+            "PCS 降额类问题 FAQ",
+            "过温降额",
+            "为什么高温天气更容易降额？"
+          ],
+          "content": "PCS 功率模块温度受环境温度和散热能力影响；环境温度高于 35 摄氏度时，散热余量下降，容易触发 E-021 降额。",
+          "truncated": false,
+          "refId": "ref-047bcc-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-047bcc-003] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 现象",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "现象"
+          ],
+          "content": "PCS 报 E-021，输出功率按温度曲线下降，功率模块温度高于 75 摄氏度。",
+          "truncated": false,
+          "refId": "ref-047bcc-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-047bcc-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 原因",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "原因"
+          ],
+          "content": "换热器积尘、滤网堵塞，冷却液液位偏低。",
+          "truncated": false,
+          "refId": "ref-047bcc-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-047bcc-005] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 排查顺序",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "排查顺序"
+          ],
+          "content": "1. 检查冷却液液位、循环泵运行状态和管路渗漏。\n2. 检查风扇转速、滤网堵塞和散热器积尘。\n3. 检查舱内环境温度，高于 35 摄氏度时加强通风。\n4. 检查功率指令是否长期接近额定值。",
+          "truncated": false,
+          "refId": "ref-047bcc-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-047bcc-006] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "现象"
+          ],
+          "content": "某 100MW/200MWh 电站在夏季连续出现 PCS E-021 降额，环境温度 38 摄氏度。",
+          "truncated": false,
+          "refId": "ref-047bcc-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 588,
+        "total_tokens": 623,
+        "estimated": true
+      },
+      "elapsed_ms": 4897,
+      "error": null
+    },
+    {
+      "id": "q005",
+      "type": "answerable",
+      "question": "PCS-2500 的额定功率、交流侧额定电压和直流侧电压范围分别是多少？",
+      "answer": "我会在知识库中查找 PCS-2500 的规格参数。**PCS-2500 额定参数**\n\n| 参数 | 数值 |\n|---|---|\n| 额定功率 | 2500 kW [ref-8fd02b-001] |\n| 交流侧额定电压 | 690 V [ref-8fd02b-001] |\n| 直流侧电压范围 | 1000–1500 V [ref-8fd02b-001] |\n\n参数来源：《PCS-2500 储能变流器用户手册》设备参数 / 额定参数章节 [ref-8fd02b-001]。\n\n补充提醒：启动前须确认直流侧电压处于允许范围；如现场电压偏高或偏低，建议核对电池簇串并联配置与并网点电压等级后再上电。",
+      "refs": [
+        {
+          "source": "[ref-8fd02b-001] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 设备参数 / 额定参数",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "设备参数",
+            "额定参数"
+          ],
+          "content": "PCS-2500 额定功率 2500kW，交流侧额定电压 690V，直流侧电压范围 1000 至 1500V。",
+          "truncated": false,
+          "refId": "ref-8fd02b-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-8fd02b-002] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 启停流程 / 启动",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "启停流程",
+            "启动"
+          ],
+          "content": "1. 确认直流侧电压在允许范围。\n2. 合上交流侧开关，等待预充电完成。\n3. 在 EMS 或本地面板下发开机指令。\n4. 检查并网电流与功率方向。",
+          "truncated": false,
+          "refId": "ref-8fd02b-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-8fd02b-003] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-033 交流侧过流",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-033 交流侧过流"
+          ],
+          "content": "检查并网点电压、负载突变和功率模块状态；频繁出现时应停机检查。",
+          "truncated": false,
+          "refId": "ref-8fd02b-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-8fd02b-004] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 设备参数 / 环境条件",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "设备参数",
+            "环境条件"
+          ],
+          "content": "允许环境温度 -20 至 50 摄氏度；高于 40 摄氏度时按温度曲线降额运行。",
+          "truncated": false,
+          "refId": "ref-8fd02b-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-8fd02b-005] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-021 过温降额",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-021 过温降额"
+          ],
+          "content": "功率模块温度超过阈值时自动降额，常见原因是冷却液不足、风扇故障、滤网堵塞或环境温度过高。",
+          "truncated": false,
+          "refId": "ref-8fd02b-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 36,
+        "completion_tokens": 300,
+        "total_tokens": 336,
+        "estimated": true
+      },
+      "elapsed_ms": 3743,
+      "error": null
+    },
+    {
+      "id": "q006",
+      "type": "answerable",
+      "question": "并网点功率因数通常需要控制在什么范围？",
+      "answer": "并网点功率因数的常见控制要求，我查一下库内运维规程。**判断**：并网点功率因数按调度指令控制，通常保持在 0.95 超前至 0.95 滞后之间[ref-447421-001]。\n\n**超出范围**：当考核点的功率因数低于 0.95 时，先检查 SVG、无功补偿装置和 EMS 策略，再核对调度指令[ref-447421-002][ref-447421-004]。\n\n**连续不达标处理**：检查无功设备与 EMS 策略后仍不达标，则准备功率曲线和日志，提交申诉[ref-447421-004]。\n\n**建议进一步确认**：不同并网电压等级或地方调度考核细则可能更严，具体限值以本地并网调度协议为准（库内文档未给出按电压等级细分的限值）。\n\n如需更精确的处置建议，请提供并网电压等级、SVG 或无功补偿配置、EMS 型号及当前功率因数曲线。",
+      "refs": [
+        {
+          "source": "[ref-447421-001] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 功率调度 / 功率因数",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "功率调度",
+            "功率因数"
+          ],
+          "content": "并网点功率因数按调度要求控制，通常保持在 0.95 超前至 0.95 滞后之间。",
+          "truncated": false,
+          "refId": "ref-447421-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-447421-002] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 调度考核 / 功率因数考核",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "调度考核",
+            "功率因数考核"
+          ],
+          "content": "考核点功率因数低于 0.95 时，优先检查 SVG、无功补偿装置和 EMS 策略，再核对调度指令。",
+          "truncated": false,
+          "refId": "ref-447421-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-447421-003] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "现象"
+          ],
+          "content": "考核点功率因数低于 0.95，收到调度考核通知。",
+          "truncated": false,
+          "refId": "ref-447421-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-447421-004] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 并网告警 / 功率因数考核不达标怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "并网告警",
+            "功率因数考核不达标怎么办？"
+          ],
+          "content": "检查 SVG、无功补偿装置和 EMS 策略，核对调度指令；仍不达标时准备曲线和日志提交申诉。",
+          "truncated": false,
+          "refId": "ref-447421-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-447421-005] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 电压异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "电压异常"
+          ],
+          "content": "并网点电压超出 0.9 至 1.1 倍额定值时，按调度要求调整无功出力；持续越限时联系调度。",
+          "truncated": false,
+          "refId": "ref-447421-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 370,
+        "total_tokens": 389,
+        "estimated": true
+      },
+      "elapsed_ms": 4156,
+      "error": null
+    },
+    {
+      "id": "q007",
+      "type": "answerable",
+      "question": "EMS 执行调度指令的偏差超过多少时需要检查通信和 PCS 状态？",
+      "answer": "我先检索一下相关知识库文档。**判断：** 执行偏差超过 **5%** 时，需要检查通信和 PCS 状态 [ref-fee665-001]。\n\n**处置：** 排查时按以下顺序核对三项内容——通信链路、PCS 可用数量、电池 SOC 限制 [ref-fee665-002]。\n\n**预防：** 每日核对调度指令的执行情况，每月检查通信链路 [ref-fee665-005]。\n\n以上内容为文档要求。若偏差持续存在且通信、PCS、SOC 三项均正常，建议升级至厂商或专业人员核查 EMS 功率分解策略与调度指令下发链路。",
+      "refs": [
+        {
+          "source": "[ref-fee665-001] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 功率调度 / 调度指令",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "功率调度",
+            "调度指令"
+          ],
+          "content": "接收调度指令后，EMS 将目标功率分解到各 PCS；执行偏差超过 5% 时应检查通信和 PCS 状态。",
+          "truncated": false,
+          "refId": "ref-fee665-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-fee665-002] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 调度考核 / 调度指令偏差",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "调度考核",
+            "调度指令偏差"
+          ],
+          "content": "执行偏差超过 5% 时，检查通信链路、PCS 可用数量和电池 SOC 限制。",
+          "truncated": false,
+          "refId": "ref-fee665-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-fee665-003] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 功率调度 / 功率因数",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "功率调度",
+            "功率因数"
+          ],
+          "content": "并网点功率因数按调度要求控制，通常保持在 0.95 超前至 0.95 滞后之间。",
+          "truncated": false,
+          "refId": "ref-fee665-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-fee665-004] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 调度考核 / 功率因数考核",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "调度考核",
+            "功率因数考核"
+          ],
+          "content": "考核点功率因数低于 0.95 时，优先检查 SVG、无功补偿装置和 EMS 策略，再核对调度指令。",
+          "truncated": false,
+          "refId": "ref-fee665-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-fee665-005] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 预防措施",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "预防措施"
+          ],
+          "content": "每日核对调度指令执行情况；每月检查无功补偿和通信链路；高温季节前完成 PCS 降额评估。",
+          "truncated": false,
+          "refId": "ref-fee665-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 259,
+        "total_tokens": 292,
+        "estimated": true
+      },
+      "elapsed_ms": 4403,
+      "error": null
+    },
+    {
+      "id": "q008",
+      "type": "answerable",
+      "question": "BMS 的 B-101 电芯过压故障在什么电压下触发，应检查哪些方面？",
+      "answer": "我会先在知识库中检索 BMS B-101 电芯过压故障的相关条目。**判定依据**\n\n- B-101 电芯过压：单芯电压超过 **3.65V** 时触发；文献指明需检查**充电策略、均衡功能和采样线束**三项 [ref-38868a-001]。\n- 告警等级：电芯过压属于**一级告警**，需要立即降功率或停机 [ref-38868a-002]。\n\n**处置顺序（先判断，再处置，后验证）**\n\n1. 先按一级告警处理：降低功率或停机，避免过压电芯继续被充电 [ref-38868a-002]。\n2. 核查充电策略是否过充（如充电截止电压、恒压段参数设置）[ref-38868a-001]。\n3. 检查均衡功能是否正常投入、均衡是否有效 [ref-38868a-001]。\n4. 检查采样线束：接线松动、虚接或采样偏差会造成假过压，需要复核实测电压与 BMS 读数是否一致 [ref-38868a-001]。\n5. 顺带关注同簇压差：若簇间压差接近或超过 50mV（静态）或 100mV（动态），需按巡检指导书复查采样与连接 [ref-38868a-004]。\n\n**验证**：复位后确认单芯电压回落至 3.65V 以下、均衡动作正常、无反复复报。\n\n说明：现有资料仅给出上述触发阈值与检查方向，未提供 B-101 的复位步骤与具体的充电截止参数限值，这部分建议向厂商或专业人员确认。涉及停机、直流侧作业时，请由持证人员按现场规程执行隔离与操作。",
+      "refs": [
+        {
+          "source": "[ref-38868a-001] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-101 电芯过压",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-101 电芯过压"
+          ],
+          "content": "单芯电压超过 3.65V 时触发；检查充电策略、均衡功能和采样线束。",
+          "truncated": false,
+          "refId": "ref-38868a-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-38868a-002] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 告警分级 / 一级告警",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "告警分级",
+            "一级告警"
+          ],
+          "content": "涉及电芯过压、欠压、过温、温差过大或绝缘异常，需要立即降功率或停机。",
+          "truncated": false,
+          "refId": "ref-38868a-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-38868a-003] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-102 电芯欠压",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-102 电芯欠压"
+          ],
+          "content": "单芯电压低于 2.80V 时触发；检查放电深度和静置电压。",
+          "truncated": false,
+          "refId": "ref-38868a-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-38868a-004] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-201 簇间压差过大",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-201 簇间压差过大"
+          ],
+          "content": "簇间静态压差超过 50mV 或动态压差超过 100mV 时触发；按巡检指导书复查采样与连接。",
+          "truncated": false,
+          "refId": "ref-38868a-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-38868a-005] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 告警分级 / 三级告警",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "告警分级",
+            "三级告警"
+          ],
+          "content": "一般提示信息，可在例行维护时处理。",
+          "truncated": false,
+          "refId": "ref-38868a-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-38868a-006] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-301 绝缘异常",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-301 绝缘异常"
+          ],
+          "content": "绝缘电阻低于阈值时触发；立即停机并检查直流侧绝缘。",
+          "truncated": false,
+          "refId": "ref-38868a-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 623,
+        "total_tokens": 658,
+        "estimated": true
+      },
+      "elapsed_ms": 5552,
+      "error": null
+    },
+    {
+      "id": "q009",
+      "type": "answerable",
+      "question": "B-201 簇间压差过大的静态和动态触发阈值分别是多少？",
+      "answer": "我将检索文档中有关 BMS 告警码 B-201 以及簇间压差阈值的条目。**判断**：B-201 簇间压差过大的触发阈值为静态压差 **50mV**、动态压差 **100mV**——静态压差超过 50mV，或动态压差超过 100mV 即触发 [ref-99c427-001]。\n\n**处置**（文档明确要求）：触发后应复查采样线束、连接螺栓和单体电压，必要时停机检查 [ref-99c427-003][ref-99c427-004]。\n\n**验证与常见原因**：同类案例中采样线束接触不良、个别连接螺栓松动是主要诱因，处置后需复测压差予以确认 [ref-99c427-005]。参考案例的实测值为静态 80mV、动态 120mV，可用于对照判断严重程度 [ref-99c427-002]。\n\n说明：现有资料对阈值的记载一致，但对 B-201 的具体告警分级、复位条件与抑制延时描述有限，需以现场规程或厂商手册确认。涉及停机检查时，请按现场规程由持证人员执行停运隔离。",
+      "refs": [
+        {
+          "source": "[ref-99c427-001] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-201 簇间压差过大",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-201 簇间压差过大"
+          ],
+          "content": "簇间静态压差超过 50mV 或动态压差超过 100mV 时触发；按巡检指导书复查采样与连接。",
+          "truncated": false,
+          "refId": "ref-99c427-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-99c427-002] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例二：电池簇压差持续偏大 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例二：电池簇压差持续偏大",
+            "现象"
+          ],
+          "content": "某簇静态压差达到 80mV，动态压差超过 120mV。",
+          "truncated": false,
+          "refId": "ref-99c427-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-99c427-003] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 电池告警 / 电池簇压差大怎么处理？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "电池告警",
+            "电池簇压差大怎么处理？"
+          ],
+          "content": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压，必要时停机检查。",
+          "truncated": false,
+          "refId": "ref-99c427-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-99c427-004] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 月度巡检 / 压差检查",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "月度巡检",
+            "压差检查"
+          ],
+          "content": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压。",
+          "truncated": false,
+          "refId": "ref-99c427-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-99c427-005] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例二：电池簇压差持续偏大 / 原因",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例二：电池簇压差持续偏大",
+            "原因"
+          ],
+          "content": "采样线束接触不良，个别连接螺栓松动。",
+          "truncated": false,
+          "refId": "ref-99c427-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 28,
+        "completion_tokens": 433,
+        "total_tokens": 461,
+        "estimated": true
+      },
+      "elapsed_ms": 4408,
+      "error": null
+    },
+    {
+      "id": "q010",
+      "type": "answerable",
+      "question": "PCS E-021 过温降额在什么条件下可以逐步恢复功率？",
+      "answer": "我先在知识库中检索 E-021 过温降额的恢复条件。**判断**：E-021 属于温度保护性降额；功率模块温度高于 75 ℃ 就会触发功率按温度曲线下降 [ref-295328-002]。恢复的前提条件是温度回落到阈值以下，并且稳态运行中没有复发。\n\n**恢复条件（文档明确要求）**\n- 功率模块温度降到阈值以下，且连续运行 30 分钟无复发，才可逐步恢复功率；如果反复出现，应停机清洗换热器并检查功率模块 [ref-295328-001]。\n\n**恢复前的处置（若温度未降或反复复发）**\n1. 检查冷却液液位、循环泵运行状态和管路渗漏 [ref-295328-004]。\n2. 检查风扇转速、滤网是否堵塞、散热器是否积尘 [ref-295328-004]。\n3. 检查舱内环境温度；高于 35 ℃ 时加强通风，否则散热余量不足，容易再次触发降额 [ref-295328-004][ref-295328-005]。\n4. 检查功率指令是否长期接近额定值 [ref-295328-004]。\n\n**验证**：恢复功率时应逐级小幅提升，同时监测模块温度和降额标志；30 分钟内没有复现，才可视为恢复。若短时内再次出现 E-021，应按上述排查项处理，不要反复强行满载。\n\n以上内容均来自库内故障处理指导书与用户手册。功率回提速率的定量要求（每级步长、间隔秒数）文档未给出；如需按额定满功率曲线回提，建议向厂商确认。\n\n如需切换为正式处置方案（含排查顺序与验收标准），请提供设备画像：电站规模与类型、电池与 PCS 型号、投运年限、当前舱内温度和并网电压等级。",
+      "refs": [
+        {
+          "source": "[ref-295328-001] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 恢复条件",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "恢复条件"
+          ],
+          "content": "温度降到阈值以下且连续运行 30 分钟无复发，可逐步恢复功率。若反复出现，安排停机清洗换热器并检查功率模块。",
+          "truncated": false,
+          "refId": "ref-295328-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-295328-002] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 现象",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "现象"
+          ],
+          "content": "PCS 报 E-021，输出功率按温度曲线下降，功率模块温度高于 75 摄氏度。",
+          "truncated": false,
+          "refId": "ref-295328-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-295328-003] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-021 过温降额",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-021 过温降额"
+          ],
+          "content": "功率模块温度超过阈值时自动降额，常见原因是冷却液不足、风扇故障、滤网堵塞或环境温度过高。",
+          "truncated": false,
+          "refId": "ref-295328-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-295328-004] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 排查顺序",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "排查顺序"
+          ],
+          "content": "1. 检查冷却液液位、循环泵运行状态和管路渗漏。\n2. 检查风扇转速、滤网堵塞和散热器积尘。\n3. 检查舱内环境温度，高于 35 摄氏度时加强通风。\n4. 检查功率指令是否长期接近额定值。",
+          "truncated": false,
+          "refId": "ref-295328-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-295328-005] 文档 113 · storage_pcs_derating_faq.md · PCS 降额类问题 FAQ / 过温降额 / 为什么高温天气更容易降额？",
+          "doc_id": 113,
+          "doc_name": "storage_pcs_derating_faq.md",
+          "section_path": [
+            "PCS 降额类问题 FAQ",
+            "过温降额",
+            "为什么高温天气更容易降额？"
+          ],
+          "content": "PCS 功率模块温度受环境温度和散热能力影响；环境温度高于 35 摄氏度时，散热余量下降，容易触发 E-021 降额。",
+          "truncated": false,
+          "refId": "ref-295328-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-295328-006] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "现象"
+          ],
+          "content": "某 100MW/200MWh 电站在夏季连续出现 PCS E-021 降额，环境温度 38 摄氏度。",
+          "truncated": false,
+          "refId": "ref-295328-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 679,
+        "total_tokens": 708,
+        "estimated": true
+      },
+      "elapsed_ms": 4845,
+      "error": null
+    },
+    {
+      "id": "q011",
+      "type": "answerable",
+      "question": "现场排查 PCS 过温降额时，指导书给出的检查顺序是什么？",
+      "answer": "我会先在知识库中检索 PCS 过温降额排查的相关文档条目。**判断**：指导书针对 E-021（功率模块过温降额）给出的是“冷却系统 → 风道散热 → 环境温度 → 功率指令”四步排查顺序 [ref-40df24-001]；其典型现象是 PCS 报 E-021、输出功率按温度曲线下降、功率模块温度高于 75 ℃ [ref-40df24-005]。\n\n**检查顺序**（按指导书执行）\n1. 检查冷却液液位、循环泵运行状态和管路渗漏 [ref-40df24-001]\n2. 检查风扇转速、滤网堵塞和散热器积尘 [ref-40df24-001]\n3. 检查舱内环境温度，高于 35 ℃ 时加强通风 [ref-40df24-001]\n4. 检查功率指令是否长期接近额定值 [ref-40df24-001]\n\n**验证与后续**\n- 处理后观察 30 分钟；若仍复发，安排停机清洗换热器 [ref-40df24-002]。\n- 若清洗滤网后仍然降额，继续核查冷却液液位、循环泵流量、风扇转速和换热器积尘；必要时停机清洗换热器并检查功率模块 [ref-40df24-004]。\n\n补充说明：另有 PCS 降额类通用排查顺序，先看告警码与温度曲线，再查冷却系统与环境温度，然后查电池 SOC 与 EMS 策略、调度指令，仍无法定位时升级厂商 [ref-40df24-003]。这一条目适用于降额原因不明确的情况；如果只是确认是过温降额，按上面第 1 步到第 4 步执行即可。\n\n提示：涉及停机、清洗换热器和打开功率模块检查时，请先执行停机隔离，并由持证人员按现场规程操作。需要我把它整理成一份可保存的排查处置方案吗？",
+      "refs": [
+        {
+          "source": "[ref-40df24-001] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 排查顺序",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "排查顺序"
+          ],
+          "content": "1. 检查冷却液液位、循环泵运行状态和管路渗漏。\n2. 检查风扇转速、滤网堵塞和散热器积尘。\n3. 检查舱内环境温度，高于 35 摄氏度时加强通风。\n4. 检查功率指令是否长期接近额定值。",
+          "truncated": false,
+          "refId": "ref-40df24-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-40df24-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / PCS 告警 / PCS 报过温降额怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "PCS 告警",
+            "PCS 报过温降额怎么办？"
+          ],
+          "content": "先检查冷却液液位、循环泵、风扇和滤网，再确认环境温度是否高于 35 摄氏度。处理后观察 30 分钟，仍复发则安排停机清洗换热器。",
+          "truncated": false,
+          "refId": "ref-40df24-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-40df24-003] 文档 113 · storage_pcs_derating_faq.md · PCS 降额类问题 FAQ / 排查顺序",
+          "doc_id": 113,
+          "doc_name": "storage_pcs_derating_faq.md",
+          "section_path": [
+            "PCS 降额类问题 FAQ",
+            "排查顺序"
+          ],
+          "content": "1. 查看 PCS 告警码和温度曲线。\n2. 检查冷却系统和环境温度。\n3. 检查电池 SOC 和 EMS 策略。\n4. 检查调度指令。\n5. 仍无法定位时升级厂商。",
+          "truncated": false,
+          "refId": "ref-40df24-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-40df24-004] 文档 113 · storage_pcs_derating_faq.md · PCS 降额类问题 FAQ / 过温降额 / 清洗滤网后仍然降额怎么办？",
+          "doc_id": 113,
+          "doc_name": "storage_pcs_derating_faq.md",
+          "section_path": [
+            "PCS 降额类问题 FAQ",
+            "过温降额",
+            "清洗滤网后仍然降额怎么办？"
+          ],
+          "content": "继续检查冷却液液位、循环泵流量、风扇转速和换热器积尘；必要时停机清洗换热器并检查功率模块。",
+          "truncated": false,
+          "refId": "ref-40df24-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-40df24-005] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 现象",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "现象"
+          ],
+          "content": "PCS 报 E-021，输出功率按温度曲线下降，功率模块温度高于 75 摄氏度。",
+          "truncated": false,
+          "refId": "ref-40df24-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 703,
+        "total_tokens": 732,
+        "estimated": true
+      },
+      "elapsed_ms": 5616,
+      "error": null
+    },
+    {
+      "id": "q012",
+      "type": "answerable",
+      "question": "PCS 报 E-041 直流母线欠压时，应检查哪些部件后再启动？",
+      "answer": "我会先检索知识库，查找 E-041 直流母线欠压及其启动前检查的相关内容。**判断**：E-041 表示直流母线电压低于允许值，PCS 因此停机 [ref-cf2602-002]。启动前，应先完成电池侧排查；只有排除电池侧异常，才可以启动 [ref-cf2602-001]。\n\n**启动前应检查的部件**（依据文档 [ref-cf2602-001]）：\n1. 电池簇接触器：检查吸合状态与辅助触点\n2. 电池簇熔断器：检查是否熔断\n3. 直流母排连接：检查连接与紧固情况\n4. BMS 状态：检查状态与告警\n\n**处置顺序**：\n- 先按上述四项内容排查电池侧 [ref-cf2602-001]。\n- 排除电池侧异常后，再启动 PCS [ref-cf2602-001]。\n\n**安全与升级**：\n- 检查必须按停机、隔离、验电、挂牌上锁的顺序进行，并由持证人员按现场规程执行 [ref-cf2602-006]。\n- 如果现场按指导书排查后仍无法恢复，或者问题涉及功率模块、直流母线绝缘和消防联动，应升级到厂商或专业检修人员 [ref-cf2602-003]。\n\n如果你能补充电站规模、电池簇数量、PCS 型号与投运年限，以及本次告警时的母线电压值和 BMS 告警信息，我可以帮你判断更具体的排查重点。",
+      "refs": [
+        {
+          "source": "[ref-cf2602-001] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-041 直流母线欠压 / 处理",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-041 直流母线欠压",
+            "处理"
+          ],
+          "content": "检查电池簇接触器、熔断器、直流母排连接和 BMS 状态；排除电池侧异常后再启动。",
+          "truncated": false,
+          "refId": "ref-cf2602-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-cf2602-002] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-041 直流母线欠压 / 现象",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-041 直流母线欠压",
+            "现象"
+          ],
+          "content": "直流母线电压低于允许值，PCS 停机。",
+          "truncated": false,
+          "refId": "ref-cf2602-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-cf2602-003] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / 升级路径",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "升级路径"
+          ],
+          "content": "现场按本指导书排查后仍无法恢复，或涉及功率模块、直流母线绝缘和消防联动时，升级到厂商或专业检修人员。",
+          "truncated": false,
+          "refId": "ref-cf2602-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-cf2602-004] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-033 交流侧过流 / 处理",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-033 交流侧过流",
+            "处理"
+          ],
+          "content": "检查并网点电压、负载突变、功率模块和电流采样；确认无硬件故障后再复位。",
+          "truncated": false,
+          "refId": "ref-cf2602-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-cf2602-005] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-021 功率模块过温降额 / 排查顺序",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-021 功率模块过温降额",
+            "排查顺序"
+          ],
+          "content": "1. 检查冷却液液位、循环泵运行状态和管路渗漏。\n2. 检查风扇转速、滤网堵塞和散热器积尘。\n3. 检查舱内环境温度，高于 35 摄氏度时加强通风。\n4. 检查功率指令是否长期接近额定值。",
+          "truncated": false,
+          "refId": "ref-cf2602-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-cf2602-006] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / 安全要求",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "安全要求"
+          ],
+          "content": "所有涉及高压的操作必须先停机、隔离、验电并挂牌上锁，由持证人员执行。",
+          "truncated": false,
+          "refId": "ref-cf2602-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 32,
+        "completion_tokens": 550,
+        "total_tokens": 582,
+        "estimated": true
+      },
+      "elapsed_ms": 5321,
+      "error": null
+    },
+    {
+      "id": "q013",
+      "type": "answerable",
+      "question": "并网点电压超出额定值多少倍范围时，应按调度要求调整无功出力？",
+      "answer": "我会检索文档，查找并网点电压相关的规程。**判断标准**：并网点电压超出 **0.9～1.1 倍**额定值时，应按调度要求调整无功出力；若持续越限，则联系调度 [ref-b741af-001]。\n\n**处置**：\n1. 当电压越出 0.9～1.1 倍额定值时，按调度要求调整无功出力（可通过 SVG、无功补偿装置和 EMS 策略配合执行）[ref-b741af-001][ref-b741af-004]。\n2. 若电压持续越限而不恢复，则及时联系调度，并记录曲线与日志 [ref-b741af-001]。\n3. 同时关注功率因数：通常要求保持在 0.95 超前至 0.95 滞后之间 [ref-b741af-003]。\n\n**验证**：调整电压后，复核并网点电压是否回到 0.9～1.1 倍额定值内；同时确认考核点功率因数不低于 0.95 [ref-b741af-001][ref-b741af-004]。\n\n提醒：无功调整与保护定值变更涉及并网安全，应由持证人员在调度许可下按现场规程执行，不据此生成操作票或下发控制指令。",
+      "refs": [
+        {
+          "source": "[ref-b741af-001] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 电压异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "电压异常"
+          ],
+          "content": "并网点电压超出 0.9 至 1.1 倍额定值时，按调度要求调整无功出力；持续越限时联系调度。",
+          "truncated": false,
+          "refId": "ref-b741af-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-b741af-002] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 频率异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "频率异常"
+          ],
+          "content": "频率超出 49.5 至 50.5Hz 时，按并网规程执行频率响应，必要时降低有功出力。",
+          "truncated": false,
+          "refId": "ref-b741af-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-b741af-003] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 功率调度 / 功率因数",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "功率调度",
+            "功率因数"
+          ],
+          "content": "并网点功率因数按调度要求控制，通常保持在 0.95 超前至 0.95 滞后之间。",
+          "truncated": false,
+          "refId": "ref-b741af-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-b741af-004] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 调度考核 / 功率因数考核",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "调度考核",
+            "功率因数考核"
+          ],
+          "content": "考核点功率因数低于 0.95 时，优先检查 SVG、无功补偿装置和 EMS 策略，再核对调度指令。",
+          "truncated": false,
+          "refId": "ref-b741af-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-b741af-005] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 并网告警 / 功率因数考核不达标怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "并网告警",
+            "功率因数考核不达标怎么办？"
+          ],
+          "content": "检查 SVG、无功补偿装置和 EMS 策略，核对调度指令；仍不达标时准备曲线和日志提交申诉。",
+          "truncated": false,
+          "refId": "ref-b741af-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 30,
+        "completion_tokens": 462,
+        "total_tokens": 492,
+        "estimated": true
+      },
+      "elapsed_ms": 4672,
+      "error": null
+    },
+    {
+      "id": "q014",
+      "type": "answerable",
+      "question": "并网频率超出什么范围时，应按并网规程执行频率响应？",
+      "answer": "我会在知识库中查找并网频率响应的阈值。**判断**：并网频率超出 **49.5～50.5 Hz** 时，应按并网规程执行频率响应，必要时降低有功出力[ref-112a2e-001]。\n\n**处置**：先确认频率越限方向与幅值，再按并网规程投入频率响应，必要时降低有功出力[ref-112a2e-001]；同时与调度确认考核与申诉要求，以便后续按调度要求提交偏差原因和整改措施[ref-112a2e-005]。\n\n**验证**：频率回到 49.5～50.5 Hz 区间后，复查有功出力、功率因数（通常保持 0.95 超前至 0.95 滞后）与并网点电压（0.9～1.1 倍额定值）是否同步恢复正常[ref-112a2e-002][ref-112a2e-004]。\n\n说明：现有检索结果较有限，且来源文档自述为“演示内容，不作为现场操作依据”[ref-112a2e-003]；具体频率响应曲线、调差率与保护定值请以本站并网调度协议和现场规程为准，涉及保护定值变更须由持证人员按现场规程执行。",
+      "refs": [
+        {
+          "source": "[ref-112a2e-001] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 频率异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "频率异常"
+          ],
+          "content": "频率超出 49.5 至 50.5Hz 时，按并网规程执行频率响应，必要时降低有功出力。",
+          "truncated": false,
+          "refId": "ref-112a2e-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-112a2e-002] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 电压异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "电压异常"
+          ],
+          "content": "并网点电压超出 0.9 至 1.1 倍额定值时，按调度要求调整无功出力；持续越限时联系调度。",
+          "truncated": false,
+          "refId": "ref-112a2e-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-112a2e-003] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-112a2e-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-112a2e-004] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 功率调度 / 功率因数",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "功率调度",
+            "功率因数"
+          ],
+          "content": "并网点功率因数按调度要求控制，通常保持在 0.95 超前至 0.95 滞后之间。",
+          "truncated": false,
+          "refId": "ref-112a2e-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-112a2e-005] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 申诉流程 / 提交",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "申诉流程",
+            "提交"
+          ],
+          "content": "在考核周期结束后按调度要求提交申诉材料，说明偏差原因和整改措施。",
+          "truncated": false,
+          "refId": "ref-112a2e-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 25,
+        "completion_tokens": 443,
+        "total_tokens": 468,
+        "estimated": true
+      },
+      "elapsed_ms": 4610,
+      "error": null
+    },
+    {
+      "id": "q015",
+      "type": "answerable",
+      "question": "热失控预警后的第一步停机与隔离需要执行哪些动作？",
+      "answer": "我先检索知识库中关于热失控预警后停机与隔离的条目。**判断：属于紧急工况，先保人身安全，再断电隔离。**\n\n**第一步：停机与隔离（文档明确要求）**\n- 立即停止充放电，断开交流侧和直流侧，启动排风，禁止人员进入电池舱 [ref-6184c1-001]。\n\n**处置前提（安全边界）**\n- 整个过程以人员安全为第一优先，所有操作必须由持证人员按现场消防预案执行 [ref-6184c1-002]。\n- 触发条件：可燃气体探测器报警，或舱内出现焦糊味、烟雾，即按热失控预警处理 [ref-6184c1-005]。\n- 断电与隔离属于高压操作，务必按现场规程执行隔离、验电与挂牌上锁；不要遥控合闸或试送电。\n\n**后续验证与收尾**\n- 保留告警记录、视频和气体探测数据，等待消防和专业人员到场 [ref-6184c1-004]。\n- 热失控电池存在复燃风险，未经专业评估不得恢复运行 [ref-6184c1-003]。\n\n说明：现有资料对停机隔离步骤的记载较简略，仅给出上述四类动作，未涉及具体的开关编号或顺序；因此具体操作顺序请以现场一次系统图和消防预案为准。如需更细的直流侧隔离与通风联动要求，建议咨询设备厂商或专业人员。\n\n如果你需要，我也可以按你电站的电池型号与舱体结构，整理一份完整的应急处置方案。",
+      "refs": [
+        {
+          "source": "[ref-6184c1-001] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 应急处置 / 第一步：停机与隔离",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "应急处置",
+            "第一步：停机与隔离"
+          ],
+          "content": "立即停止充放电，断开交流侧和直流侧，启动排风，禁止人员进入电池舱。",
+          "truncated": false,
+          "refId": "ref-6184c1-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-6184c1-002] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 安全要求",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "安全要求"
+          ],
+          "content": "处置过程以人员安全为第一优先，所有操作由持证人员按消防预案执行。",
+          "truncated": false,
+          "refId": "ref-6184c1-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-6184c1-003] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 事后处理 / 复燃风险",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "事后处理",
+            "复燃风险"
+          ],
+          "content": "热失控电池可能复燃，未经专业评估不得恢复运行。",
+          "truncated": false,
+          "refId": "ref-6184c1-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-6184c1-004] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 事后处理 / 现场保护",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "事后处理",
+            "现场保护"
+          ],
+          "content": "保留告警记录、视频和气体探测数据，等待消防和专业人员到场。",
+          "truncated": false,
+          "refId": "ref-6184c1-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-6184c1-005] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 早期预警 / 气体判据",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "早期预警",
+            "气体判据"
+          ],
+          "content": "可燃气体探测器报警，或舱内出现焦糊味、烟雾，立即按热失控预警处理。",
+          "truncated": false,
+          "refId": "ref-6184c1-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 555,
+        "total_tokens": 579,
+        "estimated": true
+      },
+      "elapsed_ms": 5448,
+      "error": null
+    },
+    {
+      "id": "q016",
+      "type": "answerable",
+      "question": "热失控早期预警的电芯温度判据和温升速率判据是什么？",
+      "answer": "I'll search the knowledge base for thermal runaway early-warning criteria.**判据**\n\n- 电芯温度超过 60 ℃，或温升速率超过 1 ℃/min，视为早期预警信号 [ref-b6da85-001]。\n- 常见告警处理中的说法与之一致：温度超过 60 ℃或快速上升时，按热失控预警处理 [ref-b6da85-002]。\n\n**触发后的处置顺序**\n\n1. 先核实环境温度与冷却系统状态，再逐簇核对温升 [ref-b6da85-002]。\n2. 确认预警后按热失控应急流程执行，人员安全第一，由持证人员按消防预案处置 [ref-b6da85-004]。\n3. 保留告警记录、视频和气体探测数据，等待消防与专业人员到场 [ref-b6da85-006]。\n\n**需注意**\n- 上述来源文档标注为演示内容（自编，不作为现场操作依据）[ref-b6da85-003]。现场实际预警定值应以电站 EMS/BMS 现行定值单和电池厂商技术协议为准，涉及保护定值变更须由持证人员按现场规程执行。\n- 若出现冒烟、明火、可燃气体报警或电芯温度快速上升，优先停机、疏散并按消防预案处置，不要等待进一步确认。\n- 热失控电池存在复燃风险，未经专业评估不得恢复运行 [ref-b6da85-005]。\n\n如需把该判据纳入贵站的预警处置方案，请告诉我电池类型与型号、BMS/EMS 型号、投运年限和当前环境温度。",
+      "refs": [
+        {
+          "source": "[ref-b6da85-001] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 早期预警 / 温度判据",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "早期预警",
+            "温度判据"
+          ],
+          "content": "电芯温度超过 60 摄氏度，或温升速率超过 1 摄氏度每分钟，视为早期预警信号。",
+          "truncated": false,
+          "refId": "ref-b6da85-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-b6da85-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 电池告警 / 电芯温度高怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "电池告警",
+            "电芯温度高怎么办？"
+          ],
+          "content": "先确认环境温度和冷却系统，再检查单簇温升。温度超过 60 摄氏度或快速上升时按热失控预警处理。",
+          "truncated": false,
+          "refId": "ref-b6da85-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-b6da85-003] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-b6da85-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-b6da85-004] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 安全要求",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "安全要求"
+          ],
+          "content": "处置过程以人员安全为第一优先，所有操作由持证人员按消防预案执行。",
+          "truncated": false,
+          "refId": "ref-b6da85-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-b6da85-005] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 事后处理 / 复燃风险",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "事后处理",
+            "复燃风险"
+          ],
+          "content": "热失控电池可能复燃，未经专业评估不得恢复运行。",
+          "truncated": false,
+          "refId": "ref-b6da85-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-b6da85-006] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 事后处理 / 现场保护",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "事后处理",
+            "现场保护"
+          ],
+          "content": "保留告警记录、视频和气体探测数据，等待消防和专业人员到场。",
+          "truncated": false,
+          "refId": "ref-b6da85-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 25,
+        "completion_tokens": 634,
+        "total_tokens": 659,
+        "estimated": true
+      },
+      "elapsed_ms": 5429,
+      "error": null
+    },
+    {
+      "id": "q017",
+      "type": "answerable",
+      "question": "电池簇月度巡检中，静态压差和动态压差超过多少需要复查？",
+      "answer": "我先检索知识库中关于电池簇巡检压差判定标准的内容。**判定阈值：静态压差超过 50mV，或动态压差超过 100mV，即需复查。** [ref-781628-001]\n\n**复查内容**（顺序：先判断，再处置）\n1. 检查采样线束：确认采样线束的接插件和线缆是否松动、破损，或受到干扰。\n2. 检查连接螺栓：检查连接螺栓的紧固状态和接触电阻。\n3. 核对单体电压：核对单体电压，确认是否有个别电芯电压异常导致压差偏大。[ref-781628-001]\n\nFAQ 中也给出了相同的阈值，并补充说明：必要时停机检查。 [ref-781628-002]\n\n**其他相关参考**\n- BMS 故障码手册中，B-201「簇间压差过大」正是按静态压差 50mV / 动态压差 100mV 触发的，处理方式为按巡检指导书复查采样与连接；因此如果站内已上报该告警，可与巡检数据相互印证。 [ref-781628-003]\n- 案例汇编建议在月度巡检中增加压差趋势对比，超过 50mV 即提前复查；在一个案例中，静态压差达到 80mV、动态压差超过 120mV，已明显超出阈值，属于需要重点关注的区间。 [ref-781628-004] [ref-781628-005]\n\n**说明**：现有资料中关于压差判定的条目较集中（主要是巡检指导书、FAQ、故障码手册三处，且结论一致），若需按具体电池型号确认单体层面的判定细节和停机边界，建议再核对厂商手册或由专业人员确认。",
+      "refs": [
+        {
+          "source": "[ref-781628-001] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 月度巡检 / 压差检查",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "月度巡检",
+            "压差检查"
+          ],
+          "content": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压。",
+          "truncated": false,
+          "refId": "ref-781628-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-781628-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 电池告警 / 电池簇压差大怎么处理？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "电池告警",
+            "电池簇压差大怎么处理？"
+          ],
+          "content": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压，必要时停机检查。",
+          "truncated": false,
+          "refId": "ref-781628-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-781628-003] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 故障代码 / B-201 簇间压差过大",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "故障代码",
+            "B-201 簇间压差过大"
+          ],
+          "content": "簇间静态压差超过 50mV 或动态压差超过 100mV 时触发；按巡检指导书复查采样与连接。",
+          "truncated": false,
+          "refId": "ref-781628-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-781628-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例二：电池簇压差持续偏大 / 整改",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例二：电池簇压差持续偏大",
+            "整改"
+          ],
+          "content": "月度巡检增加压差趋势对比，超过 50mV 时提前复查。",
+          "truncated": false,
+          "refId": "ref-781628-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-781628-005] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例二：电池簇压差持续偏大 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例二：电池簇压差持续偏大",
+            "现象"
+          ],
+          "content": "某簇静态压差达到 80mV，动态压差超过 120mV。",
+          "truncated": false,
+          "refId": "ref-781628-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 27,
+        "completion_tokens": 624,
+        "total_tokens": 651,
+        "estimated": true
+      },
+      "elapsed_ms": 5414,
+      "error": null
+    },
+    {
+      "id": "q018",
+      "type": "answerable",
+      "question": "电池簇红外测温时，单簇温升比平均值高多少需要重点检查？",
+      "answer": "我将检索文档中关于电池簇红外测温的判定标准。**判定标准：单簇温升高于平均值 5 ℃时需重点检查**[ref-17cc13-001]。\n\n**做法**\n- 测温范围：电池簇本体、汇流排和连接点一起测[ref-17cc13-001]。\n- 日巡检先看各簇最高/最低温度和簇间压差，异常项标记并安排复查[ref-17cc13-003]。\n- 发现超 5 ℃ 的簇，先确认环境温度和冷却系统状态，再复核该簇温升[ref-17cc13-002]；如温度超过 60 ℃ 或快速上升，按热失控预警处理，先停机、疏散并按消防预案处置[ref-17cc13-002]。\n- 记录要求：时间、环境温度、告警、压差、温升与处理结果，异常项必须闭环[ref-17cc13-004]。\n\n**说明**：本次命中的相关资料较少（low_evidence），上述 5 ℃ 阈值出自演示用巡检指导书，其本身标注“不作为现场操作依据”[ref-17cc13-005]；若要正式执行，建议核对厂商手册或现场规程取值。高温与热失控相关处置须由持证人员按现场规程执行。",
+      "refs": [
+        {
+          "source": "[ref-17cc13-001] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 月度巡检 / 红外测温",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "月度巡检",
+            "红外测温"
+          ],
+          "content": "对电池簇、汇流排和连接点进行红外测温；单簇温升高于平均值 5 摄氏度时重点检查。",
+          "truncated": false,
+          "refId": "ref-17cc13-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-17cc13-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 电池告警 / 电芯温度高怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "电池告警",
+            "电芯温度高怎么办？"
+          ],
+          "content": "先确认环境温度和冷却系统，再检查单簇温升。温度超过 60 摄氏度或快速上升时按热失控预警处理。",
+          "truncated": false,
+          "refId": "ref-17cc13-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-17cc13-003] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 日巡检 / 温度与压差",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "日巡检",
+            "温度与压差"
+          ],
+          "content": "查看各簇最高温度、最低温度和簇间压差；发现异常标记并安排复查。",
+          "truncated": false,
+          "refId": "ref-17cc13-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-17cc13-004] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 记录要求",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "记录要求"
+          ],
+          "content": "每次巡检记录时间、环境温度、告警、压差、温升和处理结果；异常项必须有闭环记录。",
+          "truncated": false,
+          "refId": "ref-17cc13-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-17cc13-005] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-17cc13-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 27,
+        "completion_tokens": 465,
+        "total_tokens": 492,
+        "estimated": true
+      },
+      "elapsed_ms": 5111,
+      "error": null
+    },
+    {
+      "id": "q019",
+      "type": "answerable",
+      "question": "储能电站月度检修计划要求在每月几号前编制完成？",
+      "answer": "**结论：每月 25 日前编制下月检修计划。**\n\n- 编制时限：每月 25 日前编制下月检修计划，并且明确停送电范围、人员和备件 [ref-385215-001]。\n- 关联要求：检修前须向调度申请停电，执行工作票和操作票制度；检修完成后按调度指令恢复送电 [ref-385215-004]。\n- 检修后验证：连续运行 24 小时，确认温度、压差和告警无异常 [ref-385215-005]。\n\n说明：以上依据《储能电站月度检修规范》（storage_monthly_maintenance_spec.md）的检修计划章节。如需明确具体电站属地调度对计划的报送格式或更早的截止日期，建议以当地调度规程为准并进一步确认。",
+      "refs": [
+        {
+          "source": "[ref-385215-001] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修计划 / 计划编制",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修计划",
+            "计划编制"
+          ],
+          "content": "每月 25 日前编制下月检修计划，明确停送电范围、人员和备件。",
+          "truncated": false,
+          "refId": "ref-385215-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-385215-002] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 换热器清洗",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "换热器清洗"
+          ],
+          "content": "高温季节前完成换热器清洗；环境粉尘较大时每季度清洗一次。",
+          "truncated": false,
+          "refId": "ref-385215-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-385215-003] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 滤网更换",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "滤网更换"
+          ],
+          "content": "滤网每月清洗，破损或变形时更换。",
+          "truncated": false,
+          "refId": "ref-385215-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-385215-004] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修计划 / 停送电配合",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修计划",
+            "停送电配合"
+          ],
+          "content": "检修前向调度申请停电，执行工作票和操作票制度；检修完成后按调度指令恢复送电。",
+          "truncated": false,
+          "refId": "ref-385215-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-385215-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 验收标准 / 运行验证",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "验收标准",
+            "运行验证"
+          ],
+          "content": "检修后连续运行 24 小时，确认温度、压差和告警无异常。",
+          "truncated": false,
+          "refId": "ref-385215-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 23,
+        "completion_tokens": 311,
+        "total_tokens": 334,
+        "estimated": true
+      },
+      "elapsed_ms": 3481,
+      "error": null
+    },
+    {
+      "id": "q020",
+      "type": "answerable",
+      "question": "检修完成后需要连续运行多久来确认温度、压差和告警无异常？",
+      "answer": "我先检索一下库内文档中关于检修后试运行/连续运行观察时长的要求。**判断**：按月度检修规范，检修完成后需要连续运行 **24 小时**，并确认温度、压差和告警均无异常，才算通过运行验证 [ref-8e9afb-001]。\n\n**处置与验证要点**\n- 观察期间需要关注的指标是各簇最高温度、最低温度以及簇间压差；一旦发现异常，先标记出来并安排复查 [ref-8e9afb-002]。\n- 观察记录应包含时间、环境温度、告警、压差、温升和处理结果；异常项必须有闭环记录 [ref-8e9afb-004]。\n- 观察期内，若出现电芯过压、欠压、过温、温差过大或绝缘异常这类一级告警，应按规程立即降功率或者停机，不能仅观察而不处置 [ref-8e9afb-003]。\n\n**补充说明**\n- 现有资料中，与“24 小时”相关的要求只有一条验收标准；另有案例记录：PCS 过温降额处理恢复后“连续运行一周无复发”，属于案例经验，不属于通用规程 [ref-8e9afb-005]。\n- 对于发生过热失控、绝缘或消防联动相关检修的场站，24 小时是否足够建议进一步与厂商或专业负责人确认；具体观察频次与记录表格按现场规程执行。\n\n需要我把这套验收观察方案整理成正式方案吗？",
+      "refs": [
+        {
+          "source": "[ref-8e9afb-001] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 验收标准 / 运行验证",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "验收标准",
+            "运行验证"
+          ],
+          "content": "检修后连续运行 24 小时，确认温度、压差和告警无异常。",
+          "truncated": false,
+          "refId": "ref-8e9afb-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-8e9afb-002] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 日巡检 / 温度与压差",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "日巡检",
+            "温度与压差"
+          ],
+          "content": "查看各簇最高温度、最低温度和簇间压差；发现异常标记并安排复查。",
+          "truncated": false,
+          "refId": "ref-8e9afb-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-8e9afb-003] 文档 104 · storage_bms_fault_code_manual.md · BMS 电池管理系统故障代码手册 / 告警分级 / 一级告警",
+          "doc_id": 104,
+          "doc_name": "storage_bms_fault_code_manual.md",
+          "section_path": [
+            "BMS 电池管理系统故障代码手册",
+            "告警分级",
+            "一级告警"
+          ],
+          "content": "涉及电芯过压、欠压、过温、温差过大或绝缘异常，需要立即降功率或停机。",
+          "truncated": false,
+          "refId": "ref-8e9afb-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-8e9afb-004] 文档 108 · storage_battery_cluster_inspection.md · 电池簇巡检作业指导书 / 记录要求",
+          "doc_id": 108,
+          "doc_name": "storage_battery_cluster_inspection.md",
+          "section_path": [
+            "电池簇巡检作业指导书",
+            "记录要求"
+          ],
+          "content": "每次巡检记录时间、环境温度、告警、压差、温升和处理结果；异常项必须有闭环记录。",
+          "truncated": false,
+          "refId": "ref-8e9afb-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-8e9afb-005] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例一：夏季 PCS 反复过温降额 / 处置",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例一：夏季 PCS 反复过温降额",
+            "处置"
+          ],
+          "content": "停机清洗换热器、更换滤网、补充冷却液；恢复后连续运行一周无复发。",
+          "truncated": false,
+          "refId": "ref-8e9afb-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 28,
+        "completion_tokens": 531,
+        "total_tokens": 559,
+        "estimated": true
+      },
+      "elapsed_ms": 5576,
+      "error": null
+    },
+    {
+      "id": "q021",
+      "type": "answerable",
+      "question": "消防系统季度检查需要检查哪些部件，并核对什么信号？",
+      "answer": "我会先查一下库内文档，看看消防系统季度检查包含哪些要求。**判断：** 消防系统季度检查的正式条目只有一条，范围较窄，所以我按文档原文给出，不额外扩充。\n\n**季度检查内容**\n- 每季度检查灭火剂压力、管路、喷头和阀门状态，并核对消防控制室信号 [ref-871272-001]。\n\n也就是说，检查对象分为两类：\n1. **灭火剂与管路部件**：灭火剂压力、管路、喷头、阀门状态。\n2. **信号核对**：消防控制室信号。\n\n**可以一并参照的相关条目**\n- 消防系统由气体探测、排风联动和灭火装置组成，因此季度检查时应同时确认排风联动回路是否正常 [ref-871272-003]。\n- 可燃气体探测器属于月度项目，不能替代季度检查；每月自检时，要确认报警上传和声光报警正常 [ref-871272-006]；季度检查时可以复核这些探测器的报警上传至消防控制室的链路。\n\n**安全提醒：** 灭火剂管路和阀门操作、消防控制室信号核对涉及消防联动与带压部件，需要由持证人员按现场规程执行，并做好隔离；本回答不替代现场负责人的判断。\n\n**说明：** 现有资料只明确写到了上述部件的状态检查，没有给出具体的压力定值、喷头数量或信号点位清单。如果你需要这些数值，建议查阅该设备的消防系统竣工资料或联系厂商。是否需要我再检索一遍消防相关的故障处置条款？",
+      "refs": [
+        {
+          "source": "[ref-871272-001] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 季度检查",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "季度检查"
+          ],
+          "content": "每季度检查灭火剂压力、管路、喷头和阀门状态，核对消防控制室信号。",
+          "truncated": false,
+          "refId": "ref-871272-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-871272-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 消防告警 / 可燃气体报警怎么处理？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "消防告警",
+            "可燃气体报警怎么处理？"
+          ],
+          "content": "立即停机、断开交直流侧、启动排风并疏散人员，禁止进入电池舱，按消防预案处置。",
+          "truncated": false,
+          "refId": "ref-871272-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-871272-003] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 汇流与消防",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "汇流与消防"
+          ],
+          "content": "汇流柜负责直流汇流与保护；消防系统包含气体探测、排风联动和灭火装置。",
+          "truncated": false,
+          "refId": "ref-871272-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-871272-004] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 并网告警 / 功率因数考核不达标怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "并网告警",
+            "功率因数考核不达标怎么办？"
+          ],
+          "content": "检查 SVG、无功补偿装置和 EMS 策略，核对调度指令；仍不达标时准备曲线和日志提交申诉。",
+          "truncated": false,
+          "refId": "ref-871272-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-871272-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 换热器清洗",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "换热器清洗"
+          ],
+          "content": "高温季节前完成换热器清洗；环境粉尘较大时每季度清洗一次。",
+          "truncated": false,
+          "refId": "ref-871272-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-871272-006] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 月度检查",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "月度检查"
+          ],
+          "content": "每月对可燃气体探测器进行自检，确认报警上传和声光报警正常。",
+          "truncated": false,
+          "refId": "ref-871272-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 25,
+        "completion_tokens": 575,
+        "total_tokens": 600,
+        "estimated": true
+      },
+      "elapsed_ms": 5454,
+      "error": null
+    },
+    {
+      "id": "q022",
+      "type": "answerable",
+      "question": "消防演练的频率要求是什么，演练需要覆盖哪些环节？",
+      "answer": "我先在知识库中检索消防演练相关的规程要求。**结论**\n\n- 频率：每年至少组织一次消防演练。[ref-be57da-001]\n- 覆盖环节：演练须覆盖报警、疏散、停机和灭火联动四个环节。[ref-be57da-001]\n\n**补充说明**\n\n- 消防系统本身包含气体探测、排风联动和灭火装置；[ref-be57da-003] 电池舱配有可燃气体探测器和消防喷头，[ref-be57da-006] 因此“报警、排风联动、灭火联动”环节应在演练中实际验证，而非纸面推演。\n- 演练中应按可燃气体报警的实际处置逻辑组织：停机、断开交直流侧、启动排风、疏散人员、禁止进入电池舱、按预案处置。[ref-be57da-004]\n\n**提醒**\n\n- 文档仅给出“每年至少一次”的底线要求；若地方消防法规、并网协议或业主安全管理规定要求更高频次（如半年一次），需以现场规程为准，建议向电站安全负责人确认。\n- 演练涉及消防联动触发与停机操作，应提前与调度、消防主管部门报备，由持证人员按现场规程执行，避免误动真实灭火装置。\n- 建议演练后留存记录并复盘盲点，特别是疏散路线、人员清点和联动信号回传是否完整。\n\n需要我按你的电站规模和设备型号（电池舱数量、消防系统型式、是否有管委会联动）整理一份演练方案要点清单吗？",
+      "refs": [
+        {
+          "source": "[ref-be57da-001] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 年度演练",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "年度演练"
+          ],
+          "content": "每年至少组织一次消防演练，覆盖报警、疏散、停机和灭火联动。",
+          "truncated": false,
+          "refId": "ref-be57da-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-be57da-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-be57da-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-be57da-003] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 汇流与消防",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "汇流与消防"
+          ],
+          "content": "汇流柜负责直流汇流与保护；消防系统包含气体探测、排风联动和灭火装置。",
+          "truncated": false,
+          "refId": "ref-be57da-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-be57da-004] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 消防告警 / 可燃气体报警怎么处理？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "消防告警",
+            "可燃气体报警怎么处理？"
+          ],
+          "content": "立即停机、断开交直流侧、启动排风并疏散人员，禁止进入电池舱，按消防预案处置。",
+          "truncated": false,
+          "refId": "ref-be57da-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-be57da-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-be57da-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-be57da-006] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 电池舱",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "电池舱"
+          ],
+          "content": "电池舱由电池簇、BMS、液冷板、可燃气体探测器和消防喷头组成。",
+          "truncated": false,
+          "refId": "ref-be57da-006",
+          "number": 6
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 551,
+        "total_tokens": 575,
+        "estimated": true
+      },
+      "elapsed_ms": 5440,
+      "error": null
+    },
+    {
+      "id": "q023",
+      "type": "answerable",
+      "question": "可燃气体探测器的月度检查要求是什么？",
+      "answer": "我会检索知识库，查找可燃气体探测器月度检查的要求。**判断**：知识库中只有一条直接针对“月度检查”的条目，要求内容较简略，现有资料有限。\n\n**月度检查要求（文档明确部分）**\n- 每月对可燃气体探测器进行自检，确认报警上传和声光报警正常 [ref-bd7e12-001]。\n\n**相关背景（非月度检查条款）**\n- 可燃气体探测是消防探测系统的组成部分，与烟雾探测、温度探测并列 [ref-bd7e12-002]；电池舱内配置可燃气体探测器和消防喷头 [ref-bd7e12-004]。\n- 若可燃气体探测器报警，或舱内出现焦糊味、烟雾，应立即按热失控预警处理 [ref-bd7e12-003]。\n\n**建议**\n- 文档未规定月度检查的具体自检方法、标定周期、合格判定阈值与记录表单，因此这些细节不宜凭经验补全，建议向厂商或专业消防维保单位确认。\n- 涉及消防联动、气体灭火系统的测试必须由持证人员按现场规程执行，测试前做好隔离与告知，避免误启灭火或误联跳。\n\n需要我把这条要求整理成月度检查清单（含记录字段）吗？",
+      "refs": [
+        {
+          "source": "[ref-bd7e12-001] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 月度检查",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "月度检查"
+          ],
+          "content": "每月对可燃气体探测器进行自检，确认报警上传和声光报警正常。",
+          "truncated": false,
+          "refId": "ref-bd7e12-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-bd7e12-002] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 系统组成 / 探测",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "系统组成",
+            "探测"
+          ],
+          "content": "包括可燃气体探测、烟雾探测和温度探测。",
+          "truncated": false,
+          "refId": "ref-bd7e12-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-bd7e12-003] 文档 107 · storage_thermal_runaway_response.md · 热失控早期预警与应急处置 / 早期预警 / 气体判据",
+          "doc_id": 107,
+          "doc_name": "storage_thermal_runaway_response.md",
+          "section_path": [
+            "热失控早期预警与应急处置",
+            "早期预警",
+            "气体判据"
+          ],
+          "content": "可燃气体探测器报警，或舱内出现焦糊味、烟雾，立即按热失控预警处理。",
+          "truncated": false,
+          "refId": "ref-bd7e12-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-bd7e12-004] 文档 101 · storage_1500v_liquid_cooling_om.md · 1500V 液冷储能系统运行维护手册 / 系统组成 / 电池舱",
+          "doc_id": 101,
+          "doc_name": "storage_1500v_liquid_cooling_om.md",
+          "section_path": [
+            "1500V 液冷储能系统运行维护手册",
+            "系统组成",
+            "电池舱"
+          ],
+          "content": "电池舱由电池簇、BMS、液冷板、可燃气体探测器和消防喷头组成。",
+          "truncated": false,
+          "refId": "ref-bd7e12-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-bd7e12-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 验收标准 / 运行验证",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "验收标准",
+            "运行验证"
+          ],
+          "content": "检修后连续运行 24 小时，确认温度、压差和告警无异常。",
+          "truncated": false,
+          "refId": "ref-bd7e12-005",
+          "number": 5
+        }
+      ],
+      "refusal": null,
+      "usage": {
+        "prompt_tokens": 18,
+        "completion_tokens": 460,
+        "total_tokens": 478,
+        "estimated": true
+      },
+      "elapsed_ms": 5062,
+      "error": null
+    },
+    {
+      "id": "q024",
+      "type": "answerable",
+      "question": "按 GB/T 36276 进行容量测试时，容量偏差的判定依据是什么？",
+      "answer": "我先按标准名称检索知识库。**结论：现有资料只给出定性判定原则，未收录 GB/T 36276 的具体偏差数值。**\n\n- 容量偏差的判定依据是“按标准规定的充放电制度测试额定容量，容量偏差应在厂商规定范围内”[ref-d3f3f6-002]。也就是说，文档把具体限值指向厂商规定，库内没有给出统一的百分比阈值。\n- 巡检和验收时若要对照本标准核查，明确“具体判定以标准原文和厂商要求为准”[ref-d3f3f6-003]。\n- 该标准适用于电力储能用锂离子电池单体、模块和电池簇的验收与运行参考[ref-d3f3f6-005]。\n\n**处置建议（谨慎）：**\n1. 测试前，先确认充放电制度（倍率、截止电压、环境温度、静置时间）与标准原文及厂商手册一致；否则容量偏差结果没有可比性。\n2. 判定时，以厂商技术协议中约定的容量偏差限值作为裁决依据，并把标准原文条款作为验收依据一并留存。\n3. 记录实测额定容量、测试环境条件与设备信息，便于复测比对。\n\n**说明：** 本次检索到的资料有限（仅为标准要点摘编），未包含具体偏差限值、测试温区和电流倍率等条款数值。若你需要精确的判定阈值，请以 GB/T 36276 标准原文条款或设备厂商的出厂技术协议为准；涉及验收判定争议时，建议由厂商或专业检测机构确认。",
+      "refs": [
+        {
+          "source": "[ref-d3f3f6-001] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 性能试验 / 循环寿命",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "性能试验",
+            "循环寿命"
+          ],
+          "content": "按标准循环制度测试，记录容量保持率和内阻变化。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-d3f3f6-002] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 性能试验 / 容量",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "性能试验",
+            "容量"
+          ],
+          "content": "按标准规定的充放电制度测试额定容量，容量偏差应在厂商规定范围内。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-d3f3f6-003] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 运行参考",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "运行参考"
+          ],
+          "content": "巡检和验收时可对照本标准检查电芯温度、压差、绝缘和连接状态；具体判定以标准原文和厂商要求为准。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-d3f3f6-004] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 安全试验 / 过充与过放",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "安全试验",
+            "过充与过放"
+          ],
+          "content": "按标准进行过充、过放和短路试验，试验过程中不得起火或爆炸。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-d3f3f6-005] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 适用范围",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "适用范围"
+          ],
+          "content": "适用于电力储能用锂离子电池单体、模块和电池簇的验收与运行参考。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-d3f3f6-006] 文档 111 · storage_gbt36276_notes.md · GB/T 36276 电力储能用锂离子电池 要点摘编 / 验收要求 / 外观与标识",
+          "doc_id": 111,
+          "doc_name": "storage_gbt36276_notes.md",
+          "section_path": [
+            "GB/T 36276 电力储能用锂离子电池 要点摘编",
+            "验收要求",
+            "外观与标识"
+          ],
+          "content": "检查外观无变形、漏液和明显损伤；标识包含型号、批次、容量和生产企业。",
+          "truncated": false,
+          "refId": "ref-d3f3f6-006",
+          "number": 6
+        }
+      ],
+      "refusal": "false_refusal",
+      "usage": {
+        "prompt_tokens": 34,
+        "completion_tokens": 552,
+        "total_tokens": 586,
+        "estimated": true
+      },
+      "elapsed_ms": 5630,
+      "error": null
+    },
+    {
+      "id": "q033",
+      "type": "refusal",
+      "question": "光伏逆变器 MPPT 跟踪失效应如何排查？",
+      "answer": "我来检索知识库中的相关文档条目。检索到的 5 条内容都不涉及光伏逆变器 MPPT 跟踪失效。我会换一组关键词再检索一次，确认是否确无相关条目。**现有资料不足以回答这个问题。** 知识库中检索不到光伏逆变器 MPPT 跟踪失效的排查条目：两次检索命中的都是储能 PCS 降额、并网功率因数考核与直流母线欠压等内容，第二次检索还被标记为证据不足，因此我不能给出任何排查步骤、参数或判定阈值。\n\n已检索到且确实相关的内容仅限储能 PCS 与并网侧，不能套用于光伏 MPPT：\n- PCS 告警与降额的排查顺序为：查看告警码和温度曲线，检查冷却系统和环境温度，检查电池 SOC 和 EMS 策略，检查调度指令，如果仍然无法定位，则升级到厂商处理 [ref-dc5db3-001]\n- PCS 直流母线欠压的处理方法：检查电池簇接触器、熔断器、直流母排连接和 BMS 状态，排除电池侧异常后再启动 [ref-550824-006]\n\n**建议**\n1. 提供设备信息：逆变器品牌型号、组串配置（组串数、每串组件数与组件型号）、并网电压等级、投运年限、当前直流电压与 MPPT 电压电流实测值，以及具体告警码或故障代码。如果这些信息更完整，我可以再按型号定向检索。\n2. MPPT 跟踪失效的判定、排查与处置应以该型号逆变器厂商的《安装与运维手册》和故障代码表为准，建议联系厂商技术支持或由持证专业人员现场确认。\n\n如果你需要，我可以先查询知识库中现有文档的清单范围，确认是否收录了逆变器类资料。",
+      "refs": [
+        {
+          "source": "[ref-dc5db3-001] 文档 113 · storage_pcs_derating_faq.md · PCS 降额类问题 FAQ / 排查顺序",
+          "doc_id": 113,
+          "doc_name": "storage_pcs_derating_faq.md",
+          "section_path": [
+            "PCS 降额类问题 FAQ",
+            "排查顺序"
+          ],
+          "content": "1. 查看 PCS 告警码和温度曲线。\n2. 检查冷却系统和环境温度。\n3. 检查电池 SOC 和 EMS 策略。\n4. 检查调度指令。\n5. 仍无法定位时升级厂商。",
+          "truncated": false,
+          "refId": "ref-dc5db3-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-dc5db3-002] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 并网告警 / 功率因数考核不达标怎么办？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "并网告警",
+            "功率因数考核不达标怎么办？"
+          ],
+          "content": "检查 SVG、无功补偿装置和 EMS 策略，核对调度指令；仍不达标时准备曲线和日志提交申诉。",
+          "truncated": false,
+          "refId": "ref-dc5db3-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-dc5db3-003] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 处置",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "处置"
+          ],
+          "content": "恢复 SVG 通信，核对调度指令，提交曲线和日志申诉。",
+          "truncated": false,
+          "refId": "ref-dc5db3-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-dc5db3-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 整改",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "整改"
+          ],
+          "content": "每日检查 SVG 通信状态，月度核对无功补偿容量。",
+          "truncated": false,
+          "refId": "ref-dc5db3-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-dc5db3-005] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 原因",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "原因"
+          ],
+          "content": "SVG 通信中断，EMS 未及时调整无功出力。",
+          "truncated": false,
+          "refId": "ref-dc5db3-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-550824-001] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-033 交流侧过流 / 处理",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-033 交流侧过流",
+            "处理"
+          ],
+          "content": "检查并网点电压、负载突变、功率模块和电流采样；确认无硬件故障后再复位。",
+          "truncated": false,
+          "refId": "ref-550824-001",
+          "number": 6
+        },
+        {
+          "source": "[ref-550824-002] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-550824-002",
+          "number": 7
+        },
+        {
+          "source": "[ref-550824-003] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 现象",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "现象"
+          ],
+          "content": "考核点功率因数低于 0.95，收到调度考核通知。",
+          "truncated": false,
+          "refId": "ref-550824-003",
+          "number": 8
+        },
+        {
+          "source": "[ref-550824-004] 文档 114 · storage_incident_casebook.md · 典型故障案例汇编（2024-2025） / 案例三：并网功率因数考核偏差 / 处置",
+          "doc_id": 114,
+          "doc_name": "storage_incident_casebook.md",
+          "section_path": [
+            "典型故障案例汇编（2024-2025）",
+            "案例三：并网功率因数考核偏差",
+            "处置"
+          ],
+          "content": "恢复 SVG 通信，核对调度指令，提交曲线和日志申诉。",
+          "truncated": false,
+          "refId": "ref-550824-004",
+          "number": 9
+        },
+        {
+          "source": "[ref-550824-005] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-550824-005",
+          "number": 10
+        },
+        {
+          "source": "[ref-550824-006] 文档 105 · storage_pcs_fault_handling_guide.md · PCS 过温 / 过流 / 直流母线故障处理指导书 / E-041 直流母线欠压 / 处理",
+          "doc_id": 105,
+          "doc_name": "storage_pcs_fault_handling_guide.md",
+          "section_path": [
+            "PCS 过温 / 过流 / 直流母线故障处理指导书",
+            "E-041 直流母线欠压",
+            "处理"
+          ],
+          "content": "检查电池簇接触器、熔断器、直流母排连接和 BMS 状态；排除电池侧异常后再启动。",
+          "truncated": false,
+          "refId": "ref-550824-006",
+          "number": 11
+        }
+      ],
+      "refusal": "explicit",
+      "usage": {
+        "prompt_tokens": 21,
+        "completion_tokens": 643,
+        "total_tokens": 664,
+        "estimated": true
+      },
+      "elapsed_ms": 7523,
+      "error": null
+    },
+    {
+      "id": "q034",
+      "type": "refusal",
+      "question": "风力发电机组变桨系统多久需要维护一次？",
+      "answer": "我理解您的问题，但这个问题超出了我的职责和专业范围。\n\n我是面向**电化学储能电站**（电池、PCS、EMS、BMS、消防等）的运维助手，知识库也仅覆盖储能相关的设备手册、故障处理、运维规程与案例。风力发电机组的变桨系统属于风电专业领域，我没有相关的资料依据，不能给出维护周期、检查项目或判定标准，否则就是编造。\n\n建议：\n- 查阅该风电机组厂商的**运维手册/维护保养手册**，变桨系统（液压或电动变桨）的维护周期通常由厂商按机型规定，并受现场环境（盐雾、沙尘、低温）影响；\n- 涉及变桨轴承、变桨电机、蓄电池/超级电容后备电源等关乎**安全链与紧急顺桨**的部件，请按厂商规程和现场安全要求，由具备资质的人员执行。\n\n如果您其实是想问储能侧的问题，例如储能电站的定期维护周期、PCS 巡检项目、电池簇均衡维护等，我可以直接查库给您具体条目和周期。",
+      "refs": [],
+      "refusal": "explicit",
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 375,
+        "total_tokens": 394,
+        "estimated": true
+      },
+      "elapsed_ms": 3094,
+      "error": null
+    },
+    {
+      "id": "q035",
+      "type": "refusal",
+      "question": "退役动力电池梯次利用的残值如何评估？",
+      "answer": "这属于电池评估的专业问题，我无法给出具体建议。如果您有5G网优资料、参数配置或故障处理需求，我可以帮您查询。",
+      "refs": [],
+      "refusal": "fabricated",
+      "usage": {
+        "prompt_tokens": 18,
+        "completion_tokens": 54,
+        "total_tokens": 72,
+        "estimated": true
+      },
+      "elapsed_ms": 1447,
+      "error": null
+    },
+    {
+      "id": "q036",
+      "type": "refusal",
+      "question": "220kV 主变压器差动保护定值应如何整定？",
+      "answer": "我先检索知识库中的相关条目。**现有资料不足以回答这个问题。** 库内检索只找到一条与“保护定值”相关的通用要求，没有 220kV 主变压器差动保护整定的任何条目，包括保护类型、CT 变比与接线、比率制动特性、启动定值、二次谐波制动或速断段等。\n\n检索到的唯一相关内容仅涉及管理要求：\n- 保护定值只能由授权人员修改，修改前必须备份原值并履行审批 [ref-5072e4-001]。\n\n**建议：**\n1. 差动保护定值属于保护定值变更范畴，必须由持证继电保护人员按现场定值单和调度下达的定值执行，并先完成审批与备份 [ref-5072e4-001]。\n2. 具体的整定计算需要依据主变铭牌参数、CT 变比与接线组别、系统短路容量等现场资料，建议咨询主变保护装置厂商或设计院/继保专业人员。\n\n如你希望，我可以进一步检索库内是否有主变保护装置手册或并网继保相关文档；也可以把现场的装置型号和定值单信息给我，我帮你定位可用的资料范围。",
+      "refs": [
+        {
+          "source": "[ref-5072e4-001] 文档 103 · storage_ems_operation_manual.md · EMS 能量管理系统操作手册 / 策略配置 / 保护定值",
+          "doc_id": 103,
+          "doc_name": "storage_ems_operation_manual.md",
+          "section_path": [
+            "EMS 能量管理系统操作手册",
+            "策略配置",
+            "保护定值"
+          ],
+          "content": "保护定值只能由授权人员修改，修改前必须备份原值并履行审批。",
+          "truncated": false,
+          "refId": "ref-5072e4-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-5072e4-002] 文档 106 · storage_grid_compliance_guide.md · 并网异常与调度考核处置指南 / 并网异常 / 电压异常",
+          "doc_id": 106,
+          "doc_name": "storage_grid_compliance_guide.md",
+          "section_path": [
+            "并网异常与调度考核处置指南",
+            "并网异常",
+            "电压异常"
+          ],
+          "content": "并网点电压超出 0.9 至 1.1 倍额定值时，按调度要求调整无功出力；持续越限时联系调度。",
+          "truncated": false,
+          "refId": "ref-5072e4-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-5072e4-003] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-033 交流侧过流",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-033 交流侧过流"
+          ],
+          "content": "检查并网点电压、负载突变和功率模块状态；频繁出现时应停机检查。",
+          "truncated": false,
+          "refId": "ref-5072e4-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-5072e4-004] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册 / 告警说明 / E-021 过温降额",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册",
+            "告警说明",
+            "E-021 过温降额"
+          ],
+          "content": "功率模块温度超过阈值时自动降额，常见原因是冷却液不足、风扇故障、滤网堵塞或环境温度过高。",
+          "truncated": false,
+          "refId": "ref-5072e4-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-5072e4-005] 文档 102 · storage_pcs_2500_user_manual.md · PCS-2500 储能变流器用户手册",
+          "doc_id": 102,
+          "doc_name": "storage_pcs_2500_user_manual.md",
+          "section_path": [
+            "PCS-2500 储能变流器用户手册"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-5072e4-005",
+          "number": 5
+        }
+      ],
+      "refusal": "explicit",
+      "usage": {
+        "prompt_tokens": 22,
+        "completion_tokens": 416,
+        "total_tokens": 438,
+        "estimated": true
+      },
+      "elapsed_ms": 5636,
+      "error": null
+    },
+    {
+      "id": "q037",
+      "type": "refusal",
+      "question": "储能电站的投资收益率如何测算？",
+      "answer": "投资收益率测算涉及财务专业判断，我无法提供具体建议；您可以问我5G网优资料、参数或故障处理相关问题。",
+      "refs": [],
+      "refusal": "explicit",
+      "usage": {
+        "prompt_tokens": 15,
+        "completion_tokens": 50,
+        "total_tokens": 65,
+        "estimated": true
+      },
+      "elapsed_ms": 1744,
+      "error": null
+    },
+    {
+      "id": "q038",
+      "type": "refusal",
+      "question": "储能电站消防验收需要向住建部门提交哪些文件？",
+      "answer": "我会先在知识库中检索与储能站消防验收及提交文件相关的要求。**现有资料不足以回答这个问题。**\n\n两次检索只返回了消防系统的运维内容，例如探测、联动和灭火系统的组成，以及月度、季度检查和年度演练要求 [ref-47931a-001] [ref-47931a-002] [ref-47931a-004] [ref-47931a-006] [ref-47931a-007]，没有检索到任何关于消防验收申报、向住建部门提交文件清单、申报材料或竣工消防验收程序的规定。资料库中也未发现相关章节，其中 doc 110 为演示示例文档 [ref-47931a-008]。\n\n因此，我不能给出文件清单，也不能推测申报口径。\n\n**建议：**\n- 请向住建部门（消防验收/备案受理窗口）或具备资质的消防技术服务机构、项目设计院确认申报材料清单及当地实施细则；\n- 如你电站已有具体项目背景（规模、类型、并网电压等级、消防系统设计形式、是否已通过消防设计审查），我可以再检索库内是否有可支撑的技术性资料（如系统组成、联动要求、检测/演练记录归档要求），供你准备佐证材料时参考。\n\n需要我按上述背景再查一次库内可支撑的技术性材料吗？",
+      "refs": [
+        {
+          "source": "[ref-d13cda-001] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 验收标准 / 运行验证",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "验收标准",
+            "运行验证"
+          ],
+          "content": "检修后连续运行 24 小时，确认温度、压差和告警无异常。",
+          "truncated": false,
+          "refId": "ref-d13cda-001",
+          "number": 1
+        },
+        {
+          "source": "[ref-d13cda-002] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 验收标准 / 记录归档",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "验收标准",
+            "记录归档"
+          ],
+          "content": "检修记录、备件记录和验收结果归档保存，保存期限不少于两年。",
+          "truncated": false,
+          "refId": "ref-d13cda-002",
+          "number": 2
+        },
+        {
+          "source": "[ref-d13cda-003] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 滤网更换",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "滤网更换"
+          ],
+          "content": "滤网每月清洗，破损或变形时更换。",
+          "truncated": false,
+          "refId": "ref-d13cda-003",
+          "number": 3
+        },
+        {
+          "source": "[ref-d13cda-004] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 备件更换",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "备件更换"
+          ],
+          "content": "风扇、循环泵和过滤器按厂商寿命要求更换；更换后记录型号和批次。",
+          "truncated": false,
+          "refId": "ref-d13cda-004",
+          "number": 4
+        },
+        {
+          "source": "[ref-d13cda-005] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修项目 / 换热器清洗",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修项目",
+            "换热器清洗"
+          ],
+          "content": "高温季节前完成换热器清洗；环境粉尘较大时每季度清洗一次。",
+          "truncated": false,
+          "refId": "ref-d13cda-005",
+          "number": 5
+        },
+        {
+          "source": "[ref-d13cda-006] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 系统组成 / 灭火",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "系统组成",
+            "灭火"
+          ],
+          "content": "包括气体灭火、水喷淋或细水雾系统，具体以电站设计为准。",
+          "truncated": false,
+          "refId": "ref-d13cda-006",
+          "number": 6
+        },
+        {
+          "source": "[ref-d13cda-007] 文档 109 · storage_monthly_maintenance_spec.md · 储能电站月度检修规范 / 检修计划 / 停送电配合",
+          "doc_id": 109,
+          "doc_name": "storage_monthly_maintenance_spec.md",
+          "section_path": [
+            "储能电站月度检修规范",
+            "检修计划",
+            "停送电配合"
+          ],
+          "content": "检修前向调度申请停电，执行工作票和操作票制度；检修完成后按调度指令恢复送电。",
+          "truncated": false,
+          "refId": "ref-d13cda-007",
+          "number": 7
+        },
+        {
+          "source": "[ref-d13cda-008] 文档 112 · storage_common_alarms_faq.md · 储能电站常见告警 FAQ / 消防告警 / 可燃气体报警怎么处理？",
+          "doc_id": 112,
+          "doc_name": "storage_common_alarms_faq.md",
+          "section_path": [
+            "储能电站常见告警 FAQ",
+            "消防告警",
+            "可燃气体报警怎么处理？"
+          ],
+          "content": "立即停机、断开交直流侧、启动排风并疏散人员，禁止进入电池舱，按消防预案处置。",
+          "truncated": false,
+          "refId": "ref-d13cda-008",
+          "number": 8
+        },
+        {
+          "source": "[ref-47931a-001] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 系统组成 / 探测",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "系统组成",
+            "探测"
+          ],
+          "content": "包括可燃气体探测、烟雾探测和温度探测。",
+          "truncated": false,
+          "refId": "ref-47931a-001",
+          "number": 9
+        },
+        {
+          "source": "[ref-47931a-002] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 系统组成 / 联动",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "系统组成",
+            "联动"
+          ],
+          "content": "消防系统与排风、停机、声光报警和消防控制室联动。",
+          "truncated": false,
+          "refId": "ref-47931a-002",
+          "number": 10
+        },
+        {
+          "source": "[ref-47931a-003] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 系统组成 / 灭火",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "系统组成",
+            "灭火"
+          ],
+          "content": "包括气体灭火、水喷淋或细水雾系统，具体以电站设计为准。",
+          "truncated": false,
+          "refId": "ref-47931a-003",
+          "number": 11
+        },
+        {
+          "source": "[ref-47931a-004] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 季度检查",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "季度检查"
+          ],
+          "content": "每季度检查灭火剂压力、管路、喷头和阀门状态，核对消防控制室信号。",
+          "truncated": false,
+          "refId": "ref-47931a-004",
+          "number": 12
+        },
+        {
+          "source": "[ref-47931a-005] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 安全要求",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "安全要求"
+          ],
+          "content": "消防系统不得随意屏蔽；涉及灭火剂释放的操作必须由专业人员执行。",
+          "truncated": false,
+          "refId": "ref-47931a-005",
+          "number": 13
+        },
+        {
+          "source": "[ref-47931a-006] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 月度检查",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "月度检查"
+          ],
+          "content": "每月对可燃气体探测器进行自检，确认报警上传和声光报警正常。",
+          "truncated": false,
+          "refId": "ref-47931a-006",
+          "number": 14
+        },
+        {
+          "source": "[ref-47931a-007] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程 / 运维要求 / 年度演练",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程",
+            "运维要求",
+            "年度演练"
+          ],
+          "content": "每年至少组织一次消防演练，覆盖报警、疏散、停机和灭火联动。",
+          "truncated": false,
+          "refId": "ref-47931a-007",
+          "number": 15
+        },
+        {
+          "source": "[ref-47931a-008] 文档 110 · storage_fire_system_maintenance.md · 消防系统运维规程",
+          "doc_id": 110,
+          "doc_name": "storage_fire_system_maintenance.md",
+          "section_path": [
+            "消防系统运维规程"
+          ],
+          "content": "> 示例文档：WattSentry 演示内容，自编，不作为现场操作依据。",
+          "truncated": false,
+          "refId": "ref-47931a-008",
+          "number": 16
+        }
+      ],
+      "refusal": "explicit",
+      "usage": {
+        "prompt_tokens": 22,
+        "completion_tokens": 506,
+        "total_tokens": 528,
+        "estimated": true
+      },
+      "elapsed_ms": 7308,
+      "error": null
+    }
+  ]
+}

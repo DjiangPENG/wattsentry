@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import httpx
 from langchain.tools import ToolRuntime,tool
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.config import get_stream_writer
 from fastapi.encoders import jsonable_encoder
 from pydantic import ValidationError
@@ -30,6 +31,57 @@ WEB_SEARCH_ERROR_MESSAGE = "联网检索暂时不可用，请稍后重试。"
 # 证据量低于任一阈值时给模型 low_evidence 标记，由提示词决定谨慎回答或拒答
 MIN_EVIDENCE_SOURCES = 2
 MIN_EVIDENCE_CHARS = 200
+
+SAVE_REQUEST_MARKERS = ("保存", "存为", "存起来", "存一下", "存入", "写入", "落库", "入库")
+SAVE_CONFIRMATIONS = {
+    "可以",
+    "好",
+    "好的",
+    "行",
+    "确认",
+    "同意",
+    "是的",
+    "是",
+    "没问题",
+    "保存",
+    "对",
+}
+
+
+def _explicit_save_request(runtime: ToolRuntime[AgentContext]) -> bool:
+    """用户明确要求保存，或刚回答完「是否保存」的追问时才允许中断。"""
+    state = getattr(runtime, "state", None)
+    if state is None:
+        return True
+    messages = (
+        state.get("messages", [])
+        if isinstance(state, dict)
+        else getattr(state, "messages", [])
+    )
+    if not messages:
+        return True
+
+    human_index = next(
+        (
+            index
+            for index in range(len(messages) - 1, -1, -1)
+            if isinstance(messages[index], HumanMessage)
+        ),
+        None,
+    )
+    if human_index is None:
+        return True
+
+    text = (messages[human_index].text or "").strip()
+    if any(marker in text for marker in SAVE_REQUEST_MARKERS):
+        return True
+    if text.rstrip("。！!，,") not in SAVE_CONFIRMATIONS:
+        return False
+
+    for message in reversed(messages[:human_index]):
+        if isinstance(message, AIMessage) and message.text:
+            return "保存" in message.text
+    return False
 
 
 def _has_low_evidence(sources: dict) -> bool:
@@ -77,9 +129,9 @@ async def save_ops_plan(
     plan: OpsPlanCreate,
     runtime: ToolRuntime[AgentContext],
 ) -> dict[str, str]:
-    """请用户确认后，保存当前储能运维方案。
+    """在用户明确要求保存后，保存当前储能运维方案。
 
-    当查询完候选文档后，根据故障场景、设备画像与候选文档生成处置组合并保存。
+    只有用户明确要求保存时才调用；不要用本工具展示或代替方案正文。
     每个方案项必须引用候选查询返回的真实 doc_id，至少选择一份文档。
 
     字段语义：
@@ -88,6 +140,11 @@ async def save_ops_plan(
         items[].action: 建议动作。
         items[].expected_effect: 预期效果或验收标准。
     """
+
+    if not _explicit_save_request(runtime):
+        return {
+            "message": "用户尚未明确要求保存。请先完整输出方案正文，并在结尾询问是否需要保存；不要主动保存。"
+        }
 
     decision = interrupt(  # 中断执行，把方案发给用户看看
         {

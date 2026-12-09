@@ -320,6 +320,44 @@ def _plan() -> OpsPlanCreate:
     )
 
 
+def test_explicit_save_request_detection():
+    def runtime(*messages):
+        return SimpleNamespace(state={"messages": list(messages)})
+
+    assert not tools._explicit_save_request(
+        runtime(HumanMessage(content="请制定一份本周处置方案"))
+    )
+    assert tools._explicit_save_request(
+        runtime(HumanMessage(content="保存为本周运维方案"))
+    )
+    assert tools._explicit_save_request(
+        runtime(
+            AIMessage(content="需要我把它保存为本周方案吗？"),
+            HumanMessage(content="可以"),
+        )
+    )
+
+
+def test_save_ops_plan_does_not_interrupt_without_save_request(monkeypatch):
+    def fail_interrupt(_payload):
+        raise AssertionError("用户未要求保存时不应中断")
+
+    monkeypatch.setattr(tools, "interrupt", fail_interrupt)
+    runtime = SimpleNamespace(
+        context=SimpleNamespace(user_id=1),
+        config={"configurable": {"thread_id": "thread-1"}},
+        state={
+            "messages": [
+                HumanMessage(content="请制定一份本周分阶段处置方案"),
+            ]
+        },
+    )
+
+    result = asyncio.run(tools.save_ops_plan.coroutine(_plan(), runtime))
+
+    assert "尚未明确要求保存" in result["message"]
+
+
 def test_save_ops_plan_interrupt_reject(monkeypatch):
     captured = {}
 

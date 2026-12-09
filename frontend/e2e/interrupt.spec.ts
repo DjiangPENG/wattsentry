@@ -70,6 +70,10 @@ function screenshotPath(name: string): string {
   return path.join(dir, name);
 }
 
+async function waitModalOpen(page: Page) {
+  await expect(page.locator('.ant-modal')).toHaveCSS('opacity', '1');
+}
+
 async function mockApi(page: Page, interrupts: unknown[]) {
   await page.route('**/api/v1/**', (route) =>
     route.fulfill({
@@ -116,11 +120,16 @@ async function mockApi(page: Page, interrupts: unknown[]) {
 
 async function mockChat(page: Page, requests: unknown[]) {
   await page.route('**/api/v1/chat', async (route) => {
-    requests.push(route.request().postDataJSON());
+    const body = route.request().postDataJSON() as { decision?: unknown };
+    requests.push(body);
+    const events = body.decision
+      ? ['event: message', `data: ${JSON.stringify('运维方案保存成功')}`, '']
+      : [];
+    events.push('event: done', 'data: "[DONE]"', '');
     await route.fulfill({
       status: 200,
       headers: { 'content-type': 'text/event-stream' },
-      body: 'event: done\ndata: [DONE]\n\n',
+      body: events.join('\n'),
     });
   });
 }
@@ -128,6 +137,7 @@ async function mockChat(page: Page, requests: unknown[]) {
 async function openAdvisor(page: Page) {
   await page.goto('/advisor?thread=thread-1');
   await expect(page.getByText('待确认事项')).toBeVisible({ timeout: 15000 });
+  await waitModalOpen(page);
 }
 
 test('澄清：多问题一次中断并可提交', async ({ page }) => {
@@ -173,6 +183,14 @@ test('计划编辑后批准', async ({ page }) => {
   expect(Object.keys(body.decision)).toEqual(['i-plan']);
   expect(body.decision['i-plan'].action).toBe('edit');
   expect(body.decision['i-plan'].plan.plan_name).toBe('PCS 过温处置方案（修订）');
+
+  await expect(page.locator('.ant-modal-content')).toBeHidden({
+    timeout: 10000,
+  });
+  await expect(page.getByText('运维方案保存成功')).toBeVisible();
+  await page.screenshot({
+    path: screenshotPath('interrupt-edit-approved.png'),
+  });
 });
 
 test('并行：两张卡片分别恢复', async ({ page }) => {
@@ -191,9 +209,27 @@ test('并行：两张卡片分别恢复', async ({ page }) => {
     .filter({ hasText: '是否确认保存这份运维推荐方案？' });
   await planCard.getByRole('button', { name: '确认保存' }).click();
   await expect.poll(() => requests.length).toBe(1);
-  const body = requests[0] as { decision: Record<string, unknown> };
-  expect(Object.keys(body.decision)).toEqual(['i-plan']);
+  const firstBody = requests[0] as { decision: Record<string, unknown> };
+  expect(Object.keys(firstBody.decision)).toEqual(['i-plan']);
+  await expect(page.getByText('运维方案保存成功')).toBeVisible();
   await expect(page.getByText('补充现场信息')).toBeVisible();
+  await page.screenshot({
+    path: screenshotPath('interrupt-parallel-after-first.png'),
+  });
+
+  const modal = page.locator('.ant-modal-content');
+  await modal.getByRole('radio', { name: '设备过温/降额' }).check();
+  await modal.getByPlaceholder('也可以直接输入').nth(1).fill('原因定位');
+  await modal.getByRole('button', { name: /提\s*交/ }).click();
+  await expect.poll(() => requests.length).toBe(2);
+  const secondBody = requests[1] as { decision: Record<string, unknown> };
+  expect(Object.keys(secondBody.decision)).toEqual(['i-clarify']);
+  await expect(page.locator('.ant-modal-content')).toBeHidden({
+    timeout: 10000,
+  });
+  await page.screenshot({
+    path: screenshotPath('interrupt-parallel-after-second.png'),
+  });
 });
 
 test('decision 使用中断 id，刷新后仍可恢复', async ({ page }) => {
@@ -217,6 +253,8 @@ test('decision 使用中断 id，刷新后仍可恢复', async ({ page }) => {
 
   await page.reload();
   await expect(page.getByText('补充现场信息')).toBeVisible();
+  await waitModalOpen(page);
+  await page.screenshot({ path: screenshotPath('interrupt-refreshed.png') });
   await answerClarify();
   await expect.poll(() => requests.length).toBe(2);
   expect(

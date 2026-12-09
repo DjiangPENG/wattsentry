@@ -1444,7 +1444,11 @@ export function AdvisorPage({
         )}
       </Modal>
 
-      <SourceDrawer source={activeSource} onClose={() => setActiveSource(null)} />
+      <SourceDrawer
+        source={activeSource}
+        threadId={activeId ?? undefined}
+        onClose={() => setActiveSource(null)}
+      />
     </div>
   );
 }

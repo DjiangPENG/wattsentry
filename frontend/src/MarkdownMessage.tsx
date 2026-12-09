@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { API_BASE } from './api';
 
 interface MarkdownMessageProps {
   content: string;
+  blocks?: MarkdownBlock[];
+  variant?: 'chat' | 'article';
+  citedHeadingId?: string;
   sourceRefs?: SourceReference[];
   onSourceClick?: (sourceId: string) => void;
   shouldHighlightBlock?: (text: string) => boolean;
@@ -16,22 +19,36 @@ export interface SourceReference {
 
 export function MarkdownMessage({
   content,
+  blocks,
+  variant = 'chat',
+  citedHeadingId,
   sourceRefs = [],
   onSourceClick,
   shouldHighlightBlock,
 }: MarkdownMessageProps) {
-  const blocks = parseBlocks(resolveDownloadUrl(content));
+  const parsed = useMemo(
+    () => blocks ?? parseBlocks(resolveDownloadUrl(content)),
+    [blocks, content],
+  );
   return (
     <div className="markdown-message">
-      {blocks.map((block, index) =>
-        renderBlock(block, index, sourceRefs, onSourceClick, shouldHighlightBlock),
+      {parsed.map((block, index) =>
+        renderBlock(
+          block,
+          index,
+          sourceRefs,
+          onSourceClick,
+          shouldHighlightBlock,
+          variant,
+          citedHeadingId,
+        ),
       )}
     </div>
   );
 }
 
-type MarkdownBlock =
-  | { type: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string }
+export type MarkdownBlock =
+  | { type: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string; id: string }
   | { type: 'paragraph'; text: string }
   | { type: 'quote'; text: string }
   | { type: 'list'; ordered: boolean; items: string[] }
@@ -39,12 +56,13 @@ type MarkdownBlock =
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'image'; alt: string; url: string; title?: string };
 
-function parseBlocks(markdown: string): MarkdownBlock[] {
+export function parseBlocks(markdown: string): MarkdownBlock[] {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   const blocks: MarkdownBlock[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let code: string[] | null = null;
+  let headingIndex = 0;
 
   function flushParagraph() {
     if (paragraph.length === 0) return;
@@ -118,7 +136,9 @@ function parseBlocks(markdown: string): MarkdownBlock[] {
         type: 'heading',
         level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6,
         text: heading[2],
+        id: `section-${headingIndex}`,
       });
+      headingIndex += 1;
       continue;
     }
 
@@ -159,9 +179,23 @@ function renderBlock(
   sourceRefs: SourceReference[],
   onSourceClick?: (sourceId: string) => void,
   shouldHighlightBlock?: (text: string) => boolean,
+  variant: 'chat' | 'article' = 'chat',
+  citedHeadingId?: string,
 ) {
   switch (block.type) {
     case 'heading': {
+      if (variant === 'article') {
+        const Tag = `h${Math.min(block.level, 6)}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        return (
+          <Tag
+            className={block.id === citedHeadingId ? 'is-cited' : undefined}
+            id={block.id}
+            key={index}
+          >
+            {renderInline(block.text, sourceRefs, onSourceClick)}
+          </Tag>
+        );
+      }
       const Tag = `h${Math.min(block.level + 2, 6)}` as 'h3' | 'h4' | 'h5' | 'h6';
       return <Tag key={index}>{renderInline(block.text, sourceRefs, onSourceClick)}</Tag>;
     }

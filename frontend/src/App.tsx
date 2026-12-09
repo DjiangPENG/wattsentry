@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { AdvisorPage } from './AdvisorPage';
 import { DocumentLibraryPage } from './DocumentLibraryPage';
+import { DocumentReaderPage } from './DocumentReaderPage';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
 import { GuidePage } from './GuidePage';
 import { RegisterPage } from './RegisterPage';
@@ -68,8 +69,10 @@ export default function App() {
 
   const isUserCenter = path === '/me' || path === '/me/settings';
   const userCenterSection = path === '/me/settings' ? 'settings' : 'overview';
-  const initialThreadId = new URLSearchParams(search).get('thread') ?? undefined;
-  const loginRequested = new URLSearchParams(search).get('login') === '1';
+  const readerMatch = /^\/documents\/(\d+)$/.exec(path);
+  const searchParams = new URLSearchParams(search);
+  const initialThreadId = searchParams.get('thread') ?? undefined;
+  const loginRequested = searchParams.get('login') === '1';
 
   useEffect(() => {
     if (session && path === '/register') {
@@ -163,6 +166,24 @@ export default function App() {
         onBackHome={() => navigate('/')}
         onSessionExpired={sessionExpired}
         onSessionUpdate={updateSessionUser}
+      />
+    );
+  }
+
+  if (readerMatch) {
+    return (
+      <DocumentReaderPage
+        docId={Number(readerMatch[1])}
+        initialSection={searchParams.get('section') ?? undefined}
+        onLogin={() => navigate('/?login=1')}
+        onLogout={() => {
+          void logout();
+        }}
+        onNavigate={navigate}
+        onOpenProfile={(section) => navigate(section === 'settings' ? '/me/settings' : '/me')}
+        refId={searchParams.get('ref') ?? undefined}
+        session={session}
+        threadId={searchParams.get('thread') ?? undefined}
       />
     );
   }

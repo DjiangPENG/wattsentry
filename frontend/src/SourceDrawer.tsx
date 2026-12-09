@@ -1,18 +1,24 @@
 import { CloseOutlined, FileTextOutlined } from '@ant-design/icons';
 
-import { API_BASE } from './api';
 import { MarkdownMessage } from './MarkdownMessage';
 import type { SourceItem } from './types';
 
 interface SourceDrawerProps {
   source: SourceItem | null;
+  threadId?: string;
   onClose: () => void;
 }
 
-export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
+export function SourceDrawer({ source, threadId, onClose }: SourceDrawerProps) {
   if (!source) return null;
 
-  const section = source.section_path?.filter(Boolean).join(' / ');
+  const sectionParts = source.section_path?.filter(Boolean) ?? [];
+  const section = sectionParts.join(' / ');
+  const sectionTitle = sectionParts[sectionParts.length - 1];
+  const openParams = new URLSearchParams({ from: 'advisor' });
+  if (threadId) openParams.set('thread', threadId);
+  if (source.refId) openParams.set('ref', source.refId);
+  if (sectionTitle) openParams.set('section', sectionTitle);
 
   return (
     <aside className="source-drawer" aria-label="引用来源">
@@ -38,7 +44,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
         <span>文档 #{source.doc_id}</span>
         <a
           className="source-drawer__open"
-          href={`${API_BASE}/documents/${source.doc_id}/file`}
+          href={`/documents/${source.doc_id}?${openParams.toString()}`}
           target="_blank"
           rel="noreferrer"
         >

@@ -215,6 +215,23 @@ export function listDocuments(
   });
 }
 
+export async function getDocumentContent(
+  docId: number,
+  signal?: AbortSignal,
+): Promise<string> {
+  const response = await fetch(`${API_BASE}/documents/${docId}/file`, {
+    credentials: 'include',
+    signal,
+  });
+  if (!response.ok) {
+    throw new ApiError(
+      response.status === 404 ? '文档文件不存在' : '文档内容加载失败',
+      response.status,
+    );
+  }
+  return response.text();
+}
+
 export function listChatThreads(): Promise<ChatThread[]> {
   return request<ChatThread[]>('/chat-threads');
 }

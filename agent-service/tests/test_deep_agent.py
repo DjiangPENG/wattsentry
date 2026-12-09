@@ -14,7 +14,7 @@ from deepagents.middleware.subagents import (
     SubAgentMiddleware,
 )
 from langchain.agents.middleware import TodoListMiddleware
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 
 import app.agents.deep_ops as deep_ops
@@ -580,3 +580,69 @@ def test_chat_forwards_interrupt_and_resume_decision():
     assert len(interrupt_events) == 1
     assert interrupt_events[0].data["id"] == "interrupt-1"
     assert interrupt_events[0].data["value"]["kind"] == "plan"
+
+
+class _InterruptWithTraceStream:
+    def __aiter__(self):
+        async def generate():
+            yield {
+                "method": "messages",
+                "params": {
+                    "data": [AIMessage(content="方案已生成", id="msg-1")],
+                },
+            }
+            yield {
+                "method": "custom",
+                "params": {
+                    "data": {
+                        "type": "trace",
+                        "data": {
+                            "id": "trace-1",
+                            "kind": "tool",
+                            "title": "保存处置方案",
+                            "status": "running",
+                            "toolName": "save_ops_plan",
+                        },
+                    }
+                },
+            }
+
+        return generate()
+
+    async def interrupts(self):
+        return [SimpleNamespace(id="interrupt-1", value={"kind": "plan"})]
+
+
+class _InterruptWithTraceAgent:
+    def __init__(self):
+        self.updates = []
+
+    async def astream_events(self, input_value, *args, **kwargs):
+        return _InterruptWithTraceStream()
+
+    async def aupdate_state(self, config, update):
+        self.updates.append(update)
+
+
+def test_chat_does_not_write_state_after_interrupt():
+    agent = _InterruptWithTraceAgent()
+    service_obj = service.ChatService(object(), agent)
+    service_obj.repository = _FakeRepository()
+    request = ChatRequest(thread_id=uuid4(), message="保存为本周运维方案")
+    preflight = service.ChatPreflight(
+        config={"configurable": {"thread_id": str(request.thread_id)}},
+        resume=None,
+        snapshot=None,
+        pending_interrupts={"interrupt-1": {"kind": "plan"}},
+    )
+
+    async def collect():
+        return [
+            event
+            async for event in service_obj.stream_chat(1, request, preflight)
+        ]
+
+    events = asyncio.run(collect())
+
+    assert [event.event for event in events].count("interrupt") == 1
+    assert agent.updates == []

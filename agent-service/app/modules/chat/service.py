@@ -641,14 +641,19 @@ class ChatService:
                     event="interrupt",
                 )
 
-            # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示
-            state_update: dict[str, Any] = {}
-            if final_message_id and merged_sources:
-                state_update["additional_info"] = {final_message_id: merged_sources}
-            if final_message_id and trace_steps:
-                state_update["trace_info"] = {final_message_id: trace_steps}
-            if state_update:
-                await self.agent.aupdate_state(config, state_update)
+            # 4.把来源与思考过程按消息 id 写回 Agent 状态，刷新页面后还能显示。
+            # 中断挂起时不能写：aupdate_state 会生成新的 checkpoint，
+            # 待恢复的 __interrupt__ 留在旧 checkpoint 上，确认时会报中断已消费。
+            if not interrupts:
+                state_update: dict[str, Any] = {}
+                if final_message_id and merged_sources:
+                    state_update["additional_info"] = {
+                        final_message_id: merged_sources
+                    }
+                if final_message_id and trace_steps:
+                    state_update["trace_info"] = {final_message_id: trace_steps}
+                if state_update:
+                    await self.agent.aupdate_state(config, state_update)
         except asyncio.CancelledError:
             # 客户端停止生成或断开连接：把已流出的内容补写进会话，避免刷新后丢失
             if partial_parts and not full_message_seen:

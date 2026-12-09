@@ -25,14 +25,15 @@ FastAPI + LangGraph + SQLAlchemy async
 ### 1. 数据库
 
 ```bash
-docker compose -f deploy/wattsentry/docker-compose.yml up -d --wait
+cp deploy/.env.example deploy/.env   # 首次创建；填写 WATTSENTRY_DB_PASSWORD 与 MINIO_ROOT_PASSWORD
+docker compose --env-file deploy/.env -f deploy/wattsentry/docker-compose.yml up -d --wait
 ```
 
 首次创建数据卷时会自动执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本。
 
 - 地址：`127.0.0.1:5433`
 - 数据库 / 用户：`wattsentry` / `wattsentry`
-- 本地开发默认密码：`wattsentry123`（可用 `WATTSENTRY_DB_PASSWORD` 覆盖）
+- 密码：由 `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 提供，且必须与 `agent-service/.env` 的 `DB_PASSWORD` 一致
 - 重新执行种子：
 
 ```bash
@@ -78,7 +79,7 @@ npm run dev
 3. Port：`5433`
 4. Database：`wattsentry`
 5. Username：`wattsentry`
-6. Password：`wattsentry123`（仅本地开发默认值）
+6. Password：`deploy/.env` 中的 `WATTSENTRY_DB_PASSWORD`（需与 `agent-service/.env` 的 `DB_PASSWORD` 一致）
 
 ## 回滚到 Rano
 

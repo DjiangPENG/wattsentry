@@ -21,8 +21,11 @@ uv sync
 独立 Postgres 容器由项目根目录的 compose 文件启动：
 
 ```bash
-docker compose -f ../deploy/wattsentry/docker-compose.yml up -d --wait
+cp ../deploy/.env.example ../deploy/.env   # 首次创建；填写数据库与 MinIO 口令
+docker compose --env-file ../deploy/.env -f ../deploy/wattsentry/docker-compose.yml up -d --wait
 ```
+
+`deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 必须与本服务 `.env` 的 `DB_PASSWORD` 一致。
 
 建表与种子脚本位于 `../deploy/wattsentry/postgres/init/`，首次创建数据卷时自动执行。
 

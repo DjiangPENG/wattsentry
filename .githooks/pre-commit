@@ -17,6 +17,27 @@ if ! (cd "$ROOT/agent-service" && "$VENV_PY" -X utf8 -m pytest -q); then
   exit 1
 fi
 
+SECRETS_HOOK="$ROOT/agent-service/.venv/bin/detect-secrets-hook"
+if [ ! -x "$SECRETS_HOOK" ]; then
+  echo "[pre-commit] 未找到 detect-secrets，请先执行：cd agent-service && uv sync" >&2
+  exit 1
+fi
+
+echo "[pre-commit] 扫描暂存文件中的凭据..."
+staged_secret_files=()
+while IFS= read -r -d '' staged_path; do
+  if [ "$staged_path" != ".secrets.baseline" ]; then
+    staged_secret_files+=("$staged_path")
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if [ ${#staged_secret_files[@]} -gt 0 ]; then
+  if ! "$SECRETS_HOOK" --baseline "$ROOT/.secrets.baseline" "${staged_secret_files[@]}"; then
+    echo "[pre-commit] 检测到未登记的疑似凭据，禁止提交。" >&2
+    exit 1
+  fi
+fi
+
 changed="$(git diff --cached --name-only)"
 if printf '%s\n' "$changed" | grep -Eq '(^|/)(app/rag/|app/core/|eval/)'; then
   echo "[pre-commit] 检测到检索/核心/评测改动，运行 40 题评测..."

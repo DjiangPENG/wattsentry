@@ -11,7 +11,7 @@ from app.infra.database import get_session
 from .models import AuthEmailToken
 
 PURPOSE_VERIFY_EMAIL = "verify_email"
-PURPOSE_RESET_PASSWORD = "reset_password"
+PURPOSE_RESET_PASSWORD = "reset_password"  # pragma: allowlist secret
 
 
 def new_token() -> str:

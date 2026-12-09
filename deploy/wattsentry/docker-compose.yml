@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${WATTSENTRY_DB_NAME:-wattsentry}
       POSTGRES_USER: ${WATTSENTRY_DB_USER:-wattsentry}
-      POSTGRES_PASSWORD: ${WATTSENTRY_DB_PASSWORD:-wattsentry123}
+      POSTGRES_PASSWORD: ${WATTSENTRY_DB_PASSWORD:?WATTSENTRY_DB_PASSWORD must be set}
     ports:
       - "${WATTSENTRY_DB_PORT:-5433}:5432"
     volumes:

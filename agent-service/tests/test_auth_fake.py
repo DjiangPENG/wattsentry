@@ -1,4 +1,5 @@
 import asyncio
+import secrets
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -31,7 +32,11 @@ from app.modules.auth.security import (
     hash_password,
 )
 
-CSRF_TOKEN = "test-csrf-token"
+CSRF_TOKEN = secrets.token_urlsafe(16)
+PASSWORD = secrets.token_urlsafe(16)
+WRONG_PASSWORD = f"{PASSWORD}-wrong"
+NEW_PASSWORD = secrets.token_urlsafe(16)
+ANOTHER_PASSWORD = secrets.token_urlsafe(16)
 
 
 class _AsyncNullContext:
@@ -191,7 +196,7 @@ def _seed_user(store, username="alice"):
         email="alice@example.com",
         display_name="Alice",
         status="active",
-        password_hash=hash_password("correct-password"),
+        password_hash=hash_password(PASSWORD),
         last_login_at=None,
         email_verified_at=None,
         token_version=0,
@@ -211,7 +216,7 @@ def test_register_success_sets_cookies(auth_client):
             "username": "alice",
             "email": "alice@example.com",
             "display_name": "Alice",
-            "password": "correct-password",
+            "password": PASSWORD,
         },
         headers=_csrf_headers(client),
     )
@@ -229,7 +234,7 @@ def test_login_wrong_password_returns_envelope(auth_client):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "wrong-password"},
+        json={"username": "alice", "password": WRONG_PASSWORD},
         headers=_csrf_headers(client),
     )
 
@@ -269,7 +274,7 @@ def test_post_without_csrf_returns_envelope(auth_client):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
     )
 
     body = response.json()
@@ -286,7 +291,7 @@ def test_same_host_origin_passes_origin_check(auth_client, monkeypatch):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
         headers={**_csrf_headers(client), "Origin": "https://testserver:8443"},
     )
 
@@ -300,7 +305,7 @@ def test_whitelisted_origin_passes_origin_check(auth_client, monkeypatch):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
         headers={**_csrf_headers(client), "Origin": "https://allowed.example"},
     )
 
@@ -314,7 +319,7 @@ def test_cross_origin_post_is_rejected(auth_client, monkeypatch):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
         headers={**_csrf_headers(client), "Origin": "https://evil.example"},
     )
 
@@ -331,7 +336,7 @@ def _register(client, username, email="new@example.com"):
             "username": username,
             "email": email,
             "display_name": "New User",
-            "password": "correct-password",
+            "password": PASSWORD,
         },
         headers=_csrf_headers(client),
     )
@@ -394,7 +399,7 @@ def test_login_username_is_case_insensitive(auth_client):
 
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "ALICE", "password": "correct-password"},
+        json={"username": "ALICE", "password": PASSWORD},
         headers=_csrf_headers(client),
     )
 
@@ -579,7 +584,7 @@ def test_password_reset_updates_password_and_invalidates_old_sessions(auth_clien
 
     login = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
         headers=_csrf_headers(client),
     )
     assert login.status_code == 200
@@ -597,7 +602,7 @@ def test_password_reset_updates_password_and_invalidates_old_sessions(auth_clien
 
     confirm = client.post(
         "/api/v1/auth/password/reset/confirm",
-        json={"token": token, "new_password": "new-password-123"},
+        json={"token": token, "new_password": NEW_PASSWORD},
         headers=_csrf_headers(client),
     )
     assert confirm.status_code == 204
@@ -607,14 +612,14 @@ def test_password_reset_updates_password_and_invalidates_old_sessions(auth_clien
 
     old_login = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "correct-password"},
+        json={"username": "alice", "password": PASSWORD},
         headers=_csrf_headers(client),
     )
     assert old_login.status_code == 401
 
     new_login = client.post(
         "/api/v1/auth/login",
-        json={"username": "alice", "password": "new-password-123"},
+        json={"username": "alice", "password": NEW_PASSWORD},
         headers=_csrf_headers(client),
     )
     assert new_login.status_code == 200
@@ -633,12 +638,12 @@ def test_password_reset_confirm_rejects_reused_token(auth_client):
 
     first = client.post(
         "/api/v1/auth/password/reset/confirm",
-        json={"token": token, "new_password": "new-password-123"},
+        json={"token": token, "new_password": NEW_PASSWORD},
         headers=_csrf_headers(client),
     )
     second = client.post(
         "/api/v1/auth/password/reset/confirm",
-        json={"token": token, "new_password": "another-password-123"},
+        json={"token": token, "new_password": ANOTHER_PASSWORD},
         headers=_csrf_headers(client),
     )
 
@@ -660,7 +665,7 @@ def test_password_reset_confirm_rejects_expired_token(auth_client):
 
     response = client.post(
         "/api/v1/auth/password/reset/confirm",
-        json={"token": token, "new_password": "new-password-123"},
+        json={"token": token, "new_password": NEW_PASSWORD},
         headers=_csrf_headers(client),
     )
 
@@ -716,14 +721,14 @@ def test_login_failure_limit_merges_case_variants(auth_client, monkeypatch):
         for index in range(settings.auth.login_failure_limit):
             response = client.post(
                 "/api/v1/auth/login",
-                json={"username": variants[index % len(variants)], "password": "wrong-password"},
+                json={"username": variants[index % len(variants)], "password": WRONG_PASSWORD},
                 headers=_csrf_headers(client),
             )
             assert response.status_code == 401
 
         blocked = client.post(
             "/api/v1/auth/login",
-            json={"username": "Alice", "password": "wrong-password"},
+            json={"username": "Alice", "password": WRONG_PASSWORD},
             headers=_csrf_headers(client),
         )
         assert blocked.status_code == 429

@@ -317,7 +317,7 @@ async def test_rerank_disabled_or_missing_key_keeps_rrf_order():
 
     assert (
         await rerank_candidates(
-            "q", candidates, model="m", api_key="key", timeout=1, enabled=False
+            "q", candidates, model="m", api_key="key", timeout=1, enabled=False  # pragma: allowlist secret
         )
         == candidates
     )
@@ -342,7 +342,7 @@ async def test_rerank_failure_keeps_rrf_order(monkeypatch):
     monkeypatch.setattr(fusion_module.asyncio, "to_thread", boom)
 
     result = await rerank_candidates(
-        "q", candidates, model="m", api_key="key", timeout=1, enabled=True
+        "q", candidates, model="m", api_key="key", timeout=1, enabled=True  # pragma: allowlist secret
     )
 
     assert result == candidates

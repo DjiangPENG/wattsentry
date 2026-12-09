@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -87,7 +88,7 @@ async function mockApi(
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ csrf_token: 'test-csrf' }),
+      body: JSON.stringify({ csrf_token: randomUUID() }),
     }),
   );
   await page.route('**/api/v1/auth/me', (route) =>

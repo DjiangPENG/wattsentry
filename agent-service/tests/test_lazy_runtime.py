@@ -1,5 +1,6 @@
 import asyncio
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -168,15 +169,15 @@ def test_import_app_main_without_milvus():
             "APP_NAME": "test-agent-service",
             "APP_HOST": "127.0.0.1",
             "APP_PORT": "8300",
-            "DEEPSEEK_API_KEY": "test-deepseek-key",
+            "DEEPSEEK_API_KEY": f"test-{secrets.token_urlsafe(16)}",
             "CHAT_MODEL": "test-chat-model",
-            "JWT_SECRET": "test-jwt-secret-0123456789abcdef0123456789",
-            "MINERU_TOKEN": "test-mineru-token",
+            "JWT_SECRET": secrets.token_urlsafe(32),
+            "MINERU_TOKEN": f"test-{secrets.token_urlsafe(16)}",
             "DB_HOST": "test-db-host",
             "DB_PORT": "5433",
             "DB_NAME": "test-db",
             "DB_USER": "test-user",
-            "DB_PASSWORD": "test-password",
+            "DB_PASSWORD": f"test-{secrets.token_urlsafe(16)}",
             "MILVUS_HOST": "203.0.113.1",
             "MILVUS_PORT": "19530",
             "RAG_COLLECTION": "test_docs",

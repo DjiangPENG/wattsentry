@@ -61,5 +61,7 @@ torch = [
 
 [dependency-groups]
 dev = [
+    "detect-secrets>=1.5,<2",
     "notebook>=7.6.5",
+    "pytest>=9.2.0",
 ]

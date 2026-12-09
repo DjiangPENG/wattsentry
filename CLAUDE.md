@@ -33,10 +33,12 @@ WattSentry 储能运维知识助手的开发入口。仓库根目录：`/home/de
 ### 基础设施
 
 ```bash
-docker compose -f deploy/wattsentry/docker-compose.yml up -d --wait
-docker compose -f deploy/docker-compose.yml up -d --wait milvus
+cp deploy/.env.example deploy/.env   # 仅当 deploy/.env 不存在时；填写数据库与 MinIO 口令
+docker compose --env-file deploy/.env -f deploy/wattsentry/docker-compose.yml up -d --wait
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --wait milvus
 ```
 
+- `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 必须与 `agent-service/.env` 的 `DB_PASSWORD` 一致。
 - 第二条只启动 `milvus` 及其依赖 `etcd`、`minio`，不会连带启动旧 Rano 的 `rano-postgres`；不要改成裸 `up -d`。
 - 首次创建 Postgres 数据卷时会自动执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本。
 

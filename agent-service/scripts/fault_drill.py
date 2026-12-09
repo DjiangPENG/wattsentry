@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -27,7 +28,7 @@ HOST = "127.0.0.1"
 SLOW_LLM_PORT = 8399
 FAULT_PORT = 8311
 RECOVERY_PORT = 8312
-PASSWORD = "fault-drill-pass-123"
+PASSWORD = secrets.token_urlsafe(16)
 QUESTION = "液冷储能系统的冷却液液位低于 MIN 时应如何处理？"
 RECOVERY_MESSAGE = "你好"
 CSRF_COOKIE = "wattsentry_csrf"

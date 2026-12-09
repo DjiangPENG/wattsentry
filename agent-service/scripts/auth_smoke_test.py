@@ -8,13 +8,15 @@
 """
 
 import os
+import secrets
 import time
 
 import httpx
 
 BASE_URL = os.getenv("WATTSENTRY_BASE_URL", "http://127.0.0.1:8300")
 SUFFIX = str(int(time.time()))[-6:]
-PASSWORD = "test-pass-123"
+PASSWORD = secrets.token_urlsafe(16)
+WRONG_PASSWORD = f"{PASSWORD}-wrong"
 
 passed = []
 
@@ -180,13 +182,13 @@ def main() -> None:
             response = failures.post(
                 "/api/v1/auth/login",
                 headers=headers(failures),
-                json={"username": missing_user, "password": "wrong-password"},
+                json={"username": missing_user, "password": WRONG_PASSWORD},
             )
             check("登录失败返回 401", response.status_code == 401, str(response.status_code))
         limited = failures.post(
             "/api/v1/auth/login",
             headers=headers(failures),
-            json={"username": missing_user, "password": "wrong-password"},
+            json={"username": missing_user, "password": WRONG_PASSWORD},
         )
         check("登录失败超过限流返回 429", limited.status_code == 429, str(limited.status_code))
 
@@ -214,7 +216,7 @@ def main() -> None:
         bad_login = wrong.post(
             "/api/v1/auth/login",
             headers=headers(wrong),
-            json={"username": user_a, "password": "wrong-password"},
+            json={"username": user_a, "password": WRONG_PASSWORD},
         )
         check("错误密码返回 401", bad_login.status_code == 401, str(bad_login.status_code))
         wrong.close()

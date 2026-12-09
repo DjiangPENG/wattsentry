@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${WATTSENTRY_DB_NAME:-wattsentry}
       POSTGRES_USER: ${WATTSENTRY_DB_USER:-wattsentry}
-      POSTGRES_PASSWORD: ${WATTSENTRY_DB_PASSWORD:-wattsentry123}
+      POSTGRES_PASSWORD: ${WATTSENTRY_DB_PASSWORD:?WATTSENTRY_DB_PASSWORD must be set}
     ports:
       - "${WATTSENTRY_DB_PORT:-5433}:5432"
     volumes:
@@ -45,7 +45,7 @@ services:
     container_name: wattsentry-minio
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin2026}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set}
     command: minio server /minio_data --console-address ":9001"
     ports:
       - "${MINIO_API_PORT:-9000}:9000"
@@ -73,7 +73,7 @@ services:
       ETCD_ENDPOINTS: etcd:2379
       MINIO_ADDRESS: minio:9000
       MINIO_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin2026}
+      MINIO_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set}
     command: milvus run standalone
     ports:
       - "${MILVUS_PORT:-19530}:19530"

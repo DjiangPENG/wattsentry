@@ -1,6 +1,7 @@
 import asyncio
 import json
 from datetime import datetime, timezone
+from uuid import uuid4
 
 import pytest
 
@@ -27,7 +28,8 @@ class FakeLogger:
         self.calls.append(("error", event, kwargs))
 
 
-def _message(purpose="verify_email", token="secret-token-value"):
+def _message(purpose="verify_email", token=None):
+    token = token or uuid4().hex
     return EmailMessage(
         to="user@example.com",
         subject="验证你的 WattSentry 邮箱",
@@ -64,17 +66,18 @@ def test_log_sender_writes_outbox_without_leaking_token_to_logger(tmp_path, monk
     fake_logger = FakeLogger()
     monkeypatch.setattr(log_sender_module, "logger", fake_logger)
     sender = LogEmailSender(tmp_path)
+    message = _message()
 
-    asyncio.run(sender.send(_message()))
+    asyncio.run(sender.send(message))
 
     files = list(tmp_path.glob("*.json"))
     assert len(files) == 1
     payload = json.loads(files[0].read_text(encoding="utf-8"))
-    assert payload["variables"]["token"] == "secret-token-value"
+    assert payload["variables"]["token"] == message.variables["token"]
     assert files[0].stat().st_mode & 0o777 == 0o600
 
     logged = repr(fake_logger.calls)
-    assert "secret-token-value" not in logged
+    assert message.variables["token"] not in logged
 
 
 class _FlakySender:
@@ -97,13 +100,14 @@ def test_email_service_retries_until_success(monkeypatch):
 
     monkeypatch.setattr(email_service_module.asyncio, "sleep", no_sleep)
     sender = _FlakySender(failures=2)
+    message = _message()
 
-    asyncio.run(EmailService(sender).send_with_retry(_message()))
+    asyncio.run(EmailService(sender).send_with_retry(message))
 
     assert sender.attempts == 3
     events = [event for _, event, _ in fake_logger.calls]
     assert "email_sent" in events
-    assert "secret-token-value" not in repr(fake_logger.calls)
+    assert message.variables["token"] not in repr(fake_logger.calls)
 
 
 def test_email_service_does_not_retry_permanent_failure(monkeypatch):
@@ -144,21 +148,24 @@ class _FakeSdkError(Exception):
 
 def test_tencent_sender_builds_template_request(monkeypatch):
     client = _FakeTencentClient()
-    sender = TencentSesSender("ap-guangzhou", "id", "key", "no-reply@mail.example.com")
+    sender = TencentSesSender(
+        "ap-guangzhou", uuid4().hex, uuid4().hex, "no-reply@mail.example.com"
+    )
     monkeypatch.setattr(sender, "_client_or_raise", lambda: client)
+    message = _message()
 
-    sender._send_sync(_message())
+    sender._send_sync(message)
 
     request = client.requests[0]
     assert request.FromEmailAddress == "no-reply@mail.example.com"
     assert request.Destination == ["user@example.com"]
     assert request.Subject == "验证你的 WattSentry 邮箱"
     assert request.Template.TemplateID == 123456
-    assert json.loads(request.Template.TemplateData) == {"token": "secret-token-value"}
+    assert json.loads(request.Template.TemplateData) == message.variables
 
 
 def test_tencent_sender_maps_retryable_and_permanent_errors(monkeypatch):
-    retryable_sender = TencentSesSender("ap-guangzhou", "id", "key", "a@b.com")
+    retryable_sender = TencentSesSender("ap-guangzhou", uuid4().hex, uuid4().hex, "a@b.com")
     monkeypatch.setattr(
         retryable_sender, "_client_or_raise", lambda: _FakeTencentClient(_FakeSdkError("InternalError"))
     )
@@ -166,7 +173,7 @@ def test_tencent_sender_maps_retryable_and_permanent_errors(monkeypatch):
         retryable_sender._send_sync(_message())
     assert retryable.value.retryable is True
 
-    permanent_sender = TencentSesSender("ap-guangzhou", "id", "key", "a@b.com")
+    permanent_sender = TencentSesSender("ap-guangzhou", uuid4().hex, uuid4().hex, "a@b.com")
     monkeypatch.setattr(
         permanent_sender,
         "_client_or_raise",

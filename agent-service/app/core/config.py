@@ -29,7 +29,7 @@ class DatabaseSettings(EnvSettings):
     port: int = Field(alias="DB_PORT", default=5433)
     name: str = Field(alias="DB_NAME", default="wattsentry")
     user: str = Field(alias="DB_USER", default="wattsentry")
-    password: str = Field(alias="DB_PASSWORD", default="wattsentry123")
+    password: str = Field(alias="DB_PASSWORD")
     echo: bool = Field(alias="DB_ECHO", default=False)  # 为 True 时打印每条执行的 SQL，调试用
     pool_size: int = Field(alias="DB_POOL_SIZE", default=10)  # 连接池常驻连接数
     max_overflow: int = Field(alias="DB_MAX_OVERFLOW", default=10)  # 高峰期允许临时超出 pool_size 的连接数

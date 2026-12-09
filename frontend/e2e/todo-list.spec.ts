@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect, test, type Page } from '@playwright/test';
 
 const THREAD = {
@@ -91,7 +93,7 @@ async function mockApi(page: Page, history: unknown = HISTORY) {
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ csrf_token: 'test-csrf' }),
+      body: JSON.stringify({ csrf_token: randomUUID() }),
     }),
   );
   await page.route('**/api/v1/auth/me', (route) =>

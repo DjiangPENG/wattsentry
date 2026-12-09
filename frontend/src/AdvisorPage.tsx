@@ -1,10 +1,12 @@
 import {
   ArrowLeftOutlined,
   BulbOutlined,
+  CheckCircleFilled,
   CloseOutlined,
   DeleteOutlined,
   EditOutlined,
   FileTextOutlined,
+  LoadingOutlined,
   MessageOutlined,
   MoreOutlined,
   PlusOutlined,
@@ -12,6 +14,7 @@ import {
   SendOutlined,
   StopFilled,
   ToolOutlined,
+  UnorderedListOutlined,
 } from '@ant-design/icons';
 import { Button, Dropdown, Input, Modal, Radio, Spin, Tooltip } from 'antd';
 import { useEffect, useRef, useState } from 'react';
@@ -167,6 +170,88 @@ function resolveSource(message: ChatMessage, refId: string): SourceItem | null {
   };
 }
 
+const TODO_TOOL_NAME = 'write_todos';
+
+type TodoStatus = 'pending' | 'in_progress' | 'completed';
+
+interface TodoItem {
+  content: string;
+  status: TodoStatus;
+}
+
+interface TodoSnapshot {
+  todos: TodoItem[];
+  calls: number;
+  status: TraceStep['status'];
+}
+
+function readTodoItems(params: TraceStep['params']): TodoItem[] | null {
+  const raw = params?.todos;
+  if (!Array.isArray(raw)) return null;
+  const items: TodoItem[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { content, status } = entry as { content?: unknown; status?: unknown };
+    if (typeof content !== 'string' || !content.trim()) continue;
+    items.push({
+      content,
+      status:
+        status === 'completed' || status === 'in_progress' ? status : 'pending',
+    });
+  }
+  return items.length ? items : null;
+}
+
+function latestTodoSnapshot(steps: TraceStep[]): TodoSnapshot | null {
+  let todos: TodoItem[] | null = null;
+  let calls = 0;
+  let status: TraceStep['status'] = 'done';
+  for (const step of steps) {
+    if (step.toolName !== TODO_TOOL_NAME) continue;
+    calls += 1;
+    status = step.status;
+    todos = readTodoItems(step.params) ?? todos;
+  }
+  return todos ? { todos, calls, status } : null;
+}
+
+function TodoChecklist({ snapshot }: { snapshot: TodoSnapshot }) {
+  const { todos, calls, status } = snapshot;
+  const doneCount = todos.filter((item) => item.status === 'completed').length;
+  return (
+    <div className="trace-todo">
+      <div className="trace-group__head">
+        <span className="trace-group__icon"><UnorderedListOutlined /></span>
+        <strong>任务清单</strong>
+        {calls > 1 ? <span className="trace-group__count">×{calls}</span> : null}
+        <span className="trace-todo__progress">
+          {doneCount}/{todos.length}
+        </span>
+        {status === 'running' ? <span className="trace-todo__live">更新中</span> : null}
+      </div>
+      <ul className="trace-todo__list">
+        {todos.map((item, index) => (
+          <li
+            className={`trace-todo__item trace-todo__item--${item.status}`}
+            key={`${index}-${item.content}`}
+          >
+            <span className="trace-todo__icon">
+              {item.status === 'completed' ? (
+                <CheckCircleFilled />
+              ) : item.status === 'in_progress' ? (
+                <LoadingOutlined spin />
+              ) : (
+                <span className="trace-todo__dot" />
+              )}
+            </span>
+            <span className="trace-todo__text">{item.content}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TraceStepRow({ step }: { step: TraceStep }) {
   const [open, setOpen] = useState(false);
   const [showFull, setShowFull] = useState(false);
@@ -240,7 +325,11 @@ function TraceBlock({ steps }: { steps: TraceStep[] }) {
 
   if (!steps.length) return null;
 
-  const groups = groupTraceSteps(steps);
+  const todoSnapshot = latestTodoSnapshot(steps);
+  const visibleSteps = todoSnapshot
+    ? steps.filter((step) => step.toolName !== TODO_TOOL_NAME)
+    : steps;
+  const groups = groupTraceSteps(visibleSteps);
   const totalDuration = groupDuration(steps);
 
   return (
@@ -259,6 +348,7 @@ function TraceBlock({ steps }: { steps: TraceStep[] }) {
       </button>
       {collapsed ? null : (
         <div className="trace-groups">
+          {todoSnapshot ? <TodoChecklist snapshot={todoSnapshot} /> : null}
           {groups.map((group) =>
             group.kind === 'intent' ? (
               <div className="trace-intent" key={group.key}>

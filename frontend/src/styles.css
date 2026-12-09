@@ -3507,6 +3507,91 @@ a {
   color: var(--red);
 }
 
+/* ---------- Trace todo list ---------- */
+
+.trace-todo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trace-todo__progress {
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.trace-todo__live {
+  color: var(--amber);
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.trace-todo__list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 30px;
+}
+
+.trace-todo__item {
+  align-items: flex-start;
+  color: var(--muted);
+  display: flex;
+  font-size: 10.5px;
+  gap: 7px;
+  line-height: 1.6;
+}
+
+.trace-todo__icon {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 11px;
+  height: 17px;
+  justify-content: center;
+  width: 14px;
+}
+
+.trace-todo__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.trace-todo__item--completed {
+  color: var(--muted-2);
+}
+
+.trace-todo__item--completed .trace-todo__text {
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.trace-todo__item--completed .trace-todo__icon {
+  color: var(--emerald);
+}
+
+.trace-todo__item--in_progress {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.trace-todo__item--in_progress .trace-todo__icon {
+  color: var(--amber);
+}
+
+.trace-todo__dot {
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  height: 9px;
+  width: 9px;
+}
+
 /* ---------- Trace step details ---------- */
 
 .trace-step-list {

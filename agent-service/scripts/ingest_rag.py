@@ -16,6 +16,7 @@ from langchain_milvus import BM25BuiltInFunction, Milvus
 
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
+from app.core.observability import shutdown_langfuse
 from app.infra.database import AsyncSessionFactory, close_database
 from app.modules.document.service import DocumentService
 from app.rag.embeddings import build_embeddings
@@ -55,6 +56,7 @@ async def ingest_all() -> None:
             logger.info(f"[{index}/{len(existing)}] 完成：{document.doc_name}")
     finally:
         pipeline.close()
+        shutdown_langfuse()
         await close_database()
 
 

@@ -84,12 +84,17 @@ class PromptSuggester:
             max_tokens=64,
         )
 
-    async def agenerate(self, context: str) -> str | None:
+    async def agenerate(
+        self,
+        context: str,
+        config: dict[str, Any] | None = None,
+    ) -> str | None:
         response = await self.model.ainvoke(
             [
                 SystemMessage(content=SYSTEM_PROMPT),
                 HumanMessage(content=f"最近对话：\n{context}\n\n请生成下一句追问建议。"),
-            ]
+            ],
+            config=config,
         )
         return clean_suggestion(getattr(response, "content", response))
 
@@ -107,13 +112,23 @@ def get_suggester() -> PromptSuggester:
     return _suggester
 
 
-async def generate_suggestion(messages: list[Any]) -> str | None:
+async def generate_suggestion(
+    messages: list[Any],
+    *,
+    config: dict[str, Any] | None = None,
+) -> str | None:
     context = build_context(messages)
     if context is None:
         return None
     try:
+        suggester = get_suggester()
+        awaitable = (
+            suggester.agenerate(context, config=config)
+            if config
+            else suggester.agenerate(context)
+        )
         raw = await asyncio.wait_for(
-            get_suggester().agenerate(context),
+            awaitable,
             timeout=GENERATION_TIMEOUT_SECONDS,
         )
     except TimeoutError:

@@ -45,6 +45,7 @@ from app.core.exceptions import (
     http_exception_handler,
     validation_error_handler,
 )
+from app.core.observability import shutdown_langfuse
 from app.core.ratelimit import PLAN_LIMITS, plan_for_role, rate_limiter
 from app.core.request_context import RequestContextMiddleware
 from app.modules.auth.dependencies import get_current_user
@@ -91,6 +92,8 @@ async def lifespan(app: FastAPI):
         await close_database()
         # 5.关闭RAG资源
         close_rag()
+        # 6.刷新并关闭 Langfuse，确保退出前的 trace 全部上报
+        shutdown_langfuse()
 
 
 async def enforce_chat_rate_limit(

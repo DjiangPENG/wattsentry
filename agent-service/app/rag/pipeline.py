@@ -1,6 +1,7 @@
 import re
 import shutil
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from langchain.chat_models import init_chat_model
@@ -12,6 +13,7 @@ from langchain_text_splitters import (
 )
 
 from app.core.config import APP_ROOT, settings
+from app.core.observability import trace_config
 from app.infra.database import AsyncSessionFactory
 from app.modules.document.models import KnowledgeDoc
 from app.rag.models import ParentChunk
@@ -70,7 +72,12 @@ class RAGPipeline:
 
     async def ingest(self, document: KnowledgeDoc) -> None:
         # 1.解析并优化运维文档（含图片抽取与链接重写）
-        markdown = self._parse_and_optimize(document)
+        config = trace_config(
+            trace_name="rag.ingest.markdown",
+            tags=["rag", "ingest"],
+            metadata={"doc_id": document.id, "doc_name": document.doc_name},
+        )
+        markdown = self._parse_and_optimize(document, config)
 
         # 2.切分父块和子块
         parent_chunks, child_chunks = self._chunk(markdown, document)
@@ -81,7 +88,11 @@ class RAGPipeline:
         # 4.父块存入PostgreSQL
         await self._save_parent_chunks(document.id, parent_chunks)
 
-    def _parse_and_optimize(self, document: KnowledgeDoc) -> str:
+    def _parse_and_optimize(
+        self,
+        document: KnowledgeDoc,
+        config: dict[str, Any] | None = None,
+    ) -> str:
         file_path = Path(APP_ROOT / "data" / "raw" / "kb" / document.doc_name)
         if not file_path.exists():
             raise FileNotFoundError(f"知识库文件不存在：{file_path}")
@@ -105,7 +116,7 @@ class RAGPipeline:
 
         image_names = self._save_images(document.id, result.images)
         rewritten = self._rewrite_image_links(raw_markdown, document.id, image_names)
-        optimized = self._optimize_markdown(rewritten)
+        optimized = self._optimize_markdown(rewritten, config)
 
         # LLM 优化标题时可能顺手删掉图片行；丢图则回退到 MinerU 原始内容
         if self._count_image_refs(optimized) < self._count_image_refs(rewritten):
@@ -115,12 +126,17 @@ class RAGPipeline:
             return rewritten
         return optimized
 
-    def _optimize_markdown(self, markdown: str) -> str:
+    def _optimize_markdown(
+        self,
+        markdown: str,
+        config: dict[str, Any] | None = None,
+    ) -> str:
         response = self._model.invoke(
             [
                 {"role": "system", "content": MARKDOWN_OPTIMIZATION_PROMPT},
                 {"role": "user", "content": markdown},
-            ]
+            ],
+            config=config,
         )
         return response.content
 

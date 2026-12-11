@@ -161,6 +161,21 @@ class RAGSettings(EnvSettings):
         return f"http://{self.milvus_host}:{self.milvus_port}"
 
 
+class LangfuseSettings(EnvSettings):
+    """Langfuse 可观测性配置"""
+    tracing_enabled: bool = Field(alias="LANGFUSE_TRACING_ENABLED", default=False)
+    public_key: str | None = Field(alias="LANGFUSE_PUBLIC_KEY", default=None)
+    secret_key: str | None = Field(alias="LANGFUSE_SECRET_KEY", default=None)
+    base_url: str = Field(alias="LANGFUSE_BASE_URL", default="http://localhost:3400")
+    environment: str = Field(alias="LANGFUSE_ENVIRONMENT", default="development")
+    sample_rate: float = Field(alias="LANGFUSE_SAMPLE_RATE", default=1.0, ge=0.0, le=1.0)
+
+    @property
+    def enabled(self) -> bool:
+        # 开关打开且密钥齐全时才向 Langfuse 发送数据
+        return self.tracing_enabled and bool(self.public_key) and bool(self.secret_key)
+
+
 class Settings(BaseSettings):
     # 把四组配置挂到一个入口对象上，用到时写 settings.db.host 即可
     app: AppSettings = Field(default_factory=AppSettings)
@@ -170,6 +185,7 @@ class Settings(BaseSettings):
     auth: AuthSettings = Field(default_factory=AuthSettings)
     email: EmailSettings = Field(default_factory=EmailSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
+    langfuse: LangfuseSettings = Field(default_factory=LangfuseSettings)
 
 # 项目启动直接初始化：整个项目共享这一个 settings 实例
 settings = Settings()

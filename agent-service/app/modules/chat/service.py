@@ -20,6 +20,7 @@ from app.agents.suggestion import generate_suggestion
 from app.core.config import settings
 from app.core.exceptions import ApplicationError, error_envelope
 from app.core.logging import get_logger
+from app.core.observability import trace_config
 from app.modules.chat.exceptions import (
     InterruptConsumedError,
     SuggestionThreadNotFoundError,
@@ -298,7 +299,13 @@ class ChatService:
         if thread is None:
             raise ChatThreadNotFoundError
 
-        config = {"configurable": {"thread_id": str(request.thread_id)}}
+        config = trace_config(
+            {"configurable": {"thread_id": str(request.thread_id)}},
+            user_id=user_id,
+            thread_id=str(request.thread_id),
+            trace_name="chat.turn",
+            tags=["chat"],
+        )
         snapshot = await self.agent.aget_state(config)
         pending = _collect_pending_interrupts(snapshot)
 
@@ -344,6 +351,14 @@ class ChatService:
                 and message.additional_kwargs.get("continuation")
             )
         ]
+        suggestion_config = trace_config(
+            user_id=user_id,
+            thread_id=str(thread_id),
+            trace_name="chat.suggestion",
+            tags=["chat", "suggestion"],
+        )
+        if suggestion_config:
+            return await generate_suggestion(messages, config=suggestion_config)
         return await generate_suggestion(messages)
 
     async def _drop_orphan_tool_calls(

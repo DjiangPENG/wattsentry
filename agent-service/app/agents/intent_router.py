@@ -8,21 +8,13 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.agents.schemas import RouteResult
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.prompt_management import (
+    INTENT_ROUTER_PROMPT_NAME,
+    get_prompt_text,
+    prompt_model_metadata,
+)
 
 logger = get_logger(__name__)
-
-
-# 意图识别提示词：把五类意图的边界写给模型看
-SYSTEM_PROMPT = """
-你是网络运维知识平台网优助手的意图识别节点，请判断用户消息应该交给哪个工作流。
-
-intent只能从以下选项中选择：
-- recommendation_plan：运维文档咨询、文档条目、运维推荐、方案管理和咨询咨询
-- ticket：提交工单、运维工单责任、运维工单材料、运维工单流程和运维工单进度
-- human_handoff：投诉、高风险问题或用户明确要求人工服务
-- chitchat：与运维业务无关的普通聊天
-- fallback：无法判断用户意图
-""".strip()
 
 # 意图路由：先规则、后模型。规则能接住的寒暄不必浪费一次模型调用
 class IntentRouter:
@@ -33,6 +25,7 @@ class IntentRouter:
             model_provider="deepseek",
             api_key=settings.llm.api_key,
             extra_body={"thinking": {"type": "disabled"}},
+            metadata=prompt_model_metadata(INTENT_ROUTER_PROMPT_NAME),
         )
         # 结构化输出：模型最终返回 RouteResult 对象；nostream 表示不参与流式输出
         self.route_model = model.with_structured_output(RouteResult).with_config(
@@ -92,7 +85,7 @@ class IntentRouter:
     @staticmethod
     def _route_messages(message: str, context: str) -> list[SystemMessage | HumanMessage]:
         return [
-            SystemMessage(content=SYSTEM_PROMPT),
+            SystemMessage(content=get_prompt_text(INTENT_ROUTER_PROMPT_NAME)),
             HumanMessage(f"历史对话信息：{context}\n用户本轮消息：{message}\n"),
         ]
 

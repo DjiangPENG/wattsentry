@@ -169,6 +169,10 @@ class LangfuseSettings(EnvSettings):
     base_url: str = Field(alias="LANGFUSE_BASE_URL", default="http://localhost:3400")
     environment: str = Field(alias="LANGFUSE_ENVIRONMENT", default="development")
     sample_rate: float = Field(alias="LANGFUSE_SAMPLE_RATE", default=1.0, ge=0.0, le=1.0)
+    prompt_label: str = Field(alias="LANGFUSE_PROMPT_LABEL", default="production")
+    prompt_fetch_timeout_seconds: int = Field(
+        alias="LANGFUSE_PROMPT_FETCH_TIMEOUT_SECONDS", default=3, ge=1, le=30
+    )
 
     @property
     def enabled(self) -> bool:

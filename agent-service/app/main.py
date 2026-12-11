@@ -62,6 +62,7 @@ logger = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
+    from app.core.prompt_management import initialize_prompts
     from app.infra.database import check_database, close_database
     from app.infra.email import get_email_service
     from app.rag.runtime import close_rag, warmup_rag
@@ -73,9 +74,11 @@ async def lifespan(app: FastAPI):
         checkpointer = await init_checkpointer()
         # 3.校验邮件提供方配置（生产缺少配置时启动即失败）
         get_email_service()
-        # 4.初始化网管助手Agent
+        # 4.加载 Prompt 快照（Langfuse production，失败回退代码默认值）
+        await initialize_prompts()
+        # 5.初始化网管助手Agent
         app.state.agent = await init_orchestrator(checkpointer)
-        # 5.可选后台预热：默认关闭，开启时不阻塞启动
+        # 6.可选后台预热：默认关闭，开启时不阻塞启动
         if settings.rag.warmup_on_startup:
             warmup_task = asyncio.create_task(warmup_rag())
             app.state.rag_warmup = warmup_task

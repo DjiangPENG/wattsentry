@@ -8,17 +8,13 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.prompt_management import (
+    SUGGESTION_PROMPT_NAME,
+    get_prompt_text,
+    prompt_model_metadata,
+)
 
 logger = get_logger(__name__)
-
-SYSTEM_PROMPT = """
-你是 WattSentry 储能运维知识助手的追问建议器。根据给定的最近对话，生成一句用户最可能继续追问的中文问题。
-
-要求：
-1. 只输出这一句问题，不要解释、编号、引号或 Markdown。
-2. 必须与对话直接相关，帮助用户继续排障或补充现场信息。
-3. 不超过 40 个字，不要编造对话中不存在的设备、参数或结论。
-""".strip()
 
 MAX_MESSAGES = 6
 MAX_MESSAGE_CHARS = 300
@@ -82,6 +78,7 @@ class PromptSuggester:
             api_key=settings.llm.api_key,
             extra_body={"thinking": {"type": "disabled"}},
             max_tokens=64,
+            metadata=prompt_model_metadata(SUGGESTION_PROMPT_NAME),
         )
 
     async def agenerate(
@@ -91,7 +88,7 @@ class PromptSuggester:
     ) -> str | None:
         response = await self.model.ainvoke(
             [
-                SystemMessage(content=SYSTEM_PROMPT),
+                SystemMessage(content=get_prompt_text(SUGGESTION_PROMPT_NAME)),
                 HumanMessage(content=f"最近对话：\n{context}\n\n请生成下一句追问建议。"),
             ],
             config=config,

@@ -17,6 +17,7 @@ from langchain_milvus import BM25BuiltInFunction, Milvus
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
 from app.core.observability import shutdown_langfuse
+from app.core.prompt_management import initialize_prompts
 from app.infra.database import AsyncSessionFactory, close_database
 from app.modules.document.service import DocumentService
 from app.rag.embeddings import build_embeddings
@@ -37,6 +38,7 @@ def build_vector_store() -> Milvus:
 
 
 async def ingest_all() -> None:
+    await initialize_prompts()
     pipeline = RAGPipeline(build_vector_store())
     try:
         async with AsyncSessionFactory() as session:

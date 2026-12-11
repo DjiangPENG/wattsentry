@@ -16,11 +16,13 @@ from langgraph.types import Command
 from openai import APITimeoutError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.prompts import CONTINUATION_PROMPT
 from app.agents.suggestion import generate_suggestion
 from app.core.config import settings
 from app.core.exceptions import ApplicationError, error_envelope
 from app.core.logging import get_logger
 from app.core.observability import trace_config
+from app.core.prompt_management import CONTINUATION_PROMPT_NAME, get_prompt_text
 from app.modules.chat.exceptions import (
     InterruptConsumedError,
     SuggestionThreadNotFoundError,
@@ -36,11 +38,6 @@ logger = get_logger(__name__)
 STREAM_ERROR_MESSAGE = "抱歉，助手暂时无法回复，请稍后重试。"
 LLM_TIMEOUT_MESSAGE = "模型响应超时，请稍后重试。"
 RETRIEVAL_TOOL_NAME = "retrieve_document_chunks"
-# 停止后续写时使用的隐藏指令；不进入历史与追问建议
-CONTINUATION_PROMPT = (
-    "用户希望你继续上一条被中断的回答。请从中断处继续输出，不要重复已经给出的内容；"
-    "如果上一条回答还没有开始，就直接回答用户最后提出的问题。"
-)
 
 _ERROR_HINTS = ("失败", "超时", "不可用", "错误")
 _MAX_TRACE_OUTPUT = 12000
@@ -539,7 +536,7 @@ class ChatService:
             _input = {
                 "messages": [
                     HumanMessage(
-                        content=CONTINUATION_PROMPT,
+                        content=get_prompt_text(CONTINUATION_PROMPT_NAME),
                         additional_kwargs={"continuation": True},
                     )
                 ]

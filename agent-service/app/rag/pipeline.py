@@ -13,6 +13,11 @@ from langchain_text_splitters import (
 )
 
 from app.core.config import APP_ROOT, settings
+from app.core.prompt_management import (
+    MARKDOWN_OPTIMIZATION_PROMPT_NAME,
+    get_prompt_text,
+    prompt_model_metadata,
+)
 from app.core.observability import trace_config
 from app.infra.database import AsyncSessionFactory
 from app.modules.document.models import KnowledgeDoc
@@ -25,16 +30,6 @@ logger = get_logger(__name__)
 ASSETS_ROOT = Path(APP_ROOT / "data" / "assets").resolve()
 ALLOWED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"}
 _IMAGE_LINK_RE = re.compile(r"!\[([^\]]*)\]\((?:\./)?images/([^)\s]+)(\s+\"[^\"]*\")?\)")
-
-
-MARKDOWN_OPTIMIZATION_PROMPT = """
-下面这份 Markdown 文档是从运维文档 PDF 解析得来，由于 PDF 中的各个小节是以表格形式存在，所以解析时出现错乱。你分析内容，帮我转为格式正确的 Markdown，特别是标题编号要正确。
-- 标题等级要从 1 级标题开始，逐层增加，目录和文档名不计入标题等级。
-- 输出结果中不要包含正文开始之前的部分。
-- 输出结果只包含 Markdown 正文，不要解释或代码围栏。
-- 必须逐字保留 Markdown 图片引用（形如 ![说明](地址)），不得删除或改写图片链接。
-- 不要修改运维文档。
-""".strip()
 
 
 class RAGPipeline:
@@ -50,6 +45,7 @@ class RAGPipeline:
             api_key=settings.llm.api_key,
             extra_body={"thinking": {"type": "disabled"}},
             max_tokens=10000,
+            metadata=prompt_model_metadata(MARKDOWN_OPTIMIZATION_PROMPT_NAME),
         )
 
         # 2.初始化文档切分工具
@@ -133,7 +129,10 @@ class RAGPipeline:
     ) -> str:
         response = self._model.invoke(
             [
-                {"role": "system", "content": MARKDOWN_OPTIMIZATION_PROMPT},
+                {
+                    "role": "system",
+                    "content": get_prompt_text(MARKDOWN_OPTIMIZATION_PROMPT_NAME),
+                },
                 {"role": "user", "content": markdown},
             ],
             config=config,

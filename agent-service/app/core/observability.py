@@ -5,6 +5,7 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.prompt_management import prompt_versions
 
 logger = get_logger(__name__)
 
@@ -75,6 +76,7 @@ def trace_config(
 
     merged_metadata = dict(merged_config.get("metadata") or {})
     merged_metadata.update(metadata or {})
+    merged_metadata.setdefault("prompt_versions", prompt_versions())
     if user_id is not None:
         merged_metadata["langfuse_user_id"] = str(user_id)
     if thread_id is not None:

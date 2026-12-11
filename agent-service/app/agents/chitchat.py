@@ -6,19 +6,13 @@ from langgraph.graph import StateGraph
 from app.agents.schemas import AgentState
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.prompt_management import (
+    CHITCHAT_PROMPT_NAME,
+    get_prompt_text,
+    prompt_model_metadata,
+)
 
 logger = get_logger(__name__)
-
-SYSTEM_MESSAGE = """
-你是《WattSentry 储能运维助手》的智能客服，负责处理与网优业务无关的普通聊天。
-
-要求：
-1. 回复友好、自然，最多两句话。
-2. 不假装有个人经历、情感、实时信息或外部能力。
-3. 不回答医疗、法律、投资、政治等高风险专业建议。
-4. 每次回复都自然引导用户回到 5G 网优资料、参数或故障处理业务。
-5. 超出能力范围时，如实说明无法提供。
-""".strip()
 
 MAX_COUNT = 2
 
@@ -34,6 +28,7 @@ class ChitChatWorkflow:
             settings.llm.chat_model,
             api_key=settings.llm.api_key,
             extra_body={"thinking": {"type": "disabled"}},
+            metadata=prompt_model_metadata(CHITCHAT_PROMPT_NAME),
         )
 
     def chitchat(self, state: ChitchatState):
@@ -50,7 +45,9 @@ class ChitChatWorkflow:
             }
 
         logger.info(f"当前闲聊次数：{count}")
-        response = self.model.invoke([SystemMessage(SYSTEM_MESSAGE)] + state["messages"])
+        response = self.model.invoke(
+            [SystemMessage(get_prompt_text(CHITCHAT_PROMPT_NAME))] + state["messages"]
+        )
         return {"messages": [response], "chitchat_count": count + 1}
 
     def build_chitchat_graph(self):

@@ -27,3 +27,6 @@ frontend/dist/
 # 日志
 logs/
 *.log
+
+# Langfuse 实验本地结果
+agent-service/datasets/langfuse_last_run.json

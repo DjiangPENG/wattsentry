@@ -1,0 +1,2349 @@
+{
+  "schema_version": 1,
+  "dataset": "wattsentry-retrieval-v1",
+  "generated_at": "2026-12-12T11:42:51.804628+00:00",
+  "model": "deepseek-flash",
+  "prompt_sha256": "801198ef5c02338bca29908bea59a43978c057d450d645c73848ec8a77e3f4eb",
+  "collection": "wattsentry_docs",
+  "embedding_model": "Qwen/Qwen3-Embedding-0.6B",
+  "parent_count": 124,
+  "kb_fingerprint": "fa7543f7dce68151b3a5bdccae8c61f291e0bca6f584591e687b3ded65f3b704",
+  "items": [
+    {
+      "id": "a3e7bbb0-3abb-5744-b911-a6eef24be46c",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "安全注意事项"
+      ],
+      "content_sha256": "27000d7339e702da2fcf642f65d8da6ce0e3dcdc8f0082f14a12e5991198c0b5",
+      "parent_id": "8fb50377-3c5e-447f-94f9-6ab3051074b3",
+      "parent_ids": [
+        "8fb50377-3c5e-447f-94f9-6ab3051074b3"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V液冷储能系统运维时，液冷管路能不能带电拆卸？如果现场闻到异味或者可燃气体报警响了，应该怎么处理？",
+      "evidence": "严禁在带电状态下拆卸液冷管路。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "05b2b9d4-52e6-5e03-8e63-f2c32a935c1a",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "日常维护",
+        "冷却液"
+      ],
+      "content_sha256": "e49a2e48ef1105a86d877079e8172ca0a119fa4fc1b088cbe8a03690ad0ea6fa",
+      "parent_id": "09e3cca2-33bc-424a-8b02-0bfcf60efed1",
+      "parent_ids": [
+        "09e3cca2-33bc-424a-8b02-0bfcf60efed1"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统日常维护时，冷却液多久检查一次液位和颜色？如果液位低于 MIN 该怎么处理，冷却液出现浑浊或异味又该怎么办？",
+      "evidence": "每月检查液位和颜色；液位低于 MIN 时补充同型号冷却液，出现浑浊或异味时取样送检。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "0cbfc15a-10bf-5223-ae16-602be7c388ce",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "日常维护",
+        "滤网与换热器"
+      ],
+      "content_sha256": "1a95ce747c80b9f33f20c3d10cc285c52873a1a308ce3c136e08a63c20f15b39",
+      "parent_id": "ce3f4cae-3b69-4f84-96c1-2a45ca6d1085",
+      "parent_ids": [
+        "ce3f4cae-3b69-4f84-96c1-2a45ca6d1085"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V液冷储能系统日常维护时，滤网多久清洗一次？换热器在什么时间点清洗，粉尘大的环境要怎么调整？",
+      "evidence": "滤网每月清洗一次；换热器在高温季节前清洗，环境粉尘较大时缩短周期。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "f4f6daf6-5ba4-5c99-a5d4-84191c8d6ddd",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "系统组成",
+        "汇流与消防"
+      ],
+      "content_sha256": "b7b1764f3671cf9207aba2c66f820538cf3654d027aaf7d1c8c4dbcbbbd7b894",
+      "parent_id": "614e3cd7-c658-477a-8ab6-3f7153b913a1",
+      "parent_ids": [
+        "614e3cd7-c658-477a-8ab6-3f7153b913a1"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统里，汇流柜承担什么职责？消防系统又由哪几部分组成？",
+      "evidence": "汇流柜负责直流汇流与保护；消防系统包含气体探测、排风联动和灭火装置。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c8996e5c-1205-5ab1-abe3-dce282652238",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "系统组成",
+        "液冷单元"
+      ],
+      "content_sha256": "c3416d0a7bf7f206234c70ca6f503a477a0ea7073b25a7f833ae028ab7b405b3",
+      "parent_id": "cb4a7375-7955-4276-9ba7-5a24af4b2b40",
+      "parent_ids": [
+        "cb4a7375-7955-4276-9ba7-5a24af4b2b40"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统的液冷单元里都装了哪些部件？",
+      "evidence": "液冷单元包含循环泵、膨胀罐、换热器、过滤器与冷却液管路。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "94a60360-6311-57f4-a9e0-c50cfc68398d",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "系统组成",
+        "电池舱"
+      ],
+      "content_sha256": "358d2599872d25d69cc0ce5f887893625a3dcdecbd28a968d1da637c969eaa49",
+      "parent_id": "ec280c90-24e0-4de7-ac61-4456b9cb6756",
+      "parent_ids": [
+        "ec280c90-24e0-4de7-ac61-4456b9cb6756"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统的电池舱里都装了哪些部件？",
+      "evidence": "电池舱由电池簇、BMS、液冷板、可燃气体探测器和消防喷头组成。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c3be1bf2-1928-5e32-a481-6cb0b69eedef",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "运行操作",
+        "停机与隔离"
+      ],
+      "content_sha256": "8e894f232f55745db562f8e5e6a0227115accd85aa4d1ea967618e423b650d7f",
+      "parent_id": "1a5a4da1-1d2b-4c6d-9077-a91f13d9c613",
+      "parent_ids": [
+        "1a5a4da1-1d2b-4c6d-9077-a91f13d9c613"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统停机后，交流侧、直流侧和挂牌上锁这三步的先后顺序是怎样的？高压操作对人员有什么要求？",
+      "evidence": "停机后应先断开交流侧，再断开直流侧，最后执行挂牌上锁。涉及高压操作必须由持证人员按现场规程执行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "3cfa8d40-51bd-5e90-bffd-3238d8408271",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "运行操作",
+        "启动前检查"
+      ],
+      "content_sha256": "c420bce6f413bc9b05b383e623b0524adde4d464d0abd2d32547ed31d3317010",
+      "parent_id": "c9dd23d7-b326-41e4-8494-2282ccd1648b",
+      "parent_ids": [
+        "c9dd23d7-b326-41e4-8494-2282ccd1648b"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统开机前，冷却液液位、循环泵和管路渗漏、舱内温度、可燃气体探测器和消防系统这几项分别要满足什么条件？",
+      "evidence": "冷却液液位在 MIN 与 MAX 之间。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "ee5a9653-3b81-58fa-bd73-b12adc63d543",
+      "doc_id": 101,
+      "doc_name": "storage_1500v_liquid_cooling_om.md",
+      "section_path": [
+        "1500V 液冷储能系统运行维护手册",
+        "适用范围"
+      ],
+      "content_sha256": "b8f5a58de4c011fbf23e415566b9370662f5c707fbeea8eec7cb50e9697360ee",
+      "parent_id": "7889f754-5fc9-48ac-afde-38e93349629f",
+      "parent_ids": [
+        "7889f754-5fc9-48ac-afde-38e93349629f"
+      ],
+      "doc_ids": [
+        101
+      ],
+      "question": "1500V 液冷储能系统的运行维护手册覆盖哪些设备和系统？",
+      "evidence": "适用于 1500V 液冷储能系统的电池舱、液冷单元、汇流柜与消防系统。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "f68adeee-2fce-530f-96ad-1354f17a7f48",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "启停流程",
+        "停机"
+      ],
+      "content_sha256": "1bf522835f8fce83a84f19abb09dae7cb116cab4d12250a755d654e3c9f4af14",
+      "parent_id": "97a4d4e3-cc67-4fad-a674-9c6e12e90aa1",
+      "parent_ids": [
+        "97a4d4e3-cc67-4fad-a674-9c6e12e90aa1"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 储能变流器正常停机时，第一步要把功率指令怎么处理？之后还要等功率模块放电完成才能断开关吗？",
+      "evidence": "1. 将功率指令降到零。\n2. 下发停机指令并等待功率模块放电。\n3. 断开交流侧与直流侧开关。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "30206860-6614-5c21-98b0-c27418359c80",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "启停流程",
+        "启动"
+      ],
+      "content_sha256": "40a60c0df25934d3cd83d8cc954c297094e4142c87f3412a1fadbc1ac17c00e0",
+      "parent_id": "4c27d151-9c89-44f9-812d-3e0291608922",
+      "parent_ids": [
+        "4c27d151-9c89-44f9-812d-3e0291608922"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 储能变流器启动时，合上交流侧开关之后要等什么完成，才能继续下发开机指令？",
+      "evidence": "2. 合上交流侧开关，等待预充电完成。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "33776b2f-8740-5742-912a-90923624e339",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "告警说明",
+        "E-021 过温降额"
+      ],
+      "content_sha256": "867c4a7fbbc773da3faaa18e4329470b1b1b9e118e2c81ad798171ac9dd1621d",
+      "parent_id": "9912d9b0-4a6b-4a04-a29d-a70536c56910",
+      "parent_ids": [
+        "9912d9b0-4a6b-4a04-a29d-a70536c56910"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 报 E-021 过温降额，一般是什么原因引起的？",
+      "evidence": "常见原因是冷却液不足、风扇故障、滤网堵塞或环境温度过高。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "e0091f6a-1326-5b43-a1cb-477bc4124da2",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "告警说明",
+        "E-033 交流侧过流"
+      ],
+      "content_sha256": "cc4796fc4b0149fa72dc1b18a62e22f87860ce07279e3eb725acca418ea4146b",
+      "parent_id": "2683d98d-f3a2-4679-a753-f1f646627aa7",
+      "parent_ids": [
+        "2683d98d-f3a2-4679-a753-f1f646627aa7"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 报 E-033 交流侧过流告警时，现场应该检查哪些内容？如果这个告警频繁出现，还要怎么处理？",
+      "evidence": "检查并网点电压、负载突变和功率模块状态；频繁出现时应停机检查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "9af0c9da-ee37-5420-8cd1-1692755be479",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "维护要求"
+      ],
+      "content_sha256": "f551a949e540fcc4a98855716ea4d174e3810baade909522963cc29d9c92f87f",
+      "parent_id": "835591e7-f016-437b-bae2-390d619c03b4",
+      "parent_ids": [
+        "835591e7-f016-437b-bae2-390d619c03b4"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 储能变流器的维护周期是怎么安排的？风扇、滤网和功率模块散热器多久检查一次，直流母线连接与绝缘又多久检查一次？",
+      "evidence": "每季度检查风扇、滤网和功率模块散热器；每年检查直流母线连接与绝缘。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "1f44d5fa-95c9-55c2-b51d-ae033ffe9131",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "设备参数",
+        "环境条件"
+      ],
+      "content_sha256": "f4880324c6d55c8ccdaa5c1d1e4879763970dc59860cc4658e95fff2ed58d5af",
+      "parent_id": "61a330e5-4196-4318-aff6-d77590125b30",
+      "parent_ids": [
+        "61a330e5-4196-4318-aff6-d77590125b30"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 储能变流器允许的环境温度范围是多少？当环境温度超过多少度时需要按温度曲线降额运行？",
+      "evidence": "允许环境温度 -20 至 50 摄氏度；高于 40 摄氏度时按温度曲线降额运行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "96ac7362-1539-5f92-b092-9909f337d878",
+      "doc_id": 102,
+      "doc_name": "storage_pcs_2500_user_manual.md",
+      "section_path": [
+        "PCS-2500 储能变流器用户手册",
+        "设备参数",
+        "额定参数"
+      ],
+      "content_sha256": "af44f09bac7d21ff2c3bd946501d18bb7063abc453ef1321bdf153c7e1bf6855",
+      "parent_id": "edf6aeb6-e270-4fcb-ac67-d48ffbea1f7f",
+      "parent_ids": [
+        "edf6aeb6-e270-4fcb-ac67-d48ffbea1f7f"
+      ],
+      "doc_ids": [
+        102
+      ],
+      "question": "PCS-2500 储能变流器的额定功率是多少，交流侧额定电压和直流侧电压范围分别是多少？",
+      "evidence": "PCS-2500 额定功率 2500kW，交流侧额定电压 690V，直流侧电压范围 1000 至 1500V。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "20bffef2-b6d0-5c42-b12b-595b287c65f5",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "功率调度",
+        "调度指令"
+      ],
+      "content_sha256": "aef3ab19b7b744a90d3f01dc84bb9af2cb4b8d2b41f5d4c2cc9d22d9c6392219",
+      "parent_id": "4550caa5-b91b-412b-acc5-c2df07e04a2e",
+      "parent_ids": [
+        "4550caa5-b91b-412b-acc5-c2df07e04a2e"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "EMS 收到调度指令后是怎么把目标功率下发到各 PCS 的？如果执行偏差超过 5%，现场应该先查什么？",
+      "evidence": "接收调度指令后，EMS 将目标功率分解到各 PCS；执行偏差超过 5% 时应检查通信和 PCS 状态。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "ba17fab3-26e2-588b-b8cf-59ee71da4633",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "报表"
+      ],
+      "content_sha256": "03cd1549af78974bdac4e1e5fd99b0750690a3d865dc3dab29a162f5599edec1",
+      "parent_id": "298c141f-5140-4e00-b4bf-ad53c6a934d6",
+      "parent_ids": [
+        "298c141f-5140-4e00-b4bf-ad53c6a934d6"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "EMS 能量管理系统里，日报表每天会生成哪些内容？月度报表主要拿来做什么？",
+      "evidence": "每日生成充放电量、可用率和告警统计报表；月度报表用于考核与运维分析。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "b819880a-ec99-5cc1-b931-fec577cee93e",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "监控画面",
+        "告警查看"
+      ],
+      "content_sha256": "8fc7d4b4075ff1d89552dc2714d960ecb380974092cdde5ca44a9aaefb8aba4c",
+      "parent_id": "4277868f-a43f-4782-91f0-a86492d18ba5",
+      "parent_ids": [
+        "4277868f-a43f-4782-91f0-a86492d18ba5"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "在 EMS 能量管理系统的监控画面里查看告警时，告警按严重程度分成哪几个等级？其中哪个等级必须马上处理并做记录？",
+      "evidence": "告警按严重程度分为一级、二级和三级；一级告警需要立即处理并记录。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "3247b7b3-cd5a-599c-9349-ff6bb6345eb8",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "监控画面",
+        "实时监控"
+      ],
+      "content_sha256": "39136298ee091c18b04cd183146074ef849fac97a0f78324e9c272354af64d77",
+      "parent_id": "8828633d-38fc-4738-ba20-7f99972a4a79",
+      "parent_ids": [
+        "8828633d-38fc-4738-ba20-7f99972a4a79"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "在 EMS 的实时监控画面上，能看到哪些运行参数和设备状态？",
+      "evidence": "EMS 实时展示电池 SOC、PCS 功率、并网点电压、频率和告警状态。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "e7cb6c0c-a6d3-5aea-9f6e-8bb01ae0364c",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "策略配置",
+        "保护定值"
+      ],
+      "content_sha256": "d8088d04b8222f5fb715abbc7c21ffc67f64b51759b242c1b868feddc2bd3f55",
+      "parent_id": "8e6909dd-6c0d-48a2-bf2f-da2f65417303",
+      "parent_ids": [
+        "8e6909dd-6c0d-48a2-bf2f-da2f65417303"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "在 EMS 能量管理系统里改保护定值，谁有权限动？改之前要做哪些事？",
+      "evidence": "保护定值只能由授权人员修改，修改前必须备份原值并履行审批。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "33a7fdca-55c5-589f-a43c-5ec18453025e",
+      "doc_id": 103,
+      "doc_name": "storage_ems_operation_manual.md",
+      "section_path": [
+        "EMS 能量管理系统操作手册",
+        "策略配置",
+        "功率策略"
+      ],
+      "content_sha256": "7b81b486c3bbc0a893be712dcde345f12edbdfcfb8acbe762d018f9025962b89",
+      "parent_id": "37507213-bcdc-4569-b0d9-ef9ece482dc9",
+      "parent_ids": [
+        "37507213-bcdc-4569-b0d9-ef9ece482dc9"
+      ],
+      "doc_ids": [
+        103
+      ],
+      "question": "在 EMS 能量管理系统里做功率策略配置时，可以配置哪几种策略？另外策略切换之前需要先确认哪些内容？",
+      "evidence": "可配置峰谷套利、需量控制、调频和备用电源策略。策略切换前应确认调度指令与并网要求。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "82a05c00-06b9-5027-9318-e0f86fddf95e",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "告警分级",
+        "一级告警"
+      ],
+      "content_sha256": "2676713b6a97db71ce64546fb525720d451f69b651399c1ea259de2c374d150c",
+      "parent_id": "53eaa48a-f661-4d47-90c8-f1ba120b2966",
+      "parent_ids": [
+        "53eaa48a-f661-4d47-90c8-f1ba120b2966"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报一级告警时，通常涉及哪几类异常，现场应该怎么处理？",
+      "evidence": "涉及电芯过压、欠压、过温、温差过大或绝缘异常，需要立即降功率或停机。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c9fbc8a5-3c07-5f99-8bd7-ee664d1c69ee",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "告警分级",
+        "二级告警"
+      ],
+      "content_sha256": "4368f9387f5033a0ca1076dd18e98d2913400196f5369ab43b30ac2befad2918",
+      "parent_id": "b4c87178-e538-4599-ae33-18c94579bbce",
+      "parent_ids": [
+        "b4c87178-e538-4599-ae33-18c94579bbce"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报出二级告警时，一般涉及哪几类问题，处理时限上有什么要求？",
+      "evidence": "涉及均衡异常、通信中断或风扇故障，需要限期处理。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "840447ca-7bc1-5bd4-9954-37f2ed4c3d71",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "复位条件"
+      ],
+      "content_sha256": "57c193b722070feede340835d5c9d9b01ceb560e7df68099092404b8cfba1dc7",
+      "parent_id": "510bfbce-3c1e-44a5-a3d5-fe7110594589",
+      "parent_ids": [
+        "510bfbce-3c1e-44a5-a3d5-fe7110594589"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报出一级告警，故障消失并确认原因后复位，复位完成后还需要观察多长时间？",
+      "evidence": "故障消失且原因确认后方可复位；一级告警复位后应观察 30 分钟。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "74203fbc-76ac-5fbd-b0c8-a06f0a9cd0ee",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "故障代码",
+        "B-101 电芯过压"
+      ],
+      "content_sha256": "da73c3549e84e505ad6d0d0a1769efc6268f01426ab078241292d3e604c3c164",
+      "parent_id": "680853af-3418-4504-bbe7-7f0b59c283c9",
+      "parent_ids": [
+        "680853af-3418-4504-bbe7-7f0b59c283c9"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报 B-101 电芯过压，一般单芯电压到多少会触发？现场应该从哪几个方面排查？",
+      "evidence": "单芯电压超过 3.65V 时触发；检查充电策略、均衡功能和采样线束。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "a1842cbe-ed18-5a49-a7e9-7644142783c3",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "故障代码",
+        "B-102 电芯欠压"
+      ],
+      "content_sha256": "4717c9a5037974d0cc1487c10412c3ebea5646001bffab11f8d6bffb8cdc0a80",
+      "parent_id": "81dcdd41-7b17-46f2-b118-450ce8d16018",
+      "parent_ids": [
+        "81dcdd41-7b17-46f2-b118-450ce8d16018"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报 B-102 电芯欠压，是单芯电压低到多少伏触发的？现场应该从哪几个方面去查？",
+      "evidence": "单芯电压低于 2.80V 时触发；检查放电深度和静置电压。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c5a7018a-dc05-5979-9c0f-1aa1af9cd53d",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "故障代码",
+        "B-201 簇间压差过大"
+      ],
+      "content_sha256": "81145e6868282ed0c408bb12b4d8d384f30b73576b34a74ea63f055e61fc8b2c",
+      "parent_id": "f5c60dd8-5426-4d04-91b1-862fea394f10",
+      "parent_ids": [
+        "f5c60dd8-5426-4d04-91b1-862fea394f10"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报 B-201 簇间压差过大，静态和动态压差的触发门槛分别是多少？触发后按什么文件处理？",
+      "evidence": "簇间静态压差超过 50mV 或动态压差超过 100mV 时触发；按巡检指导书复查采样与连接。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "04b98f9d-975d-541d-ad08-45a29f4a092b",
+      "doc_id": 104,
+      "doc_name": "storage_bms_fault_code_manual.md",
+      "section_path": [
+        "BMS 电池管理系统故障代码手册",
+        "故障代码",
+        "B-301 绝缘异常"
+      ],
+      "content_sha256": "0e6e2217598b606c49e080b536d9af8b952e82bf10a391a9fdc80c9226b08ce1",
+      "parent_id": "a5f3bead-c736-4ab0-8a0a-05ffdf8362f3",
+      "parent_ids": [
+        "a5f3bead-c736-4ab0-8a0a-05ffdf8362f3"
+      ],
+      "doc_ids": [
+        104
+      ],
+      "question": "BMS 报 B-301 绝缘异常，是什么条件触发的？现场应该怎么处理？",
+      "evidence": "绝缘电阻低于阈值时触发；立即停机并检查直流侧绝缘。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "7dc573fc-4b87-588c-a7cc-a9d8668fd2d5",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-021 功率模块过温降额",
+        "恢复条件"
+      ],
+      "content_sha256": "344b1d7dae387c63eee27dce123c95233160a6e398767dac19eeac455f62f982",
+      "parent_id": "0e6aaf7f-6519-477f-a1d2-ed619028ecf4",
+      "parent_ids": [
+        "0e6aaf7f-6519-477f-a1d2-ed619028ecf4"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-021 功率模块过温降额，温度降下来以后要满足什么条件才能把功率逐步加回去？如果这个告警反复出现，现场该怎么处理？",
+      "evidence": "温度降到阈值以下且连续运行 30 分钟无复发，可逐步恢复功率。若反复出现，安排停机清洗换热器并检查功率模块。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "eae5b407-5c03-51d8-b53a-a04d0b82e701",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-021 功率模块过温降额",
+        "排查顺序"
+      ],
+      "content_sha256": "e9bb044c49c63b23f8fb66e861b314cd150df1f655c0edd013ae4b23efebfa36",
+      "parent_id": "5af5f0b8-d864-4917-a058-ea8f1bae17e4",
+      "parent_ids": [
+        "5af5f0b8-d864-4917-a058-ea8f1bae17e4"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-021 功率模块过温降额，现场按什么顺序排查？舱内环境温度到多少要加通风？",
+      "evidence": "3. 检查舱内环境温度，高于 35 摄氏度时加强通风。",
+      "difficulty": "medium",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c59659cd-22ec-53a8-a85d-191050e66310",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-021 功率模块过温降额",
+        "现象"
+      ],
+      "content_sha256": "d9f9ba271546ad71be4f32f2c18cfb242f77e7802ef41aa2cc29042d68af9a5b",
+      "parent_id": "78d8c25a-87f9-4353-9e48-775deb79daab",
+      "parent_ids": [
+        "78d8c25a-87f9-4353-9e48-775deb79daab"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-021 时，现场会看到什么现象？功率模块温度大概在什么水平？",
+      "evidence": "PCS 报 E-021，输出功率按温度曲线下降，功率模块温度高于 75 摄氏度。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "92bbd41c-a5d0-54fb-bec0-d52d81063530",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-033 交流侧过流",
+        "处理"
+      ],
+      "content_sha256": "ad12d4fd05b7a87ed3fe8371e8a5f8712028bcc753cdd8e1482681b1e419b2d0",
+      "parent_id": "f4b4508b-6929-45f5-8215-d8c5cfbb1307",
+      "parent_ids": [
+        "f4b4508b-6929-45f5-8215-d8c5cfbb1307"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-033 交流侧过流后，现场应该先检查哪些内容，什么条件下才能复位？",
+      "evidence": "检查并网点电压、负载突变、功率模块和电流采样；确认无硬件故障后再复位。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "943d18f6-9fbc-587f-a582-c20eba6ee04f",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-033 交流侧过流",
+        "现象"
+      ],
+      "content_sha256": "9adab43a807e3e1fc0330150520a7050cdb1577ab73496211eeac82a558b80ef",
+      "parent_id": "d9d48d8f-2eca-4a8d-941e-f4af2c4b86c3",
+      "parent_ids": [
+        "d9d48d8f-2eca-4a8d-941e-f4af2c4b86c3"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-033 交流侧过流时，现场会看到什么现象？",
+      "evidence": "交流侧电流超过保护阈值，PCS 跳闸或限流。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "b8c1e1f9-c740-5f7a-b25c-193a408e1f15",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "E-041 直流母线欠压",
+        "处理"
+      ],
+      "content_sha256": "36c2ba524990cd243c17b7bc7693ff8819e46af9f692e018225b8f82b7a39335",
+      "parent_id": "6e24ed03-86a9-4307-9f4c-a0daa27ac9d7",
+      "parent_ids": [
+        "6e24ed03-86a9-4307-9f4c-a0daa27ac9d7"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 报 E-041 直流母线欠压时，现场应该先检查哪些部位和状态，确认什么之后才能重新启动？",
+      "evidence": "检查电池簇接触器、熔断器、直流母排连接和 BMS 状态；排除电池侧异常后再启动。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "6a4ef2ff-e434-5ff1-b4e1-da9d45afa726",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "升级路径"
+      ],
+      "content_sha256": "54909fb427dea2638dc03208046e6e41aa0a384ffc9883af2b082f7ccf6b0280",
+      "parent_id": "ade8e472-5f78-4847-ad4a-875d6b63c652",
+      "parent_ids": [
+        "ade8e472-5f78-4847-ad4a-875d6b63c652"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 出现故障，现场按指导书排查后还是恢复不了，或者涉及功率模块、直流母线绝缘、消防联动这些情况，应该升级给谁处理？",
+      "evidence": "现场按本指导书排查后仍无法恢复，或涉及功率模块、直流母线绝缘和消防联动时，升级到厂商或专业检修人员。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "1abff816-0888-5697-9a23-72d0c6d23f96",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "安全要求"
+      ],
+      "content_sha256": "199d61f2df2a957dc3674be90e7c65e641c3af32d9725538591cbea17f91220d",
+      "parent_id": "8b78d4e7-5cce-4d48-9fc8-c375f214d754",
+      "parent_ids": [
+        "8b78d4e7-5cce-4d48-9fc8-c375f214d754"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "PCS 出现直流母线故障需要接触高压部分时，按指导书的安全要求，操作前要做哪些步骤，由谁来做？",
+      "evidence": "所有涉及高压的操作必须先停机、隔离、验电并挂牌上锁，由持证人员执行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c4a732dc-fc52-55f7-abac-3b22d2848b71",
+      "doc_id": 105,
+      "doc_name": "storage_pcs_fault_handling_guide.md",
+      "section_path": [
+        "PCS 过温 / 过流 / 直流母线故障处理指导书",
+        "适用范围"
+      ],
+      "content_sha256": "975f6a34a0df2eaee12896aa4aba8eeb574a181fd3193f263283bf542d8ab060",
+      "parent_id": "23b6b534-6166-46d8-ba26-08066cd2db4c",
+      "parent_ids": [
+        "23b6b534-6166-46d8-ba26-08066cd2db4c"
+      ],
+      "doc_ids": [
+        105
+      ],
+      "question": "这份故障处理指导书适用于哪个系列的PCS设备？",
+      "evidence": "适用于 PCS-2500 系列在储能电站中的典型故障处置。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "d6328ba2-0135-56a2-81a5-8feba14bc50a",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "并网异常",
+        "电压异常"
+      ],
+      "content_sha256": "457c02512a700be080c1654ff7fbd1bf0c0e8a259b3eb94a3c2c0d33caf10ebc",
+      "parent_id": "b94d81f6-3555-4ac7-be0f-0c01412389a3",
+      "parent_ids": [
+        "b94d81f6-3555-4ac7-be0f-0c01412389a3"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "并网点电压超出额定值的0.9到1.1倍这个范围时，现场应该怎么处理？如果一直越限又该怎么办？",
+      "evidence": "并网点电压超出 0.9 至 1.1 倍额定值时，按调度要求调整无功出力；持续越限时联系调度。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "dfa1fd17-251d-528b-b0d0-8da9d98d69de",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "申诉流程",
+        "提交"
+      ],
+      "content_sha256": "878a89c5076788b2a65d0aded2890e9fc6792e0094a2149f8c6d7aa944785c9c",
+      "parent_id": "c64088ef-676d-4c31-87b6-2351c668fcdd",
+      "parent_ids": [
+        "c64088ef-676d-4c31-87b6-2351c668fcdd"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "调度考核结果出来后，我们要在什么时间点提交申诉材料？材料里需要写清楚哪些内容？",
+      "evidence": "在考核周期结束后按调度要求提交申诉材料，说明偏差原因和整改措施。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "ac381e1a-a292-5011-b6e6-21af1bb258b3",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "申诉流程",
+        "数据准备"
+      ],
+      "content_sha256": "33d26f335099d62cdc77552439e7f38e877907322ec2eef913ee6636c2bb7680",
+      "parent_id": "3cf6d13f-2375-4aa6-9204-ea4fd77fcca2",
+      "parent_ids": [
+        "3cf6d13f-2375-4aa6-9204-ea4fd77fcca2"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "储能电站因并网异常被调度考核，走申诉流程时要准备哪些数据材料？",
+      "evidence": "准备 EMS 历史曲线、调度指令记录、告警记录和通信日志。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "6ad7a60e-1751-5d09-be0e-70f9bc60e23f",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "调度考核",
+        "功率因数考核"
+      ],
+      "content_sha256": "9971cc4732c82c65a2476e6ee93ecf2a218b227e68f4582247841507047f3695",
+      "parent_id": "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3",
+      "parent_ids": [
+        "630f08f7-3b8d-4d29-aa4f-623d8fd5d2a3"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "调度考核里功率因数被考核了，现场说功率因数低于0.95，我们按什么顺序排查？先看哪些设备？",
+      "evidence": "考核点功率因数低于 0.95 时，优先检查 SVG、无功补偿装置和 EMS 策略，再核对调度指令。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "e8786116-000a-5207-b0c0-4ac48bc9ad9b",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "调度考核",
+        "调度指令偏差"
+      ],
+      "content_sha256": "edbc01ece53050cc8d038ecd8643903277f239fcf8eaf486ee7868742f0e6990",
+      "parent_id": "3a7e0c72-0452-4ffa-ad55-9a34fad421f7",
+      "parent_ids": [
+        "3a7e0c72-0452-4ffa-ad55-9a34fad421f7"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "调度考核里，如果调度指令的执行偏差超过 5%，现场应该从哪几个方面排查？",
+      "evidence": "执行偏差超过 5% 时，检查通信链路、PCS 可用数量和电池 SOC 限制。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "273064b3-9349-5d9b-9ab5-a8c9632eeafa",
+      "doc_id": 106,
+      "doc_name": "storage_grid_compliance_guide.md",
+      "section_path": [
+        "并网异常与调度考核处置指南",
+        "预防措施"
+      ],
+      "content_sha256": "357a3f159cf31fae54eed97905ad2814d3ac1b753a23df6376aa552f77770d97",
+      "parent_id": "bf85bb6d-a1b2-4f3f-b3f0-bc0cbd2d2e97",
+      "parent_ids": [
+        "bf85bb6d-a1b2-4f3f-b3f0-bc0cbd2d2e97"
+      ],
+      "doc_ids": [
+        106
+      ],
+      "question": "储能电站并网运行中，针对调度考核的预防措施里，无功补偿和通信链路多久检查一次？高温季节来临前还要完成哪项评估？",
+      "evidence": "每日核对调度指令执行情况；每月检查无功补偿和通信链路；高温季节前完成 PCS 降额评估。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "a29668ce-f46e-5898-aed0-b081b36b338b",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "事后处理",
+        "复燃风险"
+      ],
+      "content_sha256": "08949cc0e8a67492d3e01a024c4f867284832b57de95a04c6704d6e931e24726",
+      "parent_id": "22c5865a-fb99-4477-9f8a-f3cab01fdcf7",
+      "parent_ids": [
+        "22c5865a-fb99-4477-9f8a-f3cab01fdcf7"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能电池发生热失控后，即使明火已扑灭，为什么不能马上把设备重新投入运行？",
+      "evidence": "热失控电池可能复燃，未经专业评估不得恢复运行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "0236d128-77e8-5fc5-b789-388221b2ddd2",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "事后处理",
+        "现场保护"
+      ],
+      "content_sha256": "304b6c2328fc88e6ecd6f8d56130f17dfca620eb528659dc321b1ecfab95515d",
+      "parent_id": "009176ac-1dbb-4f9a-ac4a-b8497935e46f",
+      "parent_ids": [
+        "009176ac-1dbb-4f9a-ac4a-b8497935e46f"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能站发生热失控告警后，现场人员在消防和专业人员到场前，需要保留哪些资料和数据？",
+      "evidence": "保留告警记录、视频和气体探测数据，等待消防和专业人员到场。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "ef1b4a2b-e50b-510f-bf01-5fd2b13b4b21",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "安全要求"
+      ],
+      "content_sha256": "e063c4a775814a5f5bca0ffd127cf81c2c94c1779b07e28fc069879ff9056451",
+      "parent_id": "d056ea33-9989-4e1d-a80e-3166ff015eb5",
+      "parent_ids": [
+        "d056ea33-9989-4e1d-a80e-3166ff015eb5"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能电站发生热失控预警进入应急处置时，处置过程的第一优先是什么？操作由谁按什么执行？",
+      "evidence": "处置过程以人员安全为第一优先，所有操作由持证人员按消防预案执行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "3e42fe2d-ba6d-5f3e-9b49-09c5e6ac4209",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "应急处置",
+        "第一步：停机与隔离"
+      ],
+      "content_sha256": "7c1373ad2f665f4942f3142f97f846ddfdb82fa865fe6dd9eda23f53239f5889",
+      "parent_id": "c011a2f2-669a-47d5-b3c2-4a08c52d6282",
+      "parent_ids": [
+        "c011a2f2-669a-47d5-b3c2-4a08c52d6282"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能电池舱出现热失控早期预警后，第一步应急处置要做哪些动作？人员能不能进舱？",
+      "evidence": "立即停止充放电，断开交流侧和直流侧，启动排风，禁止人员进入电池舱。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "14c7007f-8bdd-5be7-aaa3-7c216dfed41f",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "应急处置",
+        "第三步：消防联动"
+      ],
+      "content_sha256": "db74d86e46886a85b8fb8168481ad679ab315ee24a6ec74076996c9a02c08181",
+      "parent_id": "c908cc23-68e8-4bba-ad84-24b598bc346f",
+      "parent_ids": [
+        "c908cc23-68e8-4bba-ad84-24b598bc346f"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能舱发生热失控、进入消防联动这一步时，怎么判断灭火系统有没有启动？如果没启动该怎么处理？舱门能不能直接打开？",
+      "evidence": "确认灭火系统是否启动；未启动时按现场规程手动启动，禁止盲目打开舱门。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "fd48c47d-6423-5bf6-86d8-55a353952864",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "应急处置",
+        "第二步：疏散与报警"
+      ],
+      "content_sha256": "e52eb42b5a798825b6e56f34041c3d1ffb83020613b1a8b925e9e3081ab1d686",
+      "parent_id": "f36c74b3-d40f-4a7c-af85-2005868c0a04",
+      "parent_ids": [
+        "f36c74b3-d40f-4a7c-af85-2005868c0a04"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能站发生热失控报警、进入应急处置第二步时，现场人员除了按消防预案疏散周边人员外，还要打什么电话、向谁报告？",
+      "evidence": "按消防预案疏散周边人员，拨打消防电话，并向调度和运维负责人报告。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "d579de06-3c41-51f7-8b92-7125ed9c444c",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "早期预警",
+        "气体判据"
+      ],
+      "content_sha256": "6cc5583fcfc97a6a61998f2b060e0ea47108c8c1b4c26373f49a1dd6d9e6b22e",
+      "parent_id": "86478633-5053-498b-9113-a1e75cc7a173",
+      "parent_ids": [
+        "86478633-5053-498b-9113-a1e75cc7a173"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能舱内可燃气体探测器报警了，或者闻到焦糊味、看到烟雾，现场应该按什么流程处理？",
+      "evidence": "可燃气体探测器报警，或舱内出现焦糊味、烟雾，立即按热失控预警处理。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "f0de783f-a47a-5ca0-a29a-cabfb2eda696",
+      "doc_id": 107,
+      "doc_name": "storage_thermal_runaway_response.md",
+      "section_path": [
+        "热失控早期预警与应急处置",
+        "早期预警",
+        "温度判据"
+      ],
+      "content_sha256": "1d765ef26eb541e85f8c2975fec7602fa9f58582ef79c1f9decc295c3fe2e3d2",
+      "parent_id": "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87",
+      "parent_ids": [
+        "f56b37b6-a9ee-4f9b-bb1c-a89cadf4ba87"
+      ],
+      "doc_ids": [
+        107
+      ],
+      "question": "储能电站里，电芯温度到了多少度，或者温升速率达到多少，就要按热失控早期预警信号来处理？",
+      "evidence": "电芯温度超过 60 摄氏度，或温升速率超过 1 摄氏度每分钟，视为早期预警信号。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "9e2fc10f-00fb-5876-bafb-145d8f8d768d",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "安全要求"
+      ],
+      "content_sha256": "892ed2e1f5aebd37578ec255e93af1326f9918a18039b06554e35d19d8fd703f",
+      "parent_id": "f067b2d8-0bfa-4754-9fdd-a098b35efe7c",
+      "parent_ids": [
+        "f067b2d8-0bfa-4754-9fdd-a098b35efe7c"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "做电池簇巡检时，带电的舱门能不能直接打开？如果确实需要进到舱内作业，要先把哪些步骤做到位才能进去？",
+      "evidence": "巡检时不得打开带电舱门；需要进入舱内时先停机、隔离并确认气体检测正常。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "90c893e6-bc6e-5734-8f94-2905d90ac6fc",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "日巡检",
+        "温度与压差"
+      ],
+      "content_sha256": "1999019e140f0541b78dc75898b8edb4c0bebb4047d62a0fd18c5aaded1c01e4",
+      "parent_id": "0f60949a-4398-4f23-a201-1d4ecf48558f",
+      "parent_ids": [
+        "0f60949a-4398-4f23-a201-1d4ecf48558f"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "电池簇日巡检时，温度与压差这一项具体要看哪些数据？如果发现异常该怎么处理？",
+      "evidence": "查看各簇最高温度、最低温度和簇间压差；发现异常标记并安排复查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "1654aaf4-249e-5cb2-b161-6eba83dc54ae",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "月度巡检",
+        "压差检查"
+      ],
+      "content_sha256": "75a3dedf5f0d75c73e1e2aa4d4c3d86d2e22f5a86cdcfd19688066f846516788",
+      "parent_id": "8ad30e4e-e54c-450c-96a1-5f47a82e4326",
+      "parent_ids": [
+        "8ad30e4e-e54c-450c-96a1-5f47a82e4326"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "月度巡检做电池簇压差检查时，静态压差和动态压差分别超过多少算异常？出现超标后要复查哪些部位？",
+      "evidence": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "147d01d6-0d1a-53d9-8cdb-bfc6cfa737e5",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "月度巡检",
+        "红外测温"
+      ],
+      "content_sha256": "d35d2c6b2ebeb56ba7b279bdb22f776bd2dbdcc175f7df4ac1ce6b94355ed3d0",
+      "parent_id": "71138407-798a-4088-b9b9-da4a93645c77",
+      "parent_ids": [
+        "71138407-798a-4088-b9b9-da4a93645c77"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "月度巡检做红外测温时，电池簇、汇流排和连接点都要测吗？如果某一簇的温升比平均值高出5摄氏度，应该怎么处理？",
+      "evidence": "对电池簇、汇流排和连接点进行红外测温；单簇温升高于平均值 5 摄氏度时重点检查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "71b947b5-959f-5b24-925d-bb2d09071e78",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "月度巡检",
+        "绝缘检查"
+      ],
+      "content_sha256": "136545309d6b14251105e812eb4db69bc8e188e13fee7c415bbf12b45f6c9fdf",
+      "parent_id": "4f0b30b1-fda8-442c-99ce-2769bc3fa964",
+      "parent_ids": [
+        "4f0b30b1-fda8-442c-99ce-2769bc3fa964"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "月度巡检做绝缘检查时，直流侧绝缘电阻测出来低于厂商给的阈值，接下来该怎么处理？",
+      "evidence": "测量直流侧绝缘电阻，低于厂商阈值时停机检查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "a8214de7-1dce-5a8e-8e36-c637cf301395",
+      "doc_id": 108,
+      "doc_name": "storage_battery_cluster_inspection.md",
+      "section_path": [
+        "电池簇巡检作业指导书",
+        "记录要求"
+      ],
+      "content_sha256": "42cc7a4e6152c7b6c95f8f16f481318d3bd65d99765ea8559dab37ee682f1d67",
+      "parent_id": "aae32626-eb52-4cb1-b350-0350bac8db94",
+      "parent_ids": [
+        "aae32626-eb52-4cb1-b350-0350bac8db94"
+      ],
+      "doc_ids": [
+        108
+      ],
+      "question": "按电池簇巡检作业指导书的记录要求，每次巡检要记录哪些内容？如果发现异常项，记录上有什么额外要求？",
+      "evidence": "每次巡检记录时间、环境温度、告警、压差、温升和处理结果；异常项必须有闭环记录。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "e8752fde-3bd9-59ae-a670-ca1313e04cdb",
+      "doc_id": 109,
+      "doc_name": "storage_monthly_maintenance_spec.md",
+      "section_path": [
+        "储能电站月度检修规范",
+        "检修计划",
+        "停送电配合"
+      ],
+      "content_sha256": "eb88fc967788883d9f5c2a6d9c80f7dadb26d3c7e50e0f86f640e52cc2362ecf",
+      "parent_id": "dc222b5d-ae25-4c13-bb5b-e253717eef14",
+      "parent_ids": [
+        "dc222b5d-ae25-4c13-bb5b-e253717eef14"
+      ],
+      "doc_ids": [
+        109
+      ],
+      "question": "储能电站做月度检修时，停电和送电要怎么跟调度配合？需要走哪些票？",
+      "evidence": "检修前向调度申请停电，执行工作票和操作票制度；检修完成后按调度指令恢复送电。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "b8b4db4c-6da7-54af-9a19-e0c1dc9b75f2",
+      "doc_id": 109,
+      "doc_name": "storage_monthly_maintenance_spec.md",
+      "section_path": [
+        "储能电站月度检修规范",
+        "检修计划",
+        "计划编制"
+      ],
+      "content_sha256": "882348a58075f09fc958c600152ac476beab886f71a1332194b10241940b02fc",
+      "parent_id": "9c556568-cead-40df-adbf-ef13cf257a0f",
+      "parent_ids": [
+        "9c556568-cead-40df-adbf-ef13cf257a0f"
+      ],
+      "doc_ids": [
+        109
+      ],
+      "question": "储能电站的月度检修计划要在每月几号前编制完成？编制下月计划时需要明确哪些内容？",
+      "evidence": "每月 25 日前编制下月检修计划，明确停送电范围、人员和备件。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "30e28b3b-d264-5402-9bef-456cda75cd6e",
+      "doc_id": 109,
+      "doc_name": "storage_monthly_maintenance_spec.md",
+      "section_path": [
+        "储能电站月度检修规范",
+        "检修项目",
+        "备件更换"
+      ],
+      "content_sha256": "1ee79faeaddbc3e40cea99be1d1ce8959475d0a9eb1a54fc0a7f3053fc3a9ba6",
+      "parent_id": "f520d8d3-0b1d-4ade-a91f-43eca3bf4027",
+      "parent_ids": [
+        "f520d8d3-0b1d-4ade-a91f-43eca3bf4027"
+      ],
+      "doc_ids": [
+        109
+      ],
+      "question": "月度检修时，储能电站的风扇、循环泵和过滤器按什么要求更换？更换完成后需要记录哪些信息？",
+      "evidence": "风扇、循环泵和过滤器按厂商寿命要求更换；更换后记录型号和批次。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "de95204d-50bb-5be4-8899-adf7d1c4d175",
+      "doc_id": 109,
+      "doc_name": "storage_monthly_maintenance_spec.md",
+      "section_path": [
+        "储能电站月度检修规范",
+        "检修项目",
+        "换热器清洗"
+      ],
+      "content_sha256": "48144f354e408b52694ee3c53c9a806f8a1ca56fddc97723467370e0436861a6",
+      "parent_id": "a646de77-766b-45c6-b38f-c0e00fd348b4",
+      "parent_ids": [
+        "a646de77-766b-45c6-b38f-c0e00fd348b4"
+      ],
+      "doc_ids": [
+        109
+      ],
+      "question": "储能电站的换热器清洗周期怎么定？高温季节前要不要安排清洗，粉尘大的现场多久洗一次？",
+      "evidence": "高温季节前完成换热器清洗；环境粉尘较大时每季度清洗一次。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "f01196f4-f178-59a9-a40e-6043e277581a",
+      "doc_id": 109,
+      "doc_name": "storage_monthly_maintenance_spec.md",
+      "section_path": [
+        "储能电站月度检修规范",
+        "验收标准",
+        "运行验证"
+      ],
+      "content_sha256": "ba6f5c0ac13444113af58d57e5804666d62188aefc02f1ebd3403de593ea42c5",
+      "parent_id": "8b800750-c32a-45cf-8939-780c76ba17a6",
+      "parent_ids": [
+        "8b800750-c32a-45cf-8939-780c76ba17a6"
+      ],
+      "doc_ids": [
+        109
+      ],
+      "question": "储能电站月度检修做完后，运行验证要求连续运行多长时间，期间要确认哪些项目没有异常？",
+      "evidence": "检修后连续运行 24 小时，确认温度、压差和告警无异常。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "b75157ea-6d28-582f-9d9f-234e66cac737",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "安全要求"
+      ],
+      "content_sha256": "454b18e2a6ef41bbcd8c79389f83ae9a1c3276cce14d53e96b8c1e0628d26de0",
+      "parent_id": "c67e4bf0-9f71-40d8-a6f3-267f379688a6",
+      "parent_ids": [
+        "c67e4bf0-9f71-40d8-a6f3-267f379688a6"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站的消防系统能不能因为误报就先屏蔽掉？涉及灭火剂释放的操作又该由谁来做？",
+      "evidence": "消防系统不得随意屏蔽；涉及灭火剂释放的操作必须由专业人员执行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "dc403978-f0d8-5d28-993a-110005a43cc6",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "异常处理",
+        "故障"
+      ],
+      "content_sha256": "fc64103785e7dec30702fd04392121e0cbb678d8b31413302495282cfcebba95",
+      "parent_id": "5711fc7a-8ca7-4515-b820-92fa2bcf2582",
+      "parent_ids": [
+        "5711fc7a-8ca7-4515-b820-92fa2bcf2582"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站消防系统里探测器或灭火系统报故障了，现场应该怎么处理？能不能先把故障点屏蔽掉让它继续运行？",
+      "evidence": "探测器或灭火系统故障时，立即设置临时监护并安排维修，禁止屏蔽长期运行。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "083b85fe-c5f0-5caa-a198-b7eac29fb487",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "异常处理",
+        "误报"
+      ],
+      "content_sha256": "54734ba46a04008edc3ef15e2cd222abdb8c83b4e232dd34737d76edf5f359b2",
+      "parent_id": "937ebe85-466b-4edc-8119-d073ca615fcb",
+      "parent_ids": [
+        "937ebe85-466b-4edc-8119-d073ca615fcb"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能消防系统出现误报，现场确认没有真实火情风险后应该怎么处理？如果同一处探测器老是误报又该怎么办？",
+      "evidence": "确认无真实风险后，按规程复位并记录原因；频繁误报时更换探测器。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "eb699641-9776-5f21-af67-b284749934d5",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "系统组成",
+        "灭火"
+      ],
+      "content_sha256": "428e6729785f30840d528340788a52493b1b85154ad640bf1cb2a7b11b1cf290",
+      "parent_id": "6844aa4f-d722-4c99-a26e-7e2782808c18",
+      "parent_ids": [
+        "6844aa4f-d722-4c99-a26e-7e2782808c18"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站的灭火系统一般包含哪几种形式？具体配置按什么确定？",
+      "evidence": "包括气体灭火、水喷淋或细水雾系统，具体以电站设计为准。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "264c9821-02f9-57d5-ae4f-67c9c9ca311e",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "系统组成",
+        "联动"
+      ],
+      "content_sha256": "497fdf2e45400dee259b5e7b0f8ce8b175426567dfb4e0ec4d7e6218d57ad1d0",
+      "parent_id": "7f13a7d2-d491-44f7-ae0f-4636aa11397f",
+      "parent_ids": [
+        "7f13a7d2-d491-44f7-ae0f-4636aa11397f"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站的消防系统在动作时，会和哪些设备或系统做联动？",
+      "evidence": "消防系统与排风、停机、声光报警和消防控制室联动。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "4cf6cdf0-6b9a-5456-8e65-677ccc725b20",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "运维要求",
+        "季度检查"
+      ],
+      "content_sha256": "5e9f95e09b9462fe9e4e6ac7b488fed170ccbf728ceb4aba8e0385187d23736c",
+      "parent_id": "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf",
+      "parent_ids": [
+        "9e56f4f6-56a2-4741-9f1f-905b1a43bcdf"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站消防系统每季度要做哪些检查项目？灭火剂压力、管路、喷头、阀门这些都要看吗，消防控制室的信号也要核对吗？",
+      "evidence": "每季度检查灭火剂压力、管路、喷头和阀门状态，核对消防控制室信号。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "e1f5a486-b636-5d2e-8a7d-8fc64bb6ee72",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "运维要求",
+        "年度演练"
+      ],
+      "content_sha256": "37816cf317d8ca071aa9c1fe5841d49485089a2fccd4b77a57408351b6903a24",
+      "parent_id": "fcfc8474-26ce-48cf-8b7d-b1f9145a1a7e",
+      "parent_ids": [
+        "fcfc8474-26ce-48cf-8b7d-b1f9145a1a7e"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "储能电站消防系统每年至少要组织几次消防演练？演练内容需要覆盖哪些环节？",
+      "evidence": "每年至少组织一次消防演练，覆盖报警、疏散、停机和灭火联动。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "5a51fae4-e3b3-5448-888a-b5fa45162dda",
+      "doc_id": 110,
+      "doc_name": "storage_fire_system_maintenance.md",
+      "section_path": [
+        "消防系统运维规程",
+        "运维要求",
+        "月度检查"
+      ],
+      "content_sha256": "b7156a3231e6a983b33a60b5a0c059e6f9e6f23d1bc9f9683e96545487720d2f",
+      "parent_id": "7a350851-fd74-4110-820e-3ae71657f68d",
+      "parent_ids": [
+        "7a350851-fd74-4110-820e-3ae71657f68d"
+      ],
+      "doc_ids": [
+        110
+      ],
+      "question": "月度检查时，可燃气体探测器要做哪些自检项目，怎么确认它工作正常？",
+      "evidence": "每月对可燃气体探测器进行自检，确认报警上传和声光报警正常。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "82328ed5-e3f0-5752-9651-a015bf87d453",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "安全试验",
+        "热滥用"
+      ],
+      "content_sha256": "925ebe49365411ddcc5a41f67477149fa0cd7b89831e4caa36b014a703b14044",
+      "parent_id": "5f5956be-30e1-4c67-8f67-7a331b244343",
+      "parent_ids": [
+        "5f5956be-30e1-4c67-8f67-7a331b244343"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按 GB/T 36276 做热滥用试验时，加热、针刺或挤压之后主要看什么现象来判断是否合格？",
+      "evidence": "按标准进行加热、针刺或挤压试验，观察是否出现热失控。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "8366ba8f-cab4-536b-8f80-8c822ad1adeb",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "安全试验",
+        "过充与过放"
+      ],
+      "content_sha256": "719720a49b3656c89aba2780dbc93b6cfe0af1c5c8f70e3c737382648ecf24ed",
+      "parent_id": "61313e80-64a4-4d0b-bdf8-6a297c89b85b",
+      "parent_ids": [
+        "61313e80-64a4-4d0b-bdf8-6a297c89b85b"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按 GB/T 36276 做锂离子电池的过充、过放和短路试验时，对试验结果有什么硬性要求？",
+      "evidence": "按标准进行过充、过放和短路试验，试验过程中不得起火或爆炸。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "3d2acfca-ca99-5a90-ab7e-099ba5a60b64",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "性能试验",
+        "容量"
+      ],
+      "content_sha256": "9592ba75111a3ebfbbdbeaf159f6b9b45ecc29bacb8197b9b1e8ebcc3ee60844",
+      "parent_id": "708d79ff-1785-4aad-b285-1af4b1295470",
+      "parent_ids": [
+        "708d79ff-1785-4aad-b285-1af4b1295470"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按 GB/T 36276 做电力储能用锂离子电池容量试验时，额定容量测出来要满足什么要求才算合格？",
+      "evidence": "按标准规定的充放电制度测试额定容量，容量偏差应在厂商规定范围内。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "6465972b-c293-5b1a-b2e9-46795a6c6251",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "性能试验",
+        "循环寿命"
+      ],
+      "content_sha256": "334bf0e3b7a27c81fdb3c58b8e640ad472674e27f907267f2c840f2dda6b94c3",
+      "parent_id": "7a3a8df4-00d8-4ddf-8f47-26cdefd6974a",
+      "parent_ids": [
+        "7a3a8df4-00d8-4ddf-8f47-26cdefd6974a"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按 GB/T 36276 做电力储能用锂离子电池的循环寿命试验时，需要记录哪些指标？",
+      "evidence": "按标准循环制度测试，记录容量保持率和内阻变化。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "8521be5d-82b7-513e-b92f-8745bef7684b",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "运行参考"
+      ],
+      "content_sha256": "90d6939236e36ce88e71b5d6c9ab5bdfefe5046044c6e6f195d84e5a14060472",
+      "parent_id": "dd445465-0f28-4a1d-9641-0fa397f009d9",
+      "parent_ids": [
+        "dd445465-0f28-4a1d-9641-0fa397f009d9"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "现场巡检和验收时，按 GB/T 36276 可以对照检查哪些项目？最终判定依据是什么？",
+      "evidence": "巡检和验收时可对照本标准检查电芯温度、压差、绝缘和连接状态；具体判定以标准原文和厂商要求为准。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "eeac5a7b-2cfa-5ba2-8915-664e88b0a92c",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "适用范围"
+      ],
+      "content_sha256": "a2f255e87a35ac64f8b596db1f4e927e24992b9fcdaa9b26a5d4d852b953e377",
+      "parent_id": "63da7093-b905-48a3-b7c9-78da7fe31542",
+      "parent_ids": [
+        "63da7093-b905-48a3-b7c9-78da7fe31542"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "GB/T 36276 这份标准在电力储能场景下，覆盖哪些层级的部件？是只管电池单体，还是模块和电池簇也算在内？",
+      "evidence": "适用于电力储能用锂离子电池单体、模块和电池簇的验收与运行参考。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "1a16e77d-16e4-51a3-a303-257c2c2e2fef",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "验收要求",
+        "外观与标识"
+      ],
+      "content_sha256": "99d57ba8d20d440e4ff4c3c2f52e51efd63438a3c178a00e1c91e4c1452096a4",
+      "parent_id": "abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd",
+      "parent_ids": [
+        "abc6d59e-d9b0-4707-bfa8-e8aed16b6ccd"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按GB/T 36276做电池到货验收时，外观和标识分别要检查哪些内容？",
+      "evidence": "检查外观无变形、漏液和明显损伤；标识包含型号、批次、容量和生产企业。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "986e40c3-957d-5666-9d01-7701ff53ec14",
+      "doc_id": 111,
+      "doc_name": "storage_gbt36276_notes.md",
+      "section_path": [
+        "GB/T 36276 电力储能用锂离子电池 要点摘编",
+        "验收要求",
+        "文件资料"
+      ],
+      "content_sha256": "4e49fe54e1365c8c265521319e6a56a3b8dd1e8ce2523cc2fb788262258bbb46",
+      "parent_id": "56810d55-6863-4124-806f-1fde57b544d2",
+      "parent_ids": [
+        "56810d55-6863-4124-806f-1fde57b544d2"
+      ],
+      "doc_ids": [
+        111
+      ],
+      "question": "按GB/T 36276做电力储能用锂离子电池验收时，文件资料这块需要核对哪几份报告和证书？",
+      "evidence": "验收时核对出厂检验报告、型式试验报告和安全证书。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "b360e2e8-e4d6-5c81-bc12-da557aeab5c1",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "PCS 告警",
+        "PCS 报过温降额怎么办？"
+      ],
+      "content_sha256": "19f886220b6cadc51cc16140fb4b7df65cd029e6c3c3a81c3654a607ab585211",
+      "parent_id": "2b3a4866-29bf-4a1c-89b2-b462be183321",
+      "parent_ids": [
+        "2b3a4866-29bf-4a1c-89b2-b462be183321"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "PCS 报过温降额时，现场应该按什么顺序排查？处理完要观察多久，什么情况下才需要停机清洗换热器？",
+      "evidence": "先检查冷却液液位、循环泵、风扇和滤网，再确认环境温度是否高于 35 摄氏度。处理后观察 30 分钟，仍复发则安排停机清洗换热器。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "d84e140a-897e-54fc-8bbe-94960f30ca3a",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "PCS 告警",
+        "PCS 频繁限功率是什么原因？"
+      ],
+      "content_sha256": "9bfcd03877967db4262995b8a7433bead49396d19c4718ee191479247a70450d",
+      "parent_id": "ea3ef333-6f93-47ae-8a90-cbdfbec9a029",
+      "parent_ids": [
+        "ea3ef333-6f93-47ae-8a90-cbdfbec9a029"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "现场发现 PCS 老是频繁限功率，一般有哪些常见原因？",
+      "evidence": "常见原因包括高温降额、电池 SOC 接近上限或下限、调度限功率和功率模块故障。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "aef52741-712d-5ee4-a8ef-c7bbd6f49e4a",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "并网告警",
+        "功率因数考核不达标怎么办？"
+      ],
+      "content_sha256": "2e9cc2c7485661c4bbdf51c744c55aac1ce19bdf6188e29630b00157ccbb362d",
+      "parent_id": "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d",
+      "parent_ids": [
+        "bd36e6ab-08bd-4b06-9d25-f56cf7f0014d"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "站里报功率因数考核不达标，现场应该先查哪些设备？如果查完还是不达标，接下来要准备什么材料？",
+      "evidence": "检查 SVG、无功补偿装置和 EMS 策略，核对调度指令；仍不达标时准备曲线和日志提交申诉。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "66b51e2e-4ab2-57b9-9836-b76f88dfe045",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "消防告警",
+        "可燃气体报警怎么处理？"
+      ],
+      "content_sha256": "7c091083445a4fe22b492033ce7003fff59dca3954218866e10deda313505e6f",
+      "parent_id": "0f770e69-4c48-4213-b9f4-4b2c7376e8ae",
+      "parent_ids": [
+        "0f770e69-4c48-4213-b9f4-4b2c7376e8ae"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "储能电站电池舱报出可燃气体报警时，现场第一步要做哪些动作？能不能直接进舱查看？",
+      "evidence": "立即停机、断开交直流侧、启动排风并疏散人员，禁止进入电池舱，按消防预案处置。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "831f5c76-dea3-5dc9-850e-83e41879d4e0",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "电池告警",
+        "电池簇压差大怎么处理？"
+      ],
+      "content_sha256": "93b36620cdfd5e2e854b267dab22cddd539ed336a8ec00f09ca2b9481365b60d",
+      "parent_id": "07270f75-de57-41d6-8a97-c74819bfc132",
+      "parent_ids": [
+        "07270f75-de57-41d6-8a97-c74819bfc132"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "现场发现电池簇压差大，静态压差和动态压差分别超过多少毫伏时需要处理？处理时要复查哪些部位，什么情况下要停机检查？",
+      "evidence": "静态压差超过 50mV 或动态压差超过 100mV 时，复查采样线束、连接螺栓和单体电压，必要时停机检查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "4b331e6c-2469-5bda-b7d2-94e264247081",
+      "doc_id": 112,
+      "doc_name": "storage_common_alarms_faq.md",
+      "section_path": [
+        "储能电站常见告警 FAQ",
+        "电池告警",
+        "电芯温度高怎么办？"
+      ],
+      "content_sha256": "47657a76e537d30b77bce1f5e4bbe8f1784446adc250be408a1dce492c964c9b",
+      "parent_id": "8bd11903-e600-45e6-9652-5c4810e8dd9e",
+      "parent_ids": [
+        "8bd11903-e600-45e6-9652-5c4810e8dd9e"
+      ],
+      "doc_ids": [
+        112
+      ],
+      "question": "现场报电芯温度高告警，应该先查什么、再查什么？温度到多少或者出现什么变化时要按热失控预警处理？",
+      "evidence": "先确认环境温度和冷却系统，再检查单簇温升。温度超过 60 摄氏度或快速上升时按热失控预警处理。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "1759d375-2edb-5bb8-9c19-2f82ca6ff7e6",
+      "doc_id": 113,
+      "doc_name": "storage_pcs_derating_faq.md",
+      "section_path": [
+        "PCS 降额类问题 FAQ",
+        "排查顺序"
+      ],
+      "content_sha256": "9afe05f7e4ee16444d7c96fe9613aabef45bafd155049b16e04d12611fb80429",
+      "parent_id": "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0",
+      "parent_ids": [
+        "46b46653-bcfe-4e5a-b299-b5e3cbfb02e0"
+      ],
+      "doc_ids": [
+        113
+      ],
+      "question": "现场遇到 PCS 降额，按 FAQ 的排查顺序应该先看什么、再依次查哪些项，最后什么情况下才升级厂商？",
+      "evidence": "1. 查看 PCS 告警码和温度曲线。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "10936134-3baa-57b7-9ea7-ff4b8345da78",
+      "doc_id": 113,
+      "doc_name": "storage_pcs_derating_faq.md",
+      "section_path": [
+        "PCS 降额类问题 FAQ",
+        "过温降额",
+        "为什么高温天气更容易降额？"
+      ],
+      "content_sha256": "b120eb553709854e24ffe653e545d534f2252846a5b475b0ec57f93f78ec8de6",
+      "parent_id": "80bfce46-a63e-4dbb-98df-97beb30edfb6",
+      "parent_ids": [
+        "80bfce46-a63e-4dbb-98df-97beb30edfb6"
+      ],
+      "doc_ids": [
+        113
+      ],
+      "question": "高温天气下 PCS 为什么更容易出现 E-021 降额？",
+      "evidence": "环境温度高于 35 摄氏度时，散热余量下降，容易触发 E-021 降额。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "3773809f-6a68-5f7f-9011-34b1d7810ffe",
+      "doc_id": 113,
+      "doc_name": "storage_pcs_derating_faq.md",
+      "section_path": [
+        "PCS 降额类问题 FAQ",
+        "过温降额",
+        "清洗滤网后仍然降额怎么办？"
+      ],
+      "content_sha256": "3b1994e36a611143f57bd3ad22e1917a3fe9a8246e096f777a2188bc849eebda",
+      "parent_id": "0c4e68ef-ddae-4c55-af4e-26a9371da7e2",
+      "parent_ids": [
+        "0c4e68ef-ddae-4c55-af4e-26a9371da7e2"
+      ],
+      "doc_ids": [
+        113
+      ],
+      "question": "PCS 因过温降额，现场已经把滤网清洗过了但还在降额，接下来还要检查哪些项目？",
+      "evidence": "继续检查冷却液液位、循环泵流量、风扇转速和换热器积尘；必要时停机清洗换热器并检查功率模块。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "200796d4-d59c-5847-8f2d-ef657b0fe6d0",
+      "doc_id": 113,
+      "doc_name": "storage_pcs_derating_faq.md",
+      "section_path": [
+        "PCS 降额类问题 FAQ",
+        "限功率",
+        "电池 SOC 高时为什么限功率？"
+      ],
+      "content_sha256": "b14b13fb0f9c9cc29a6c0ca89f13b2855a500d69668cef8c430445ef1b6b4338",
+      "parent_id": "a58d495e-bea2-414e-9079-70c66bdfa74b",
+      "parent_ids": [
+        "a58d495e-bea2-414e-9079-70c66bdfa74b"
+      ],
+      "doc_ids": [
+        113
+      ],
+      "question": "现场发现电池 SOC 快充满的时候 PCS 充电功率被压下来了，这是故障吗？EMS 为什么要这么控制？",
+      "evidence": "为防止过充，EMS 会在 SOC 接近上限时降低充电功率；这是正常保护策略。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "f5ec1a11-17bf-5baf-ad9f-af5b2a9398d0",
+      "doc_id": 113,
+      "doc_name": "storage_pcs_derating_faq.md",
+      "section_path": [
+        "PCS 降额类问题 FAQ",
+        "限功率",
+        "调度限功率和故障限功率怎么区分？"
+      ],
+      "content_sha256": "9d516e12fd8563a70eab6230bb5ad576ec1bc3ac5a9dbe8525739a1d8b8b0530",
+      "parent_id": "d69960f7-d639-42d7-b7ee-d4acefc3f2f8",
+      "parent_ids": [
+        "d69960f7-d639-42d7-b7ee-d4acefc3f2f8"
+      ],
+      "doc_ids": [
+        113
+      ],
+      "question": "现场发现 PCS 输出功率被限制住了，怎么判断是 EMS 调度限功率还是故障限功率？",
+      "evidence": "查看 EMS 调度指令和 PCS 告警：有调度指令属于正常限功率；无调度指令且有告警时按故障处理。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "40fb1037-1b7e-5ad4-b5fb-f58ce3e34389",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例一：夏季 PCS 反复过温降额",
+        "处置"
+      ],
+      "content_sha256": "83bf7356d1496cdb7726580c9436839ce4fa76f05a8c8e27f25796addc3d15de",
+      "parent_id": "fdde6c29-6f45-4177-aa14-585f55fdc6b8",
+      "parent_ids": [
+        "fdde6c29-6f45-4177-aa14-585f55fdc6b8"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "夏季 PCS 反复过温降额，现场停机后具体做了哪些处置动作，恢复后运行情况如何？",
+      "evidence": "停机清洗换热器、更换滤网、补充冷却液；恢复后连续运行一周无复发。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "357336d6-c41e-5cb5-a574-ce48e8f4de96",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例一：夏季 PCS 反复过温降额",
+        "整改"
+      ],
+      "content_sha256": "cb0814dfa7e53defe78e705afc352831b7fdf956817b19b83e0c262ade6f9493",
+      "parent_id": "c26d2fd1-e3b2-4ca5-85d6-ea7eda09ffb6",
+      "parent_ids": [
+        "c26d2fd1-e3b2-4ca5-85d6-ea7eda09ffb6"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "针对夏季 PCS 反复过温降额的问题，整改时对换热器和滤网的维护周期分别提出了什么要求？",
+      "evidence": "高温季节前完成换热器清洗，滤网由每季度改为每月检查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "c2f234a7-10f8-5cdf-8b12-f4f2ad78d22e",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例三：并网功率因数考核偏差",
+        "原因"
+      ],
+      "content_sha256": "d228bd676071fe0b79472f5591200f6183031dd538a10af00f4cbfce3b657c76",
+      "parent_id": "ad29e0fb-87d9-4dc4-bdab-c50b18a987e3",
+      "parent_ids": [
+        "ad29e0fb-87d9-4dc4-bdab-c50b18a987e3"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "并网功率因数考核出现偏差时，如果排查发现是 SVG 通信中断，EMS 侧会有什么表现？",
+      "evidence": "SVG 通信中断，EMS 未及时调整无功出力。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "40cd738a-e2ea-59fa-b213-f39a1f099b6b",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例三：并网功率因数考核偏差",
+        "处置"
+      ],
+      "content_sha256": "3da7b6b9e6bdc7144402307ad38e930fb850a352f7a2f9592f8b8e7ddac84e56",
+      "parent_id": "2776b83b-c1c1-47c5-ab08-2025b860ae15",
+      "parent_ids": [
+        "2776b83b-c1c1-47c5-ab08-2025b860ae15"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "并网功率因数考核出现偏差、定位到 SVG 通信中断后，现场处置要做哪几件事？",
+      "evidence": "恢复 SVG 通信，核对调度指令，提交曲线和日志申诉。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "16970541-6441-52aa-9e79-3468520fd180",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例三：并网功率因数考核偏差",
+        "整改"
+      ],
+      "content_sha256": "eded306397b6086b9ad1ea1c564f2705f46befc0a0f4d52daf2c607a88b80b4a",
+      "parent_id": "d7327002-f010-4ded-ba2c-35972a70003d",
+      "parent_ids": [
+        "d7327002-f010-4ded-ba2c-35972a70003d"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "针对并网功率因数考核偏差问题整改后，SVG 通信状态和无功补偿容量分别按什么周期检查？",
+      "evidence": "每日检查 SVG 通信状态，月度核对无功补偿容量。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "6a9f6f5b-5c86-5e17-a050-ba2cee6c6712",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例三：并网功率因数考核偏差",
+        "现象"
+      ],
+      "content_sha256": "4fdee363972935d0a78530e3ef26d3755b2eef8fd0cb206a75b1abeec5776d84",
+      "parent_id": "3be320cc-2d8c-4b72-95e2-b1ef71148876",
+      "parent_ids": [
+        "3be320cc-2d8c-4b72-95e2-b1ef71148876"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "并网功率因数考核偏差这个案例里，现场出现了什么现象、是怎么被发现的？",
+      "evidence": "考核点功率因数低于 0.95，收到调度考核通知。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "40cd98c5-2c80-51b4-ad87-44702cb855b0",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例二：电池簇压差持续偏大",
+        "处置"
+      ],
+      "content_sha256": "2abb443a7137eebb47cca63de573904ce704e0c441c1ede1286f92dd7d690a46",
+      "parent_id": "fdbb65fe-667b-4a35-b1fb-9f02862c63b8",
+      "parent_ids": [
+        "fdbb65fe-667b-4a35-b1fb-9f02862c63b8"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "电池簇压差持续偏大，停机后现场应该对采样线束和连接螺栓做哪些处理？",
+      "evidence": "停机复查采样线束和连接螺栓，重新紧固并校准采样。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    },
+    {
+      "id": "4ea8cdc2-1be5-592c-816e-09e68189d027",
+      "doc_id": 114,
+      "doc_name": "storage_incident_casebook.md",
+      "section_path": [
+        "典型故障案例汇编（2024-2025）",
+        "案例二：电池簇压差持续偏大",
+        "整改"
+      ],
+      "content_sha256": "e74386c9d29cb02e8d5fe4d4bf66371106cb30fa3aba61a53fa0d0a616fee399",
+      "parent_id": "bcab7f36-d7ad-4054-99dd-fc39dc3b4992",
+      "parent_ids": [
+        "bcab7f36-d7ad-4054-99dd-fc39dc3b4992"
+      ],
+      "doc_ids": [
+        114
+      ],
+      "question": "电池簇压差持续偏大整改后，月度巡检时压差超过多少毫伏需要提前复查？",
+      "evidence": "月度巡检增加压差趋势对比，超过 50mV 时提前复查。",
+      "difficulty": "easy",
+      "generator_model": "deepseek-flash",
+      "source": "kb_expansion",
+      "schema_version": 1
+    }
+  ]
+}

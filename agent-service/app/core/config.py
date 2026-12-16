@@ -180,6 +180,21 @@ class LangfuseSettings(EnvSettings):
         return self.tracing_enabled and bool(self.public_key) and bool(self.secret_key)
 
 
+class EvalSettings(EnvSettings):
+    """回答质量评测配置"""
+    judge_model: str = Field(alias="JUDGE_MODEL", default="deepseek-flash")
+    deepseek_base_url: str = Field(
+        alias="DEEPSEEK_BASE_URL", default="https://api.deepseek.com"
+    )
+    dashscope_embed_model: str = Field(
+        alias="DASHSCOPE_EMBED_MODEL", default="text-embedding-v4"
+    )
+    dashscope_base_url: str = Field(
+        alias="DASHSCOPE_BASE_URL",
+        default="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    )
+
+
 class Settings(BaseSettings):
     # 把四组配置挂到一个入口对象上，用到时写 settings.db.host 即可
     app: AppSettings = Field(default_factory=AppSettings)
@@ -190,6 +205,7 @@ class Settings(BaseSettings):
     email: EmailSettings = Field(default_factory=EmailSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
     langfuse: LangfuseSettings = Field(default_factory=LangfuseSettings)
+    eval: EvalSettings = Field(default_factory=EvalSettings)
 
 # 项目启动直接初始化：整个项目共享这一个 settings 实例
 settings = Settings()

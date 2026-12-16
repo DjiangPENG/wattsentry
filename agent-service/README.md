@@ -78,6 +78,62 @@ TENCENT_SES_TEMPLATE_RESET=...
 
 文档放在 `data/raw/kb/`，文件名必须与 `documents.doc_name` 一致。
 
+## 回答质量评测（Langfuse + Ragas + DeepEval）
+
+回答质量评测是独立 CLI 模块，不新增容器或端口。评测数据集为 Langfuse 中的 `wattsentry-retrieval-v1`（由 `scripts/langfuse_dataset.py` 同步），样本采集复用后端 `/api/v1/chat` 的登录与 SSE 接口。
+
+Ragas 0.4.4 与 DeepEval 4.3.6 在 backend 的 Python 3.14 环境无法安装（`scikit-network` 无 3.14 wheel），因此使用独立 Python 3.12 虚拟环境 `.venv-eval`；backend 的 `.venv` 与 Docker 镜像保持 3.14 不变。
+
+```bash
+cd agent-service
+uv venv --python 3.12 .venv-eval
+uv pip install --python .venv-eval/bin/python -r eval/requirements-eval.txt
+```
+
+配置（`agent-service/.env`，只引用变量名，不提交实际值）：
+
+```dotenv
+JUDGE_MODEL=deepseek-flash
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DASHSCOPE_EMBED_MODEL=text-embedding-v4
+DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+```
+
+- judge 的 API key 沿用 `DEEPSEEK_API_KEY`；配置 `DASHSCOPE_API_KEY` 时额外启用 Ragas AnswerRelevancy，否则其指标记 NaN。
+- 运行评测还需要已启用的 Langfuse 配置（`LANGFUSE_TRACING_ENABLED=true`、`LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`、`LANGFUSE_BASE_URL`）。
+- `reference` 按 item id 关联 `datasets/wattsentry_retrieval_v1.json` 的 `evidence`；缺失时留空，不伪造。
+
+运行步骤（需先启动后端 8300）：
+
+```bash
+# 1. 从 Langfuse 数据集采集回答与上下文，写入 reports/langfuse_eval/collected.jsonl
+.venv-eval/bin/python -X utf8 -m eval.run_qa_eval --mode collect \
+  --username <账号> --password <密码>
+
+# 2. 运行评测（ragas / deepeval / all）
+.venv-eval/bin/python -X utf8 -m eval.run_qa_eval --mode all
+```
+
+- `--password` 未提供时读取 `WATTSENTRY_PASSWORD`；`--base-url` 默认 `http://127.0.0.1:8300`。
+- 评测参数：`--run-name`（缺省按 mode 与 UTC 时间生成）、`--limit`、`--collected-file`（默认 `reports/langfuse_eval/collected.jsonl`）、`--bad-case-threshold`（默认 `0.7`，默认阈值不是官方统一标准，生产环境需用人工标注校准）、`--dataset`、`--seed`、`--output-dir`。
+- 不按题型过滤，`type=refusal` 样本同样纳入评测。
+- `mode=all` 只调用一次 `dataset.run_experiment`，同一实验条目同时带 `ragas.*` 与 `deepeval.*`；指标异常或 NaN 返回 `None` 并记录原因，不写成 0 分；实验结束调用 `flush()`。
+
+固定覆写产物位于 `reports/langfuse_eval/`：
+
+- `collected.jsonl`：采集行（`id,question,answer,contexts,refs,reference,status,error`）。
+- `ragas_qa.csv`：列 `id,question,answer,contexts,faithfulness,context_precision,context_recall,answer_relevancy,trace_id`，未配置或失败写 `NaN`。
+- `deepeval_qa.json`：每项 `{id,question,answer,metrics,reasons,trace_id}`，未跑或失败为 `null`。
+- `bad_cases.csv`：低于阈值、NaN 或报错的样本及 `low_metrics`、`reason`、`context_summary`、`attribution`。
+- `report_qa.md`：本次评测的配置、统计、Bad Case 摘要与复跑命令。
+
+测试（Fake-only，不连真实服务）：
+
+```bash
+.venv/bin/python -X utf8 -m pytest -q
+.venv-eval/bin/python -X utf8 -m pytest -q tests/test_langfuse_qa_eval.py tests/test_langfuse_qa_eval_artifacts.py
+```
+
 ## 目录
 
 - `app/agents/`：LangGraph Agent、工具与提示词

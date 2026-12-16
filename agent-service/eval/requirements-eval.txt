@@ -1,0 +1,14 @@
+# 独立 Python 3.12 评测环境依赖（评测模块用；backend 的 .venv 保持 Python 3.14）
+# 创建环境：
+#   uv venv --python 3.12 .venv-eval
+#   uv pip install --python .venv-eval/bin/python -r eval/requirements-eval.txt
+ragas==0.4.4
+deepeval==4.3.6
+langfuse>=5.3.0,<6
+openai>=2.48.0
+pydantic>=2.13.4
+pydantic-settings>=2.14.2
+httpx>=0.28.1
+python-dotenv>=1.0
+structlog>=26.1.0
+pytest>=9.2.0

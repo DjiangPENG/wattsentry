@@ -7,6 +7,7 @@ deploy/milvus/user.yaml
 
 # Python 依赖与缓存
 .venv/
+.venv-eval/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -30,3 +31,6 @@ logs/
 
 # Langfuse 实验本地结果
 agent-service/datasets/langfuse_last_run.json
+
+# 回答质量评测运行产物（采集文件、指标表、Bad Case 与报告）
+agent-service/reports/langfuse_eval/

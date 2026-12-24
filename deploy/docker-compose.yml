@@ -94,7 +94,7 @@ services:
     image: zilliz/attu:v3.0.0-beta.6
     container_name: wattsentry-attu
     ports:
-      - "3000:3000"
+      - "${ATTU_PORT:-3001}:3000"
     environment:
       - MILVUS_ADDRESS=milvus:19530
     volumes:
@@ -107,7 +107,10 @@ services:
       - wattsentry-net
 
   backend:
-    image: ${AGENT_IMAGE}
+    image: ${AGENT_IMAGE:-wattsentry-agent:latest}
+    build:
+      context: ..
+      dockerfile: agent-service/Dockerfile
     container_name: wattsentry-backend
     env_file:
       - ../agent-service/.env
@@ -118,8 +121,11 @@ services:
       DB_PORT: 5432
       DB_NAME: ${WATTSENTRY_DB_NAME:-wattsentry}
       DB_USER: ${WATTSENTRY_DB_USER:-wattsentry}
+      DB_PASSWORD: ${WATTSENTRY_DB_PASSWORD:?WATTSENTRY_DB_PASSWORD must be set}
       MILVUS_HOST: milvus
       MILVUS_PORT: 19530
+    volumes:
+      - ${HF_CACHE_DIR:-${HOME}/.cache/huggingface}:/root/.cache/huggingface:ro
     ports:
       - "8300:8300"
     depends_on:
@@ -138,7 +144,10 @@ services:
       - wattsentry-net
 
   frontend:
-    image: ${FRONTEND_IMAGE}
+    image: ${FRONTEND_IMAGE:-wattsentry-frontend:latest}
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
     container_name: wattsentry-frontend
     env_file:
       - path: ../frontend/.env
@@ -162,7 +171,6 @@ services:
 
 volumes:
   wattsentry_postgres_data:
-    external: true
     name: wattsentry_wattsentry_postgres_data
   etcd_data:
   minio_data:

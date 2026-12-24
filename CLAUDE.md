@@ -7,7 +7,7 @@ WattSentry 储能运维知识助手的开发入口。仓库根目录：`/home/de
 - 前端：`frontend/`，React 18 + TypeScript + Vite 6 + Ant Design 5。
 - 后端：`agent-service/`，Python 3.14 + FastAPI + LangGraph + SQLAlchemy async。
 - 数据：PostgreSQL 16（`127.0.0.1:5433`，库/用户 `wattsentry`）；Milvus 3.0（`127.0.0.1:19530`，集合 `wattsentry_docs`）。
-- 部署：`deploy/wattsentry/docker-compose.yml` 是独立 Postgres；`deploy/docker-compose.yml` 是 Milvus/etcd/minio（其中还含旧 Rano 的 Postgres）。
+- 部署：`deploy/docker-compose.yml` 是完整 7 服务容器栈入口（含镜像构建）；`deploy/wattsentry/docker-compose.yml` 仅用于单独启动 Postgres（本地开发，与统一栈共享容器名，不能同时启动）。
 - 规划：`openspec/`；冻结基线：`agent-service/baseline/`；检索评测：`agent-service/eval/`。
 
 预期端口：
@@ -19,12 +19,13 @@ WattSentry 储能运维知识助手的开发入口。仓库根目录：`/home/de
 | PostgreSQL | `127.0.0.1:5433` |
 | Milvus | `127.0.0.1:19530` |
 
-最短启动顺序：
+最短启动顺序（容器统一栈）：
 
-1. 启动 Postgres 与 Milvus（见「常用命令」第 1 节）。
-2. 启动后端，看到监听 `0.0.0.0:8300`。
-3. `curl -fsS http://127.0.0.1:8300/health` 返回 `{"status":"ok"}`。
-4. 另开终端启动前端，访问 `http://127.0.0.1:5173`。
+1. 准备一次性配置：`deploy/.env`、`agent-service/.env`、从模板生成 `deploy/milvus/user.yaml`，并确认宿主已有 HF 模型缓存（见「常用命令」第 1 节）。
+2. 执行 `docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build`。
+3. `curl -fsS http://127.0.0.1:8300/health` 返回 `{"status":"ok"}`，浏览器访问 `http://127.0.0.1:5173`。
+
+本地开发（不经容器运行后端/前端）时，按「常用命令」各节分别启动基础设施、后端与前端。
 
 ## 2. 常用命令
 
@@ -34,13 +35,15 @@ WattSentry 储能运维知识助手的开发入口。仓库根目录：`/home/de
 
 ```bash
 cp deploy/.env.example deploy/.env   # 仅当 deploy/.env 不存在时；填写数据库与 MinIO 口令
-docker compose --env-file deploy/.env -f deploy/wattsentry/docker-compose.yml up -d --wait
-docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --wait milvus
+cp deploy/milvus/user.yaml.example deploy/milvus/user.yaml   # 仅当不存在时；填入 DashScope Key
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
 ```
 
-- `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 必须与 `agent-service/.env` 的 `DB_PASSWORD` 一致。
-- 第二条只启动 `milvus` 及其依赖 `etcd`、`minio`，不会连带启动旧 Rano 的 `rano-postgres`；不要改成裸 `up -d`。
-- 首次创建 Postgres 数据卷时会自动执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本。
+- 最后一条构建 `backend`/`frontend` 镜像并启动完整 7 服务栈；模型缓存挂载路径由 `HF_CACHE_DIR` 控制，默认宿主 `${HOME}/.cache/huggingface`（挂载到容器 `/root/.cache/huggingface`，只读）。
+- `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 由 compose 注入 `backend`，无需再与 `agent-service/.env` 的 `DB_PASSWORD` 保持一致。
+- 统一栈与 `deploy/wattsentry/docker-compose.yml` 共享 `wattsentry-postgres` 容器名，二者不能同时启动。
+- 本地开发只起基础设施时，改用 `deploy/wattsentry/docker-compose.yml` 起独立 Postgres，并执行 `docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --wait milvus`（只起 `milvus` 及依赖 `etcd`、`minio`）；不要对统一栈裸跑无关的 `up -d`，否则会连带构建并启动 `backend`/`frontend`。
+- 首次创建 `wattsentry_wattsentry_postgres_data` 卷时会自动执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本；该卷是固定名称的普通命名卷，已有同名卷时直接复用。
 
 ### 后端
 
@@ -116,11 +119,12 @@ bash scripts/setup_hooks.sh
 ## 5. 已知坑
 
 - **Embedding 别切 CUDA**：本机显存只有 4GB，Qwen3-Embedding-0.6B 在 CUDA 下容易 OOM；保持 `RAG_EMBEDDING_DEVICE=cpu`。启动或评测报显存不足时先确认该变量，而不是改小模型。
-- **Milvus 只起 milvus**：`docker compose -f deploy/docker-compose.yml up -d --wait milvus` 会带上 etcd/minio；裸 `up -d` 会连带启动旧 `rano-postgres`，占用 5432 并让旧数据混进排查现场。
+- **Milvus 只起 milvus**：`docker compose -f deploy/docker-compose.yml up -d --wait milvus` 会带上 etcd/minio；裸 `up -d` 会启动完整栈并触发 `backend`/`frontend` 构建。本地开发只起 Milvus 时保持显式指定服务名。
+- **Milvus 自定义配置**：`deploy/milvus/user.yaml` 含 DashScope 密钥、被 git 忽略；新克隆从 `deploy/milvus/user.yaml.example` 复制生成。缺少该文件会影响 Milvus 重排提供方配置。
 - **端口占用**：后端 8300 或前端 5173 起不来时，先 `ss -ltnp | grep -E ':8300|:5173'` 找到占用进程；后端还有实例锁，残留进程会让新实例拒绝启动。
 - **评测依赖真实服务**：`eval/run_baseline.py` 需要 Postgres 5433、Milvus 19530，并会调用 DashScope 重排（只引用 `.env` 中的变量名）；服务未起或网络不通时门禁会失败，不是代码回归。
 - **Postgres 初始化只跑一次**：`deploy/wattsentry/postgres/init/` 的建表与种子脚本仅在首次创建数据卷时执行；修改脚本不会自动重放，需要手动迁移或重建卷（重建前先备份）。
-- **HF 离线模式**：`.env` 已设 HF 镜像与离线开关；模型权重未缓存时会出现“找不到模型”的错误，先准备本地缓存，不要为绕过报错把离线开关重新打开。
+- **HF 离线模式**：`.env` 已设 HF 镜像与离线开关；模型权重未缓存时会出现“找不到模型”的错误，先准备本地缓存（统一栈挂载宿主 `${HOME}/.cache/huggingface`，可用 `HF_CACHE_DIR` 覆盖），不要为绕过报错把离线开关重新打开。
 - **解释器指向**：系统 `python3` 是 3.12，pytest 必须用 `.venv/bin/python -X utf8 -m pytest -q`；IDE/Pyright 指向系统解释器时会误报 `langchain_milvus`、`pymilvus` 导入错误。
 
 更多 HTTPS、证书、Jupyter、DBeaver 与历史回滚说明见根目录 `README.md`。

@@ -1,0 +1,94 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: 统一服务拓扑
+
+`deploy/docker-compose.yml` SHALL 一次启动 7 个服务：`postgres`、`etcd`、`minio`、`milvus`、`attu`、`backend`、`frontend`。`backend` 与 `frontend` MUST 在 compose 中声明 `build`：`backend` 以仓库根为构建上下文并使用 `agent-service/Dockerfile`；`frontend` 以 `frontend/` 为构建上下文并使用其 `Dockerfile`。镜像标签仍 MUST 可由环境变量 `${AGENT_IMAGE}`、`${FRONTEND_IMAGE}` 指定（未设置时使用默认标签）；执行 `docker compose -f deploy/docker-compose.yml up -d --build` MUST 无需预先手工构建即可启动完整栈。
+
+#### Scenario: 一条命令起完整栈
+
+- **WHEN** 在已准备配置文件的仓库中执行 `docker compose -f deploy/docker-compose.yml up -d --build`
+- **THEN** compose 先构建 `backend` 与 `frontend` 镜像，随后 7 个服务均处于 up 状态，无需单独执行 `docker build`
+
+#### Scenario: 环境变量覆盖镜像标签
+
+- **WHEN** 执行 compose 前设置 `AGENT_IMAGE` 或 `FRONTEND_IMAGE`
+- **THEN** 构建出的应用镜像使用环境变量给出的标签，而不是默认标签
+
+### Requirement: 容器内配置来源
+
+`backend` SHALL 通过 `env_file` 读取 `agent-service/.env` 提供密钥与业务配置，并用容器内服务名覆盖数据库与 Milvus 地址；数据库口令 MUST 由 compose 从 `${WATTSENTRY_DB_PASSWORD}` 注入并覆盖 `agent-service/.env` 中的同名值，使 `deploy/.env` 成为数据库口令的唯一来源。`frontend` SHALL 接受可选的 `frontend/.env`，并在缺失时仍能启动。
+
+#### Scenario: 使用 compose 内的服务地址
+
+- **WHEN** `backend` 在容器内读取数据库与 Milvus 配置
+- **THEN** 数据库主机为 `postgres`、端口为 5432，Milvus 主机为 `milvus`，即使 `.env` 中填写的是宿主机地址
+
+#### Scenario: 前端本地环境文件缺失
+
+- **WHEN** `frontend/.env` 不存在
+- **THEN** `frontend` 服务仍能启动，并按 compose 设置的 `backend:8300` 代理 API
+
+#### Scenario: 数据库口令由 compose 注入
+
+- **WHEN** `deploy/.env` 与 `agent-service/.env` 中的数据库口令不一致时启动统一栈
+- **THEN** `backend` 容器内的数据库口令等于 `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD`，且能正常连接 `postgres`
+
+### Requirement: 统一栈使用 WattSentry 数据库
+
+统一 compose 中的 `postgres` SHALL 提供 WattSentry 数据库：默认库与用户为 `wattsentry`，初始化脚本挂载 `deploy/wattsentry/postgres/init`，宿主机端口默认 5433。该栈 MUST NOT 启动旧 Rano 的数据库容器或挂载其初始化脚本。Postgres 数据卷 MUST 声明为普通命名卷并固定名称为 `wattsentry_wattsentry_postgres_data`，MUST NOT 声明为 external；卷无效时首次启动 MUST 自动执行初始化脚本，同名卷已存在时 MUST 复用之且不重放初始化脚本。
+
+#### Scenario: 首次启动创建业务库
+
+- **WHEN** 以空数据卷启动统一栈的 `postgres`
+- **THEN** 数据库与用户为 `wattsentry`，`deploy/wattsentry/postgres/init` 中的建表与种子脚本被执行，且不存在旧 Rano 的数据库容器
+
+#### Scenario: 复用已有数据卷
+
+- **WHEN** 宿主机已存在 `wattsentry_wattsentry_postgres_data` 卷并启动统一栈
+- **THEN** `postgres` 挂载该卷，原有数据可见，初始化脚本不重放
+
+## ADDED Requirements
+
+### Requirement: 持久化模型缓存挂载
+
+`backend` SHALL 以只读方式把宿主 HuggingFace 缓存目录挂载到容器内 `/root/.cache/huggingface`，宿主目录路径 MUST 可通过 `HF_CACHE_DIR` 配置；容器内 MUST 保持离线加载语义，不得因无法联网下载模型而启动失败。
+
+#### Scenario: 使用宿主已缓存的模型离线启动
+
+- **WHEN** 宿主缓存目录中存在 Qwen3-Embedding 权重且 `HF_CACHE_DIR` 指向该目录时启动统一栈
+- **THEN** `backend` 从挂载的缓存加载 embedding 模型，不发起模型下载请求
+
+#### Scenario: 自定义模型缓存路径
+
+- **WHEN** 在 `deploy/.env` 中设置 `HF_CACHE_DIR` 为其它目录
+- **THEN** `backend` 挂载该目录到 `/root/.cache/huggingface`
+
+### Requirement: Milvus 自定义配置模板
+
+仓库 MUST 提供不含密钥的 `deploy/milvus/user.yaml.example` 模板；含 DashScope 密钥的 `deploy/milvus/user.yaml` MUST NOT 进入版本库，由部署者在首次启动前复制模板并填入密钥生成。统一栈的 `milvus` 服务 MUST 以只读方式挂载 `deploy/milvus/user.yaml`。
+
+#### Scenario: 版本库只包含脱敏模板
+
+- **WHEN** 检查新克隆仓库的 `deploy/milvus/` 目录与 `.gitignore`
+- **THEN** 存在含占位符的 `user.yaml.example`，不存在含真实密钥的 `user.yaml`，且 `user.yaml` 被忽略
+
+#### Scenario: 本地生成配置后 Milvus 启动
+
+- **WHEN** 部署者从模板生成 `deploy/milvus/user.yaml` 并填入有效密钥后启动统一栈
+- **THEN** `milvus` 以只读方式挂载该文件并加载其中的重排提供方配置
+
+### Requirement: Attu 端口可配置
+
+统一栈中 `attu` 的宿主机端口 MUST 可通过 `ATTU_PORT` 配置，默认值 MUST 为 3001，以避免与宿主上占用 3000 端口的其它服务冲突。
+
+#### Scenario: 默认避开 3000 端口
+
+- **WHEN** 未设置 `ATTU_PORT` 且宿主 3000 端口已被其它服务占用时启动统一栈
+- **THEN** `attu` 绑定宿主机 3001 端口并正常运行
+
+#### Scenario: 自定义 Attu 端口
+
+- **WHEN** 在 `deploy/.env` 设置 `ATTU_PORT` 为其它空闲端口
+- **THEN** `attu` 绑定该自定义端口

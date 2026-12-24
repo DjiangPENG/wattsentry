@@ -18,42 +18,70 @@ FastAPI + LangGraph + SQLAlchemy async
 
 - 后端：`agent-service/`，Python 3.14 + FastAPI + LangGraph + DeepSeek + Qwen3-Embedding
 - 前端：`frontend/`，React 18 + TypeScript + Vite + Ant Design
-- 基础设施：`deploy/wattsentry/docker-compose.yml`（独立 Postgres）；Milvus 复用 `deploy/docker-compose.yml`
+- 部署：`deploy/docker-compose.yml` 是完整容器栈入口（Postgres、Milvus、backend、frontend 等 7 个服务）；`deploy/wattsentry/docker-compose.yml` 仅用于单独启动 Postgres（本地开发）
 
 ## 快速启动
 
-### 1. 数据库
+### 一条命令启动完整栈（推荐）
+
+首次按下面步骤做一次性配置：
 
 ```bash
-cp deploy/.env.example deploy/.env   # 首次创建；填写 WATTSENTRY_DB_PASSWORD 与 MINIO_ROOT_PASSWORD
-docker compose --env-file deploy/.env -f deploy/wattsentry/docker-compose.yml up -d --wait
+cp deploy/.env.example deploy/.env   # 填写 WATTSENTRY_DB_PASSWORD 与 MINIO_ROOT_PASSWORD
+cp agent-service/.env.example agent-service/.env   # 填写 DEEPSEEK_API_KEY、DASHSCOPE_API_KEY 等
+cp deploy/milvus/user.yaml.example deploy/milvus/user.yaml   # 填入 DashScope API Key，此文件不入库
 ```
 
-首次创建数据卷时会自动执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本。
+并确认宿主机已有 HuggingFace 模型缓存（默认 `${HOME}/.cache/huggingface`，含 `Qwen/Qwen3-Embedding-0.6B`；可用 `deploy/.env` 的 `HF_CACHE_DIR` 指向其它目录）。容器内保持 `HF_OFFLINE=true`，不会联网下载模型。
 
-- 地址：`127.0.0.1:5433`
-- 数据库 / 用户：`wattsentry` / `wattsentry`
-- 密码：由 `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 提供，且必须与 `agent-service/.env` 的 `DB_PASSWORD` 一致
-- 重新执行种子：
+然后一条命令构建并启动全部服务：
+
+```bash
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
+```
+
+- 首次启动会自动创建 `wattsentry_wattsentry_postgres_data` 卷并执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本；同名卷已存在时直接复用。
+- `backend`/`frontend` 镜像在 `up --build` 时自动构建，可用 `AGENT_IMAGE` / `FRONTEND_IMAGE` 覆盖镜像标签。
+- 数据库密码由 compose 从 `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 注入，无需再与 `agent-service/.env` 的 `DB_PASSWORD` 手工保持一致。
+- 服务地址：
+  - 前端：`http://127.0.0.1:5173`
+  - 后端健康检查：`http://127.0.0.1:8300/health`
+  - PostgreSQL：`127.0.0.1:5433`（库 / 用户 `wattsentry` / `wattsentry`）
+  - Milvus：`127.0.0.1:19530`；Attu 控制台：`http://127.0.0.1:3001`（可用 `ATTU_PORT` 覆盖）
+- 重新执行种子脚本：
 
 ```bash
 docker exec -i wattsentry-postgres psql -U wattsentry -d wattsentry < deploy/wattsentry/postgres/init/02-seed-documents.sql
 ```
 
-### 2. 后端
+> `deploy/wattsentry/docker-compose.yml` 与统一栈都定义了容器名 `wattsentry-postgres`，二者不能同时启动；本地开发时二选一。
+
+### 本地开发（不使用容器运行后端与前端）
+
+#### 1. 数据库
+
+```bash
+cp deploy/.env.example deploy/.env   # 仅当 deploy/.env 不存在时；填写 WATTSENTRY_DB_PASSWORD 与 MINIO_ROOT_PASSWORD
+docker compose --env-file deploy/.env -f deploy/wattsentry/docker-compose.yml up -d --wait
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --wait milvus
+```
+
+第二条只启动 `milvus` 及其依赖 `etcd`、`minio`。若 `deploy/milvus/user.yaml` 不存在，先从 `deploy/milvus/user.yaml.example` 复制并填入 DashScope Key。
+
+#### 2. 后端
 
 ```bash
 cd agent-service
 cp .env.example .env   # 首次创建；填入 DEEPSEEK_API_KEY、MINERU_TOKEN 等
 uv sync
-.venv/bin/python -m app.main
+.venv/bin/python -X utf8 -m app.main
 ```
 
 健康检查：`http://127.0.0.1:8300/health`
 
 > 本机 RTX 3050 只有 4GB 显存，加载 Qwen3-Embedding 会 OOM，因此当前 `.env` 使用 `RAG_EMBEDDING_DEVICE=cpu`。显存充足时可改回 `cuda`。
 
-### 3. 知识库入库
+#### 3. 知识库入库
 
 把文档放到 `agent-service/data/raw/kb/`，文件名与 `documents.doc_name` 完全一致，然后：
 
@@ -62,7 +90,7 @@ cd agent-service
 .venv/bin/python scripts/ingest_rag.py
 ```
 
-### 4. 前端
+#### 4. 前端
 
 ```bash
 cd frontend
@@ -79,7 +107,7 @@ npm run dev
 3. Port：`5433`
 4. Database：`wattsentry`
 5. Username：`wattsentry`
-6. Password：`deploy/.env` 中的 `WATTSENTRY_DB_PASSWORD`（需与 `agent-service/.env` 的 `DB_PASSWORD` 一致）
+6. Password：`deploy/.env` 中的 `WATTSENTRY_DB_PASSWORD`
 
 ## 回滚到 Rano
 

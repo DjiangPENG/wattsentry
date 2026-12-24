@@ -56,7 +56,7 @@ docker exec -i wattsentry-postgres psql -U wattsentry -d wattsentry < deploy/wat
 
 > `deploy/wattsentry/docker-compose.yml` 与统一栈都定义了容器名 `wattsentry-postgres`，二者不能同时启动；本地开发时二选一。
 
-> 公网访问：统一栈包含 `cloudflared` 服务，使用宿主网络读取 `CLOUDFLARED_CONFIG_DIR`（默认 `/home/deploy/.cloudflared`）中的命名隧道配置，以 HTTP/2 连接 Cloudflare，并将 `demo.wattsentry.com.de` 转发到本机 `https://127.0.0.1:10443`；隧道配置与凭据不在仓库内。compose 顶层声明 `name: wattsentry`，与 docmost 使用的 `deploy` 项目相互隔离。
+> 公网访问：统一栈包含 `cloudflared` 服务，使用宿主网络读取 `CLOUDFLARED_CONFIG_DIR`（默认 `/home/deploy/.cloudflared`）中的命名隧道配置，以 HTTP/2 连接 Cloudflare，并将 `ai.wattsentry.com.de` 转发到本机 `https://127.0.0.1:10443`；隧道配置与凭据不在仓库内。compose 顶层声明 `name: wattsentry`，与 docmost 使用的 `deploy` 项目相互隔离。
 
 ### 本地开发（不使用容器运行后端与前端）
 

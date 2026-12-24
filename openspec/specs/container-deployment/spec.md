@@ -148,7 +148,7 @@
 #### Scenario: 启动统一栈恢复公网域名
 
 - **WHEN** `CLOUDFLARED_CONFIG_DIR` 下存在有效的命名隧道配置且统一栈启动
-- **THEN** `cloudflared` 注册 HTTP/2 隧道连接，`https://demo.wattsentry.com.de` 访问到本机 HTTPS 入口并返回正常响应
+- **THEN** `cloudflared` 注册 HTTP/2 隧道连接，`https://ai.wattsentry.com.de` 访问到本机 HTTPS 入口并返回正常响应
 
 #### Scenario: 隧道配置目录可覆盖
 

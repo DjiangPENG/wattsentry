@@ -18,7 +18,7 @@ FastAPI + LangGraph + SQLAlchemy async
 
 - 后端：`agent-service/`，Python 3.14 + FastAPI + LangGraph + DeepSeek + Qwen3-Embedding
 - 前端：`frontend/`，React 18 + TypeScript + Vite + Ant Design
-- 部署：`deploy/docker-compose.yml` 是完整容器栈入口（Postgres、Milvus、backend、frontend 等 7 个服务）；`deploy/wattsentry/docker-compose.yml` 仅用于单独启动 Postgres（本地开发）
+- 部署：`deploy/docker-compose.yml` 是独立 compose 项目 `wattsentry` 的完整容器栈入口（Postgres、Milvus、backend、frontend、cloudflared 等 8 个服务）；`deploy/wattsentry/docker-compose.yml` 仅用于单独启动 Postgres（本地开发）
 
 ## 快速启动
 
@@ -40,7 +40,7 @@ cp deploy/milvus/user.yaml.example deploy/milvus/user.yaml   # 填入 DashScope 
 docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
 ```
 
-- 首次启动会自动创建 `wattsentry_wattsentry_postgres_data` 卷并执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本；同名卷已存在时直接复用。
+- 首次启动会自动创建 `wattsentry_wattsentry_postgres_data` 卷并执行 `deploy/wattsentry/postgres/init/` 下的建表与种子脚本；同名卷已存在时直接复用。`etcd`/`minio`/`milvus`/`attu` 数据卷固定沿用 `deploy_*_data` 卷名，切换 compose 项目名不会新建空卷。
 - `backend`/`frontend` 镜像在 `up --build` 时自动构建，可用 `AGENT_IMAGE` / `FRONTEND_IMAGE` 覆盖镜像标签。
 - 数据库密码由 compose 从 `deploy/.env` 的 `WATTSENTRY_DB_PASSWORD` 注入，无需再与 `agent-service/.env` 的 `DB_PASSWORD` 手工保持一致。
 - 服务地址：
@@ -55,6 +55,8 @@ docker exec -i wattsentry-postgres psql -U wattsentry -d wattsentry < deploy/wat
 ```
 
 > `deploy/wattsentry/docker-compose.yml` 与统一栈都定义了容器名 `wattsentry-postgres`，二者不能同时启动；本地开发时二选一。
+
+> 公网访问：统一栈包含 `cloudflared` 服务，使用宿主网络读取 `CLOUDFLARED_CONFIG_DIR`（默认 `/home/deploy/.cloudflared`）中的命名隧道配置，以 HTTP/2 连接 Cloudflare，并将 `demo.wattsentry.com.de` 转发到本机 `https://127.0.0.1:10443`；隧道配置与凭据不在仓库内。compose 顶层声明 `name: wattsentry`，与 docmost 使用的 `deploy` 项目相互隔离。
 
 ### 本地开发（不使用容器运行后端与前端）
 

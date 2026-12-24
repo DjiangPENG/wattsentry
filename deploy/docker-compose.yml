@@ -1,3 +1,5 @@
+name: wattsentry
+
 services:
   postgres:
     image: postgres:16
@@ -169,13 +171,31 @@ services:
     networks:
       - wattsentry-net
 
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: wattsentry-cloudflared
+    restart: unless-stopped
+    network_mode: host
+    user: "${CLOUDFLARED_UID:-1001}:${CLOUDFLARED_GID:-1001}"
+    environment:
+      TUNNEL_TRANSPORT_PROTOCOL: http2
+    command: tunnel --no-autoupdate --config /home/deploy/.cloudflared/config.yml run wattsentry
+    volumes:
+      # 容器内路径需与 config.yml 中 credentials-file 的绝对路径一致
+      - ${CLOUDFLARED_CONFIG_DIR:-/home/deploy/.cloudflared}:/home/deploy/.cloudflared:ro
+
 volumes:
   wattsentry_postgres_data:
     name: wattsentry_wattsentry_postgres_data
+  # 固定沿用旧项目 deploy 创建的卷名，切换项目名后不新建空卷
   etcd_data:
+    name: deploy_etcd_data
   minio_data:
+    name: deploy_minio_data
   milvus_data:
+    name: deploy_milvus_data
   attu_data:
+    name: deploy_attu_data
 
 networks:
   wattsentry-net:

@@ -31,12 +31,17 @@
 
 ### Requirement: 统一服务拓扑
 
-`deploy/docker-compose.yml` SHALL 一次启动 7 个服务：`postgres`、`etcd`、`minio`、`milvus`、`attu`、`backend`、`frontend`。`backend` 与 `frontend` MUST 在 compose 中声明 `build`：`backend` 以仓库根为构建上下文并使用 `agent-service/Dockerfile`；`frontend` 以 `frontend/` 为构建上下文并使用其 `Dockerfile`。镜像标签仍 MUST 可由环境变量 `${AGENT_IMAGE}`、`${FRONTEND_IMAGE}` 指定（未设置时使用默认标签）；执行 `docker compose -f deploy/docker-compose.yml up -d --build` MUST 无需预先手工构建即可启动完整栈。
+`deploy/docker-compose.yml` MUST 在顶层声明 `name: wattsentry` 以与宿主其它 compose 项目隔离，并 SHALL 一次启动 8 个服务：`postgres`、`etcd`、`minio`、`milvus`、`attu`、`backend`、`frontend`、`cloudflared`。`backend` 与 `frontend` MUST 在 compose 中声明 `build`：`backend` 以仓库根为构建上下文并使用 `agent-service/Dockerfile`；`frontend` 以 `frontend/` 为构建上下文并使用其 `Dockerfile`。镜像标签仍 MUST 可由环境变量 `${AGENT_IMAGE}`、`${FRONTEND_IMAGE}` 指定（未设置时使用默认标签）；执行 `docker compose -f deploy/docker-compose.yml up -d --build` MUST 无需预先手工构建即可启动完整栈。
 
 #### Scenario: 一条命令起完整栈
 
 - **WHEN** 在已准备配置文件的仓库中执行 `docker compose -f deploy/docker-compose.yml up -d --build`
-- **THEN** compose 先构建 `backend` 与 `frontend` 镜像，随后 7 个服务均处于 up 状态，无需单独执行 `docker build`
+- **THEN** compose 先构建 `backend` 与 `frontend` 镜像，随后 8 个服务均处于 up 状态，无需单独执行 `docker build`
+
+#### Scenario: 项目名与其它 compose 项目隔离
+
+- **WHEN** 在 `deploy/docker-compose.yml` 上执行 compose 命令
+- **THEN** 容器与网络归属于项目 `wattsentry`，不会与其它使用 `deploy` 项目的容器（例如 docmost）互相接管
 
 #### Scenario: 环境变量覆盖镜像标签
 
@@ -54,12 +59,12 @@
 
 ### Requirement: 健康检查与端口
 
-`postgres`、`etcd`、`minio`、`milvus`、`backend`、`frontend` 六个服务 MUST 定义 healthcheck 并达到 healthy；`attu` MUST 正常运行但不需要 healthcheck。`backend` 健康检查 MUST 访问 `/health`，`frontend` 健康检查 MUST 访问容器内的 80 端口。宿主机 MUST 能通过 8300 访问后端、通过 5173 访问前端。
+`postgres`、`etcd`、`minio`、`milvus`、`backend`、`frontend` 六个服务 MUST 定义 healthcheck 并达到 healthy；`attu` 与 `cloudflared` MUST 正常运行但不需要 healthcheck。`backend` 健康检查 MUST 访问 `/health`，`frontend` 健康检查 MUST 访问容器内的 80 端口。宿主机 MUST 能通过 8300 访问后端、通过 5173 访问前端。
 
 #### Scenario: 健康状态与端口可访问
 
 - **WHEN** 服务栈启动完成
-- **THEN** 6 个服务显示 `healthy`、`attu` 显示 `running`，`http://127.0.0.1:8300/health` 返回 `{"status":"ok"}`，`http://127.0.0.1:5173` 返回前端页面
+- **THEN** 6 个服务显示 `healthy`、`attu` 与 `cloudflared` 显示 running，`http://127.0.0.1:8300/health` 返回 `{"status":"ok"}`，`http://127.0.0.1:5173` 返回前端页面
 
 ### Requirement: 容器内配置来源
 
@@ -135,3 +140,17 @@
 
 - **WHEN** 在 `deploy/.env` 设置 `ATTU_PORT` 为其它空闲端口
 - **THEN** `attu` 绑定该自定义端口
+
+### Requirement: Cloudflare 命名隧道
+
+统一栈 SHALL 包含 `cloudflared` 服务：使用宿主机网络，读取 `CLOUDFLARED_CONFIG_DIR`（默认 `/home/deploy/.cloudflared`）中的命名隧道配置并以 HTTP/2 协议连接 Cloudflare，将配置的域名转发到宿主机 HTTPS 入口；服务 MUST 随统一栈启动并配置自动重启。
+
+#### Scenario: 启动统一栈恢复公网域名
+
+- **WHEN** `CLOUDFLARED_CONFIG_DIR` 下存在有效的命名隧道配置且统一栈启动
+- **THEN** `cloudflared` 注册 HTTP/2 隧道连接，`https://demo.wattsentry.com.de` 访问到本机 HTTPS 入口并返回正常响应
+
+#### Scenario: 隧道配置目录可覆盖
+
+- **WHEN** 在 `deploy/.env` 中设置 `CLOUDFLARED_CONFIG_DIR` 为其它目录
+- **THEN** `cloudflared` 挂载该目录为容器内配置目录
